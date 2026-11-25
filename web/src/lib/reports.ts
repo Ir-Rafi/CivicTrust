@@ -29,6 +29,8 @@ export type ReportInput = {
   /** The device fix when the citizen moved the pin, so the move is on record. */
   gpsFix?: { lat: number; lng: number; accuracyM: number | null } | null;
   reporterName: string;
+  /** The signed-in citizen's account. */
+  reporterUserId: string;
 };
 
 export type ReportOutcome =
@@ -220,6 +222,7 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
   const { error: reportError } = await db().from("reports").insert({
     issue_id: issue.id,
     reporter_name: input.reporterName,
+    reporter_user_id: input.reporterUserId,
     photo_path: photoPath,
     location: pointWkt(input.lat, input.lng),
     captured_at: input.capturedAt.toISOString(),
@@ -331,6 +334,7 @@ async function mergeIntoIssue(
   const { error: reportError } = await db().from("reports").insert({
     issue_id: issueId,
     reporter_name: input.reporterName,
+    reporter_user_id: input.reporterUserId,
     photo_path: photoPath,
     location: pointWkt(input.lat, input.lng),
     captured_at: input.capturedAt.toISOString(),

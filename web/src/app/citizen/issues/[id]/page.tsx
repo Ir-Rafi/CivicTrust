@@ -19,7 +19,7 @@ export default function IssuePage({ params, searchParams }: PageProps<"/citizen/
 }
 
 async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[id]">) {
-  const [{ id }, query, { lang, role }] = await Promise.all([params, searchParams, getSession()]);
+  const [{ id }, query, { lang, role, account }] = await Promise.all([params, searchParams, getSession()]);
   const t = dict(lang);
   const issueId = Number(id);
   const issue = Number.isInteger(issueId) ? await getIssue(issueId) : null;
@@ -81,7 +81,7 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
 
           {repaired && (
             <Suspense fallback={<p className="label-small">{t.common.loading}</p>}>
-              <RepairEvidence issue={issue} lang={lang} canGiveFeedback={role === "citizen"} />
+              <RepairEvidence issue={issue} lang={lang} canGiveFeedback={role === "citizen" && !!account} />
             </Suspense>
           )}
         </div>

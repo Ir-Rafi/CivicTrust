@@ -1,8 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { DEMO_PERSONA } from "@/lib/roles";
-import { getSession } from "@/lib/session";
+import { assigneeOf, canSubmitRepairFor } from "@/lib/auth/permissions";
+import { requireStaff } from "@/lib/auth/server";
+import { db } from "@/lib/supabase/server";
 import { listWorkOrdersForAssignee, submitRepairProof } from "@/lib/workflow";
 
 const repairFieldsSchema = z.object({
@@ -13,30 +14,35 @@ const repairFieldsSchema = z.object({
   locationSource: z.enum(["gps", "site"]).default("gps"),
 });
 
+/** A signed-in contractor or NGO submits a repair photo for one of its own work orders. */
 export async function submitRepair(formData: FormData) {
-  const { role } = await getSession();
-  if (role !== "contractor" && role !== "ngo") throw new Error("Contractor or NGO role required");
+  const crew = await requireStaff("contractor", "ngo");
   const photo = formData.get("photo");
   if (!(photo instanceof File)) throw new Error("Repair photo is required");
   const fields = repairFieldsSchema.safeParse(Object.fromEntries(formData));
   if (!fields.success) throw new Error("Invalid repair submission");
+
+  const { data: order, error } = await db()
+    .from("work_orders")
+    .select("assignee_type, contractor_id, ngo_id")
+    .eq("id", fields.data.workOrderId)
+    .maybeSingle();
+  if (error) throw new Error(`load work order: ${error.message}`);
+  if (!order || !canSubmitRepairFor(crew, order)) throw new Error("This work order is not assigned to your account.");
+
   return submitRepairProof({
     ...fields.data,
     capturedAt: new Date(fields.data.capturedAt),
     photo,
-    actorRole: role,
-    actorName: DEMO_PERSONA[role],
+    actorRole: crew.role,
+    actorName: crew.name,
   });
 }
 
-export async function getContractorWorkOrders(contractorId: number, status?: string) {
-  const { role } = await getSession();
-  if (role !== "contractor") throw new Error("Contractor role required");
-  return listWorkOrdersForAssignee({ contractorId, status });
-}
-
-export async function getNgoWorkOrders(ngoId: number, status?: string) {
-  const { role } = await getSession();
-  if (role !== "ngo") throw new Error("NGO role required");
-  return listWorkOrdersForAssignee({ ngoId, status });
+/** Work orders of the signed-in contractor or NGO; the organisation comes from the account. */
+export async function getMyWorkOrders(status?: string) {
+  const crew = await requireStaff("contractor", "ngo");
+  const assignee = assigneeOf(crew);
+  if (!assignee) throw new Error("This account has no organisation.");
+  return listWorkOrdersForAssignee({ ...assignee, status });
 }

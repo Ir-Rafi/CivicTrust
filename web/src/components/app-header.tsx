@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { signOut } from "@/app/actions/auth";
 import { LanguageToggle } from "@/components/language-toggle";
 import { RoleNav } from "@/components/role-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -16,7 +17,7 @@ function Brand({ name }: { name: string }) {
 }
 
 export async function AppHeader() {
-  const { lang } = await getSession();
+  const { lang, account, staff } = await getSession();
   const t = dict(lang);
   return (
     <header className="app-bar">
@@ -26,6 +27,18 @@ export async function AppHeader() {
         <div className="header-actions">
           <ThemeToggle label={t.theme} />
           <LanguageToggle lang={lang} label={t.language} />
+          {staff?.role === "admin" && (
+            <Link href="/admin" className="btn btn-tonal btn-sm">
+              {t.admin.roleNames.admin}
+            </Link>
+          )}
+          {account && (
+            <form action={signOut}>
+              <button type="submit" className="btn btn-tonal btn-sm" title={`${t.auth.signedInAs}: ${staff?.name ?? account.name}`}>
+                {t.auth.signOut}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </header>
@@ -77,6 +90,9 @@ export async function AppFooter() {
             </li>
             <li>
               <Link href="/audit">{t.nav.audit}</Link>
+            </li>
+            <li>
+              <Link href="/sign-in">{t.auth.staffLink}</Link>
             </li>
           </ul>
         </div>

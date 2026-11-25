@@ -1,14 +1,15 @@
 "use server";
 
-import { getSession } from "@/lib/session";
+import { isOfficer } from "@/lib/auth/permissions";
+import { getStaff } from "@/lib/auth/server";
 import { listAuditEntries, verifyAuditChain } from "@/lib/workflow";
 
 export async function getAuditChainStatus() {
   return verifyAuditChain();
 }
 
-/** Officers see full entries; every other role gets citizen names and comments hidden. */
+/** Signed-in officers see full entries; everyone else gets citizen names and comments hidden. */
 export async function getAuditEntries(input?: Omit<Parameters<typeof listAuditEntries>[0], "redact">) {
-  const { role } = await getSession();
-  return listAuditEntries({ ...input, redact: role !== "officer" });
+  const staff = await getStaff();
+  return listAuditEntries({ ...input, redact: !isOfficer(staff) });
 }
