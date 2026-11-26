@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getMyWorkOrders } from "@/app/contractor/actions";
+import { getContractorWorkOrders, getNgoWorkOrders } from "@/app/contractor/actions";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
 import { RepairUpload } from "@/components/work-orders/repair-upload";
 import { PaymentLine, ProofChecks, WorkOrderStepper, WorkOrderSummary } from "@/components/work-orders/work-order-card";
 import type { IssueType } from "@/lib/ai/schemas";
-import { assigneeOf, type StaffAccount } from "@/lib/auth/permissions";
 import { getWorkSite, listAssignees, type PaymentStatus, type WorkOrderStatus } from "@/lib/dashboard";
 import { dateTime, statusTone, taka } from "@/lib/format";
 import { googleMapsUrl } from "@/lib/geo";
@@ -24,39 +23,68 @@ type OrderRow = {
 
 const SUBMITTABLE: WorkOrderStatus[] = ["open", "in_progress", "rejected"];
 
-/** Work orders of the signed-in contractor or NGO, and the repair-proof upload for the selected one. */
+/** Work orders for one contractor or NGO, and the repair-proof upload for the selected one. */
 export async function CrewWorkspace({
   kind,
   lang,
   query,
-  staff,
 }: {
   kind: Kind;
   lang: Lang;
   query: Record<string, string | string[] | undefined>;
-  staff: StaffAccount;
 }) {
   const t = dict(lang);
   const base = kind === "contractor" ? "/contractor" : "/ngo";
-  const assignee = assigneeOf(staff);
   const assignees = await listAssignees();
-  const orgId = assignee && "contractorId" in assignee ? assignee.contractorId : assignee?.ngoId;
-  const org = (kind === "contractor" ? assignees.contractors : assignees.ngos).find((a) => a.id === orgId);
-  const orders = (await getMyWorkOrders()) as unknown as OrderRow[];
+  const list = kind === "contractor" ? assignees.contractors : assignees.ngos;
+  if (list.length === 0) {
+    return (
+      <section className="card">
+        <h1 className="headline-small">{t.repair.title}</h1>
+        <p className="body-medium" style={{ marginTop: 6 }}>
+          {t.officer.noAssignees}
+        </p>
+      </section>
+    );
+  }
+  const who = list.find((a) => a.id === Number(query.who)) ?? list[0];
+  const orders = (
+    kind === "contractor" ? await getContractorWorkOrders(who.id) : await getNgoWorkOrders(who.id)
+  ) as unknown as OrderRow[];
   const visible = orders.filter((o) => o.status !== "cancelled");
   const selectedId = Number(query.wo) || visible.find((o) => SUBMITTABLE.includes(o.status))?.id || visible[0]?.id || null;
-  const link = (wo: number) => `${base}?wo=${wo}`;
+  const link = (wo: number) => `${base}?who=${who.id}&wo=${wo}`;
 
   return (
     <div className="asymmetric-grid">
       <section className="card">
         <div className="card-head" style={{ flexWrap: "wrap" }}>
           <h1 className="headline-small">{t.repair.title}</h1>
+          {list.length > 1 && (
+            <form action={base} className="flex items-end gap-2">
+              <div className="input-field-group" style={{ marginBottom: 0 }}>
+                <label className="input-field-label" htmlFor="who">
+                  {t.repair.pickAssignee}
+                </label>
+                <select id="who" name="who" defaultValue={who.id} className="input-filled" style={{ height: 40 }}>
+                  {list.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button type="submit" className="btn btn-tonal btn-sm" style={{ height: 40 }}>
+                {t.repair.switch}
+              </button>
+            </form>
+          )}
         </div>
-        <p className="label-small" style={{ marginTop: -8, marginBottom: 12 }}>
-          {t.auth.signedInAs}: {staff.name}
-          {org && org.name !== staff.name ? ` · ${org.name}` : ""}
-        </p>
+        {list.length === 1 && (
+          <p className="label-small" style={{ marginTop: -8, marginBottom: 12 }}>
+            {t.repair.pickAssignee}: {who.name}
+          </p>
+        )}
 
         {visible.length === 0 ? (
           <p className="body-medium">{t.repair.empty}</p>
@@ -94,7 +122,7 @@ export async function CrewWorkspace({
       <section className="card card-high">
         {selectedId ? (
           <Suspense key={selectedId} fallback={<p className="label-small">{t.common.loading}</p>}>
-            <WorkSitePanel workOrderId={selectedId} assignee={assignee} lang={lang} />
+            <WorkSitePanel workOrderId={selectedId} kind={kind} assigneeId={who.id} lang={lang} />
           </Suspense>
         ) : (
           <p className="body-medium">{t.repair.empty}</p>
@@ -104,18 +132,9 @@ export async function CrewWorkspace({
   );
 }
 
-async function WorkSitePanel({
-  workOrderId,
-  assignee,
-  lang,
-}: {
-  workOrderId: number;
-  assignee: ReturnType<typeof assigneeOf>;
-  lang: Lang;
-}) {
+async function WorkSitePanel({ workOrderId, kind, assigneeId, lang }: { workOrderId: number; kind: Kind; assigneeId: number; lang: Lang }) {
   const t = dict(lang);
-  // Scoped to the account's own organisation: another company's work order is not found.
-  const site = assignee ? await getWorkSite(workOrderId, assignee) : null;
+  const site = await getWorkSite(workOrderId, kind === "contractor" ? { contractorId: assigneeId } : { ngoId: assigneeId });
   if (!site) return <p className="body-medium">{t.repair.empty}</p>;
   const { order, issue } = site;
   const latest = order.proofs[0];

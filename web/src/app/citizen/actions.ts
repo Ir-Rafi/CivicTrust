@@ -5,9 +5,10 @@ import { z } from "zod";
 import { describePlace, type PlaceDescription } from "@/lib/location";
 import { AiBusyError, submitCitizenReport } from "@/lib/reports";
 import { submitCitizenFeedback } from "@/lib/workflow";
-import { getAccount, requireAccount } from "@/lib/auth/server";
+import { DEMO_PERSONA } from "@/lib/roles";
+import { getSession } from "@/lib/session";
 
-export type ReportFormState = { error: "too_old" | "bad_file" | "not_civic" | "outside_area" | "ai_busy" | "sign_in" | "generic"; detail?: string } | null;
+export type ReportFormState = { error: "too_old" | "bad_file" | "not_civic" | "outside_area" | "ai_busy" | "generic"; detail?: string } | null;
 
 const fieldsSchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
@@ -22,9 +23,6 @@ const fieldsSchema = z.object({
 });
 
 export async function submitReport(_prev: ReportFormState, formData: FormData): Promise<ReportFormState> {
-  // Reports come from signed-in citizens, so each one is linked to a real account.
-  const citizen = await getAccount();
-  if (!citizen) return { error: "sign_in" };
   const photo = formData.get("photo");
   const fields = fieldsSchema.safeParse(Object.fromEntries(formData));
   if (!(photo instanceof File) || !fields.success) return { error: "bad_file" };
@@ -42,8 +40,7 @@ export async function submitReport(_prev: ReportFormState, formData: FormData): 
         fields.data.gpsLat !== undefined && fields.data.gpsLng !== undefined
           ? { lat: fields.data.gpsLat, lng: fields.data.gpsLng, accuracyM: fields.data.gpsAccuracy ?? null }
           : null,
-      reporterName: citizen.name,
-      reporterUserId: citizen.userId,
+      reporterName: DEMO_PERSONA.citizen,
     });
   } catch (e) {
     console.error("submitReport failed", e);
@@ -69,8 +66,9 @@ export async function describeLocation(input: { lat: number; lng: number; lang: 
   }
 }
 
-export async function submitFeedback(input: Omit<Parameters<typeof submitCitizenFeedback>[0], "citizenName" | "citizenUserId">) {
-  // The signed-in account must be one that reported the issue (checked in submitCitizenFeedback).
-  const citizen = await requireAccount();
-  return submitCitizenFeedback({ ...input, citizenName: citizen.name, citizenUserId: citizen.userId });
+export async function submitFeedback(input: Omit<Parameters<typeof submitCitizenFeedback>[0], "citizenName">) {
+  const { role } = await getSession();
+  if (role !== "citizen") throw new Error("Citizen role required");
+  // Same persona that filed the report, so the "only a reporter can confirm" rule holds.
+  return submitCitizenFeedback({ ...input, citizenName: DEMO_PERSONA.citizen });
 }

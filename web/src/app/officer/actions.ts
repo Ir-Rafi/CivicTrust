@@ -3,7 +3,8 @@
 import { askCivicTrust, type AssistantAnswer } from "@/lib/agent/assistant";
 import { checkQuestion } from "@/lib/agent/rules";
 import { audit } from "@/lib/audit";
-import { requireStaff } from "@/lib/auth/server";
+import { DEMO_PERSONA } from "@/lib/roles";
+import { getSession } from "@/lib/session";
 import {
   assignWorkOrder,
   listIssueHistory,
@@ -14,10 +15,12 @@ import {
   reviewRepair,
 } from "@/lib/workflow";
 
-// Every officer action needs a signed-in officer account; the audit log records that officer's
-// name from the server-side account, never a name sent by the browser.
+// The actor recorded in the audit log comes from the server-side persona, not the browser.
+const OFFICER = DEMO_PERSONA.officer;
+
 async function requireOfficer() {
-  return requireStaff("officer");
+  const { role } = await getSession();
+  if (role !== "officer") throw new Error("Officer role required");
 }
 
 export async function getOfficerQueue(filters?: Parameters<typeof listOfficerQueue>[0]) {
@@ -26,18 +29,18 @@ export async function getOfficerQueue(filters?: Parameters<typeof listOfficerQue
 }
 
 export async function correctIssue(input: Omit<Parameters<typeof overrideIssue>[0], "actorName">) {
-  const officer = await requireOfficer();
-  return overrideIssue({ ...input, actorName: officer.name });
+  await requireOfficer();
+  return overrideIssue({ ...input, actorName: OFFICER });
 }
 
 export async function createWorkOrder(input: Omit<Parameters<typeof assignWorkOrder>[0], "createdBy">) {
-  const officer = await requireOfficer();
-  return assignWorkOrder({ ...input, createdBy: officer.name });
+  await requireOfficer();
+  return assignWorkOrder({ ...input, createdBy: OFFICER });
 }
 
 export async function reviewRepairProof(input: Omit<Parameters<typeof reviewRepair>[0], "actorName">) {
-  const officer = await requireOfficer();
-  return reviewRepair({ ...input, actorName: officer.name });
+  await requireOfficer();
+  return reviewRepair({ ...input, actorName: OFFICER });
 }
 
 /** Full audit history of one issue and its work orders (screen 5). */
@@ -53,13 +56,13 @@ export async function getIssueOffers(issueId: number) {
 }
 
 export async function releaseWorkOrderPayment(input: { workOrderId: number }) {
-  const officer = await requireOfficer();
-  return releasePayment({ workOrderId: input.workOrderId, actorName: officer.name });
+  await requireOfficer();
+  return releasePayment({ workOrderId: input.workOrderId, actorName: OFFICER });
 }
 
 /** "Ask CivicTrust": a read-only agent answer, with the question and the tools used logged. */
 export async function askAssistant(input: { question: string }) {
-  const officer = await requireOfficer();
+  await requireOfficer();
   const checked = checkQuestion(input.question);
   if (!checked.ok) throw new Error(checked.error === "too_long" ? "Question too long." : "Question too short.");
   let result: AssistantAnswer;
@@ -71,7 +74,7 @@ export async function askAssistant(input: { question: string }) {
   }
   await audit({
     actorRole: "officer",
-    actorName: officer.name,
+    actorName: OFFICER,
     action: "assistant_question",
     entity: "assistant",
     payload: { question: checked.question, tools: result.tools, ms: result.ms, model: result.model, lang: result.lang },

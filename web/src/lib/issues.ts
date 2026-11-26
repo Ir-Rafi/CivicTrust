@@ -58,12 +58,11 @@ export type MyReport = {
   issue: { id: number; issue_type: IssueType; severity: number; status: IssueStatus; ai_reason_en: string | null; ai_reason_bn: string | null };
 };
 
-/** Reports sent by one signed-in citizen, newest first. */
-export async function listReportsBy(reporterUserId: string, limit = 20): Promise<MyReport[]> {
+export async function listReportsBy(reporterName: string, limit = 20): Promise<MyReport[]> {
   const { data, error } = await db()
     .from("reports")
     .select("id, created_at, merged_as_duplicate, issue:issues(id, issue_type, severity, status, ai_reason_en, ai_reason_bn)")
-    .eq("reporter_user_id", reporterUserId)
+    .eq("reporter_name", reporterName)
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error(`listReportsBy: ${error.message}`);
