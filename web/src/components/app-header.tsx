@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { signOut } from "@/app/actions/auth";
 import { LanguageToggle } from "@/components/language-toggle";
+import { ProfileMenu } from "@/components/profile-menu";
 import { RoleNav } from "@/components/role-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { STAFF_HOME } from "@/lib/auth/permissions";
+import { getStaffOrganisation } from "@/lib/auth/server";
+import { authConfigured } from "@/lib/env";
 import { dict } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
 
@@ -27,17 +30,28 @@ export async function AppHeader() {
         <div className="header-actions">
           <ThemeToggle label={t.theme} />
           <LanguageToggle lang={lang} label={t.language} />
-          {staff?.role === "admin" && (
-            <Link href="/admin" className="btn btn-tonal btn-sm">
-              {t.admin.roleNames.admin}
-            </Link>
-          )}
-          {account && (
-            <form action={signOut}>
-              <button type="submit" className="btn btn-tonal btn-sm" title={`${t.auth.signedInAs}: ${staff?.name ?? account.name}`}>
-                {t.auth.signOut}
-              </button>
-            </form>
+          {authConfigured() && (
+            <ProfileMenu
+              account={
+                account && {
+                  name: staff?.name ?? account.name,
+                  email: account.email,
+                  role: staff ? t.admin.roleNames[staff.role] : t.roles.citizen,
+                  organisation: await getStaffOrganisation(),
+                }
+              }
+              links={
+                staff
+                  ? [{ href: STAFF_HOME[staff.role], label: t.admin.roleNames[staff.role] }]
+                  : account
+                    ? [{ href: "/citizen", label: t.citizen.myReports }]
+                    : [
+                        { href: "/citizen", label: t.auth.citizenLink },
+                        { href: "/sign-in", label: t.auth.staffLink },
+                      ]
+              }
+              labels={{ menu: t.auth.account, signIn: t.auth.signIn, signOut: t.auth.signOut, signedInAs: t.auth.signedInAs }}
+            />
           )}
         </div>
       </div>

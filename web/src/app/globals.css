@@ -393,6 +393,80 @@ body {
   gap: 10px;
   flex-shrink: 0;
 }
+
+/* Account button and its card (profile-menu.tsx). */
+.profile-shell {
+  position: relative;
+}
+.profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.profile-avatar:hover,
+.profile-avatar[aria-expanded="true"] {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+.profile-card {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(280px, calc(100vw - 32px));
+  padding: 8px;
+  background: var(--md-surface);
+  border: 1px solid rgba(121, 116, 126, 0.2);
+  border-radius: var(--radius-m);
+  box-shadow: var(--elevation-2);
+  z-index: 1100;
+}
+.profile-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+.profile-name,
+.profile-email {
+  overflow-wrap: anywhere;
+}
+.profile-role {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.profile-item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--md-on-surface);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.profile-item:hover {
+  background: var(--md-surface-container-high);
+}
+.profile-signout {
+  color: var(--md-error);
+}
 .theme-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -467,36 +541,47 @@ body {
   }
 }
 
-/* Phones: hamburger, logo, name, theme and language buttons must fit in one row
-   (at 375 px the default spacing overflowed by about 19 px and clipped the language button). */
+/* Phones: hamburger, logo, name, theme, language and account buttons must fit in one row at 375 px. */
 @media (max-width: 480px) {
   .app-bar-content {
-    gap: 10px;
-  }
-  .brand-group {
     gap: 8px;
   }
+  .nav-menu-toggle {
+    width: 36px;
+    height: 36px;
+  }
+  .brand-group {
+    gap: 6px;
+  }
   .brand-logo {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
   }
   .brand-name {
-    font-size: 1.1rem;
+    font-size: 1rem;
   }
   .header-actions {
     gap: 6px;
   }
   .theme-toggle-btn {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
   }
   .lang-pill-btn {
-    padding: 8px 12px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
   }
-}
-@media (max-width: 360px) {
   .lang-pill-btn svg {
     display: none;
+  }
+  .profile-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 0.85rem;
+  }
+  .header-actions .btn-sm {
+    padding: 7px 10px;
+    font-size: 0.75rem;
   }
 }
 

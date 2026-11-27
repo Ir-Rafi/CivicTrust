@@ -77,6 +77,17 @@ export const getStaff = cache(async (): Promise<StaffAccount | null> => {
   return account ? loadStaff(account.userId) : null;
 });
 
+/** The contractor or NGO a crew account belongs to, for display only (null for other roles). */
+export const getStaffOrganisation = cache(async (): Promise<string | null> => {
+  const staff = await getStaff();
+  if (!staff) return null;
+  const [table, id] = staff.contractorId ? ["contractors", staff.contractorId] : staff.ngoId ? ["ngos", staff.ngoId] : [null, null];
+  if (!table || id === null) return null;
+  const { data, error } = await db().from(table).select("name").eq("id", id).maybeSingle();
+  if (error) throw new Error(`load organisation: ${error.message}`);
+  return (data as { name: string } | null)?.name ?? null;
+});
+
 /** The signed-in user (any account), or an error for the action. */
 export async function requireAccount(): Promise<UserAccount> {
   const account = await getAccount();
