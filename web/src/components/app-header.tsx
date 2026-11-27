@@ -29,7 +29,7 @@ export async function AppHeader() {
         <RoleNav labels={t.roles} auditLabel={t.auditTab} navLabel={t.switchRole} menuLabel={t.menu} />
         <div className="header-actions">
           <ThemeToggle label={t.theme} />
-          <LanguageToggle lang={lang} label={t.language} />
+          <LanguageToggle lang={lang} label={t.language} short={t.languageShort} />
           {authConfigured() && (
             <ProfileMenu
               account={

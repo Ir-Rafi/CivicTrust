@@ -16,6 +16,7 @@ const en = {
   menu: "Menu",
   theme: "Toggle dark mode",
   language: "বাংলা",
+  languageShort: "বাং",
   roles: {
     citizen: "Citizen",
     officer: "Ward officer",
@@ -495,6 +496,7 @@ const bn: Dict = {
   menu: "মেনু",
   theme: "ডার্ক মোড চালু/বন্ধ",
   language: "English",
+  languageShort: "EN",
   roles: {
     citizen: "নাগরিক",
     officer: "ওয়ার্ড কর্মকর্তা",

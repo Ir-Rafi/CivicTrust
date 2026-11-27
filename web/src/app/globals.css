@@ -467,6 +467,14 @@ body {
 .profile-signout {
   color: var(--md-error);
 }
+.profile-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lang-short {
+  display: none;
+}
 .theme-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -582,6 +590,26 @@ body {
   .header-actions .btn-sm {
     padding: 7px 10px;
     font-size: 0.75rem;
+  }
+  /* Phones: short language label and an icon-only Sign in button, so the header fits in one row. */
+  .lang-full,
+  .profile-signin-text {
+    display: none;
+  }
+  .lang-short {
+    display: inline;
+  }
+  .header-actions .profile-signin {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--radius-full);
+  }
+}
+@media (max-width: 360px) {
+  .brand-name {
+    display: none;
   }
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/actions/auth";
@@ -56,12 +57,14 @@ export function ProfileMenu({
       ) : (
         <button
           type="button"
-          className="btn btn-tonal btn-sm"
+          className="btn btn-tonal btn-sm profile-signin"
+          aria-label={labels.signIn}
           aria-expanded={open}
           aria-controls="profile-menu"
           onClick={() => setOpen((v) => !v)}
         >
-          {labels.signIn}
+          <LogIn size={16} aria-hidden />
+          <span className="profile-signin-text">{labels.signIn}</span>
         </button>
       )}
       {open && (
