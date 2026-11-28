@@ -9,7 +9,8 @@ import { EXPLANATION_TIMEOUT_MS } from "@/lib/ai/explanation-prompt";
 import type { Explanation } from "@/lib/ai/schemas";
 import type { IssueAnalysis } from "@/lib/ai/schemas";
 import { audit } from "@/lib/audit";
-import { distanceMeters, DUPLICATE_RADIUS_M, insidePilot, MAX_PHOTO_AGE_MINUTES } from "@/lib/geo";
+import { distanceMeters, DUPLICATE_RADIUS_M, insidePilot } from "@/lib/geo";
+import { checkReportFreshness } from "@/lib/offline-report-rules";
 import { reverseGeocode } from "@/lib/reverse-geocode";
 import { computeSeverity, type LocationContext, type SeverityResult } from "@/lib/severity";
 import { db, PHOTO_BUCKET, pointWkt } from "@/lib/supabase/server";
@@ -31,11 +32,16 @@ export type ReportInput = {
   reporterName: string;
   /** The signed-in citizen's account. */
   reporterUserId: string;
+  /** Client-generated UUID for idempotent offline-queue syncing. */
+  clientReportId?: string | null;
+  /** Timestamp when saved to the browser offline queue (null for online reports). */
+  queuedAt?: Date | null;
 };
 
 export type ReportOutcome =
   | { kind: "created"; issueId: number }
   | { kind: "merged"; issueId: number }
+  | { kind: "already_synced"; issueId: number }
   | { kind: "rejected"; code: "too_old" | "bad_file" | "not_civic" | "outside_area"; detail?: string };
 
 /** Stored in issues.severity_components so the score can be recomputed and explained later. */
@@ -99,24 +105,43 @@ async function explainSeverity(
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_BYTES = 4 * 1024 * 1024;
-const CLOCK_SKEW_MS = 2 * 60 * 1000;
 /** AI confidence at which an issue is auto-marked "verified" (a real civic problem). */
 export const AUTO_VERIFY_CONFIDENCE = 0.7;
 /** Minimum confidence for merging into an existing issue. */
 export const MERGE_CONFIDENCE = 0.6;
 
+async function findSyncedReport(reporterUserId: string, clientReportId: string): Promise<number | null> {
+  const { data, error } = await db()
+    .from("reports")
+    .select("issue_id")
+    .eq("reporter_user_id", reporterUserId)
+    .eq("client_report_id", clientReportId)
+    .maybeSingle();
+  if (error) throw new Error(`check client_report_id: ${error.message}`);
+  return data ? Number(data.issue_id) : null;
+}
+
 export async function submitCitizenReport(input: ReportInput): Promise<ReportOutcome> {
   if (!ALLOWED_TYPES.has(input.photo.type) || input.photo.size === 0 || input.photo.size > MAX_BYTES) {
     return { kind: "rejected", code: "bad_file" };
   }
-  // Freshness guards real field reports against old or copied photos. Demo-location reports
-  // (laptop testing with sample photos) skip it; they are recorded as "demo" in the report and audit log.
-  const ageMs = Date.now() - input.capturedAt.getTime();
-  const stale = ageMs > MAX_PHOTO_AGE_MINUTES * 60 * 1000 || ageMs < -CLOCK_SKEW_MS;
-  // A placed pin is still a field report: the photo must be fresh too.
-  if (stale && input.locationSource !== "demo") {
+  if (input.clientReportId) {
+    const existingIssueId = await findSyncedReport(input.reporterUserId, input.clientReportId);
+    if (existingIssueId !== null) {
+      return { kind: "already_synced", issueId: existingIssueId };
+    }
+  }
+  // Freshness guards field reports against old or copied photos. Offline-queued reports are
+  // checked at queue time (<= 30 min from capture) and sync time (<= 24 h from queueing).
+  const freshness = checkReportFreshness({
+    capturedAt: input.capturedAt,
+    queuedAt: input.queuedAt,
+    locationSource: input.locationSource,
+  });
+  if (!freshness.ok) {
     return { kind: "rejected", code: "too_old" };
   }
+  const queuedAtIso = freshness.queuedOffline && input.queuedAt ? input.queuedAt.toISOString() : null;
   // Pins can only be placed where the pilot has map data (roads, schools, hospitals).
   if (input.locationSource === "pin" && !insidePilot(input.lat, input.lng)) {
     return { kind: "rejected", code: "outside_area" };
@@ -176,11 +201,19 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
   const device = describeDevice(input);
 
   if (duplicate.issueId) {
-    return mergeIntoIssue({ ...duplicate, issueId: duplicate.issueId }, input, analysis, photoPath, device, {
-      total_ms: budget.elapsed(),
-      analysis_ms: analysisMs,
-      duplicate_ms: duplicateMs,
-    });
+    return mergeIntoIssue(
+      { ...duplicate, issueId: duplicate.issueId },
+      input,
+      analysis,
+      photoPath,
+      device,
+      {
+        total_ms: budget.elapsed(),
+        analysis_ms: analysisMs,
+        duplicate_ms: duplicateMs,
+      },
+      { queuedOffline: freshness.queuedOffline, queuedAtIso },
+    );
   }
 
   // M2 + explanation
@@ -223,6 +256,8 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
     issue_id: issue.id,
     reporter_name: input.reporterName,
     reporter_user_id: input.reporterUserId,
+    client_report_id: input.clientReportId ?? null,
+    queued_at: queuedAtIso,
     photo_path: photoPath,
     location: pointWkt(input.lat, input.lng),
     captured_at: input.capturedAt.toISOString(),
@@ -232,6 +267,10 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
   if (reportError) {
     await db().from("issues").delete().eq("id", issue.id);
     await db().storage.from(PHOTO_BUCKET).remove([photoPath]);
+    if (reportError.code === "23505" && input.clientReportId) {
+      const existingIssueId = await findSyncedReport(input.reporterUserId, input.clientReportId);
+      if (existingIssueId !== null) return { kind: "already_synced", issueId: existingIssueId };
+    }
     throw new Error(`insert report: ${reportError.message}`);
   }
 
@@ -241,7 +280,13 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
     action: "report_submitted",
     entity: "issue",
     entityId: issue.id,
-    payload: { location_source: input.locationSource, accuracy_m: input.accuracyM, pin_moved_m: pinMovedM(input) },
+    payload: {
+      location_source: input.locationSource,
+      accuracy_m: input.accuracyM,
+      pin_moved_m: pinMovedM(input),
+      queued_offline: freshness.queuedOffline,
+      queued_at: queuedAtIso,
+    },
   });
   await audit({
     actorRole: "ai",
@@ -317,6 +362,7 @@ async function mergeIntoIssue(
   photoPath: string,
   device: string,
   timing: { total_ms: number; analysis_ms: number; duplicate_ms: number },
+  offline: { queuedOffline: boolean; queuedAtIso: string | null },
 ): Promise<ReportOutcome> {
   const { issueId } = duplicate;
   const { data: issue, error } = await db()
@@ -335,6 +381,8 @@ async function mergeIntoIssue(
     issue_id: issueId,
     reporter_name: input.reporterName,
     reporter_user_id: input.reporterUserId,
+    client_report_id: input.clientReportId ?? null,
+    queued_at: offline.queuedAtIso,
     photo_path: photoPath,
     location: pointWkt(input.lat, input.lng),
     captured_at: input.capturedAt.toISOString(),
@@ -344,6 +392,10 @@ async function mergeIntoIssue(
   });
   if (reportError) {
     await db().storage.from(PHOTO_BUCKET).remove([photoPath]);
+    if (reportError.code === "23505" && input.clientReportId) {
+      const existingIssueId = await findSyncedReport(input.reporterUserId, input.clientReportId);
+      if (existingIssueId !== null) return { kind: "already_synced", issueId: existingIssueId };
+    }
     throw new Error(`insert report: ${reportError.message}`);
   }
 
@@ -369,6 +421,8 @@ async function mergeIntoIssue(
       report_count: reportCount,
       severity: effectiveSeverity,
       location_source: input.locationSource,
+      queued_offline: offline.queuedOffline,
+      queued_at: offline.queuedAtIso,
       timing,
       duplicate_checks: duplicate.checks,
       duplicate_check_failures: duplicate.failures,

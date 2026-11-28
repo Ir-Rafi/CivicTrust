@@ -43,7 +43,13 @@ The repair form must contain `photo`, `workOrderId`, `lat`, `lng`, `capturedAt` 
 
 ## Citizen actions
 
-Import `submitReport`, `submitFeedback`, `rateContractor`, and `getIssueRating` from `src/app/citizen/actions.ts` (client forms can also import `uiRateContractor` from `src/app/actions/ui.ts`).
+Import `submitReport`, `syncQueuedReport`, `submitFeedback`, `rateContractor`, and `getIssueRating` from `src/app/citizen/actions.ts` (client forms can also import `uiRateContractor` and `uiSyncQueuedReport` from `src/app/actions/ui.ts`).
+
+`syncQueuedReport(formData)` (and `uiSyncQueuedReport(formData)`) provides non-redirecting, idempotent submission for browser offline queues (e.g. IndexedDB). In addition to the standard `submitReport` `FormData` fields (`photo`, `lat`, `lng`, `accuracy`, `capturedAt`, `locationSource`, optional `gpsLat`/`gpsLng`/`gpsAccuracy`), it accepts:
+- `clientReportId` (required UUID): deduplicates retries via `(reporter_user_id, client_report_id)` so a dropped connection after server persistence returns `{ ok: true, kind: "already_synced", issueId }` without re-running Gemini or creating a duplicate report.
+- `queuedAt` (optional ISO 8601 datetime): when set, photo freshness validates both capture-to-queue (`<= 30 min`) and queue-to-sync (`<= 24 h`) instead of capture-to-now (`<= 30 min`), and logs `queued_offline: true` and `queued_at` in `audit_log`.
+- Browser cache expiry (1 day): offline-queued items expire after 24 hours (`OFFLINE_QUEUE_TTL_MS` in `src/lib/offline-report-rules.ts`). Frontend should prune expired items on load and before syncing via `isOfflineItemExpired(queuedAt)`, and any expired item sent to the server returns `{ ok: false, retryable: false, error: "too_old" }` so the client deletes it from cache.
+- Return type `SyncReportResult`: `{ ok: true, kind: "created" | "merged" | "already_synced", issueId }` or `{ ok: false, retryable: boolean, error, detail? }` (`retryable` is `true` for `"ai_busy"` and `"generic"`, `false` for `"too_old"`, `"bad_file"`, `"not_civic"`, `"outside_area"`, and `"sign_in"`).
 
 `submitFeedback({ issueId, verdict, rating?, comment? })` accepts `confirmed` or `disputed`. It works only when the issue is `fixed`, and only for a citizen who reported it. Confirmation moves the issue to `confirmed`. A dispute moves it to `disputed`, puts the work order back to `submitted` for officer review, and withholds payment; if payment was already released, the dispute is still recorded and counted on the scorecard.
 
@@ -143,3 +149,5 @@ The `issue_assessed` and `report_merged` audit entries carry `timing` (total and
 `supabase/migrations/20261019120000_areas_and_ngo_offers.sql` adds `issues.area_en` / `area_bn`, the `area_stats()` function and the `ngo_offers` table (RLS on, server role only). `pnpm backfill:areas` fills the area for issues reported before it existed.
 
 `supabase/migrations/20261128120000_contractor_ratings.sql` adds `work_orders.ai_preliminary_*` columns, the `contractor_ratings` table (RLS on, server role only, one rating per citizen per work order, 1–2 star reason constraint), and updates `contractor_scorecards()` to include `ai_rating_avg`, `ai_rated_jobs`, `citizen_rating_avg`, and `citizen_rating_count`.
+
+`supabase/migrations/20261128140000_offline_report_queue.sql` adds `reports.client_report_id` (unique per `reporter_user_id` when non-null) and `reports.queued_at` for idempotent offline report syncing.
