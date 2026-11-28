@@ -126,7 +126,8 @@ export function verifyRepairPhotos(before: ImageInput, after: ImageInput, timeou
       "or you cannot tell that it is the same place, do not say it is resolved.",
     prompt:
       "Image 1 is the original problem. Image 2 is the contractor's after-repair photo. " +
-      "Is it the same location, and is the problem fixed?",
+      "Is it the same location, and is the problem fixed? When same_location is 'yes' and issue_resolved is 'yes' or 'partial', " +
+      "also provide repair_quality_score from 1.0 to 5.0 (1 = very poor patch or debris left, 3 = acceptable basic fix, 5 = clean, durable, well-finished repair); otherwise null.",
     images: [before, after],
     timeoutMs,
   });

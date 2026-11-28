@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { describePlace, type PlaceDescription } from "@/lib/location";
+import type { LowRatingReason } from "@/lib/rating-math";
+import { getIssueRatingSummary, submitContractorRating } from "@/lib/ratings";
 import { AiBusyError, submitCitizenReport } from "@/lib/reports";
 import { submitCitizenFeedback } from "@/lib/workflow";
 import { getAccount, requireAccount } from "@/lib/auth/server";
@@ -73,4 +75,27 @@ export async function submitFeedback(input: Omit<Parameters<typeof submitCitizen
   // The signed-in account must be one that reported the issue (checked in submitCitizenFeedback).
   const citizen = await requireAccount();
   return submitCitizenFeedback({ ...input, citizenName: citizen.name, citizenUserId: citizen.userId });
+}
+
+/** Any signed-in citizen can rate a confirmed repair once within 14 days (1-5 stars). */
+export async function rateContractor(input: {
+  issueId: number;
+  rating: number;
+  lowRatingReason?: LowRatingReason;
+  comment?: string;
+}) {
+  const citizen = await requireAccount();
+  return submitContractorRating({
+    ...input,
+    citizenUserId: citizen.userId,
+    citizenName: citizen.name,
+  });
+}
+
+/** Current Bayesian rating summary and viewer eligibility for a repaired issue. */
+export async function getIssueRating(issueId: number) {
+  const parsed = z.number().int().positive().safeParse(issueId);
+  if (!parsed.success) return null;
+  const account = await getAccount();
+  return getIssueRatingSummary(parsed.data, account?.userId ?? null);
 }

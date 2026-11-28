@@ -32,6 +32,12 @@ export const repairCheckSchema = z.object({
   same_location: z.enum(["yes", "no", "unclear"]).describe("Do landmarks, kerbs, walls or road layout match the before photo?"),
   issue_resolved: z.enum(["yes", "partial", "no", "unclear"]),
   confidence: z.number().min(0).max(1),
+  repair_quality_score: z
+    .number()
+    .min(1)
+    .max(5)
+    .nullable()
+    .describe("Preliminary 1-5 repair quality score when same_location is yes and issue_resolved is yes or partial; otherwise null."),
   reason: z.string().describe("One sentence in English explaining the verdict, citing what is visible."),
 });
 export type RepairCheck = z.infer<typeof repairCheckSchema>;

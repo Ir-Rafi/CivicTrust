@@ -6,6 +6,8 @@ import { searchPilotPolicy } from "@/lib/policy";
 import { audit } from "@/lib/audit";
 import { MAX_PHOTO_AGE_MINUTES, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { decideRepairVerdict, type RepairChecks } from "@/lib/repair-verdict";
+import { computeBayesianRating, type BayesianRatingResult } from "@/lib/rating-math";
+import { recordAiPreliminaryScore } from "@/lib/ratings";
 import { computeSeverity, deadlineHoursFor } from "@/lib/severity";
 import type { IssueType, VisualClass } from "@/lib/ai/schemas";
 import { db, PHOTO_BUCKET, pointWkt } from "@/lib/supabase/server";
@@ -305,7 +307,7 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
   const distanceM = Number(distance ?? Number.POSITIVE_INFINITY);
   const samePlace = distanceM <= REPAIR_MAX_DISTANCE_M;
 
-  let ai: (RepairChecks["ai"] & { reason: string; model: string }) | null = null;
+  let ai: (RepairChecks["ai"] & { reason: string; model: string; repair_quality_score: number | null }) | null = null;
   let aiFailed = false;
   if (fresh && afterWorkOrder && samePlace) {
     try {
@@ -314,7 +316,14 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
       const before: ImageInput = { base64: Buffer.from(await blob.arrayBuffer()).toString("base64"), mimeType: blob.type || "image/jpeg" };
       const after: ImageInput = { base64: bytes.toString("base64"), mimeType: values.photo.type };
       const result = await verifyRepairPhotos(before, after, REPAIR_AI_TIMEOUT_MS);
-      ai = { same_location: result.same_location, issue_resolved: result.issue_resolved, confidence: result.confidence, reason: result.reason, model: result.ai_model };
+      ai = {
+        same_location: result.same_location,
+        issue_resolved: result.issue_resolved,
+        confidence: result.confidence,
+        reason: result.reason,
+        model: result.ai_model,
+        repair_quality_score: result.repair_quality_score,
+      };
     } catch (e) {
       // The hard checks passed; an AI outage must not reject the crew's work. An officer decides.
       console.error("repair verification AI failed", e);
@@ -395,6 +404,18 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
       ai_failed: aiFailed,
     },
   });
+  if ((approved || needsReview) && ai?.repair_quality_score != null) {
+    try {
+      await recordAiPreliminaryScore({
+        workOrderId: values.workOrderId,
+        score: ai.repair_quality_score,
+        model: ai.model,
+        notes: ai.reason,
+      });
+    } catch (e) {
+      console.warn("failed to record AI preliminary repair score", e);
+    }
+  }
   return { ...proof, photoUrl: await signedPhotoUrl(photoPath), paymentStatus: approved ? "eligible" : "withheld" };
 }
 
@@ -545,10 +566,63 @@ export async function submitCitizenFeedback(input: z.input<typeof feedbackSchema
   return feedback;
 }
 
-export async function listContractorScorecards() {
+type ContractorScorecardRow = {
+  contractor_id: number;
+  contractor_name: string;
+  company: string | null;
+  assigned_count: number | string;
+  approved_count: number | string;
+  rejected_count: number | string;
+  disputed_count: number | string;
+  on_time_count: number | string;
+  on_time_rate: number | string | null;
+  ai_rating_avg?: number | string | null;
+  ai_rated_jobs?: number | string | null;
+  citizen_rating_avg?: number | string | null;
+  citizen_rating_count?: number | string | null;
+};
+
+export type ContractorScorecard = {
+  contractor_id: number;
+  contractor_name: string;
+  company: string | null;
+  assigned_count: number;
+  approved_count: number;
+  rejected_count: number;
+  disputed_count: number;
+  on_time_count: number;
+  on_time_rate: number | null;
+  ai_rating_avg: number | null;
+  ai_rated_jobs: number;
+  citizen_rating_avg: number | null;
+  citizen_rating_count: number;
+  rating: BayesianRatingResult;
+};
+
+export async function listContractorScorecards(): Promise<ContractorScorecard[]> {
   const { data, error } = await db().rpc("contractor_scorecards");
   if (error) throw new Error(`contractor scorecards: ${error.message}`);
-  return data ?? [];
+  return ((data ?? []) as ContractorScorecardRow[]).map((row) => {
+    const aiScore = row.ai_rating_avg == null ? null : Number(row.ai_rating_avg);
+    const citizenAvg = row.citizen_rating_avg == null ? null : Number(row.citizen_rating_avg);
+    const citizenCount = Number(row.citizen_rating_count ?? 0);
+    return {
+      contractor_id: Number(row.contractor_id),
+      contractor_name: row.contractor_name,
+      company: row.company ?? null,
+      assigned_count: Number(row.assigned_count),
+      approved_count: Number(row.approved_count),
+      rejected_count: Number(row.rejected_count),
+      disputed_count: Number(row.disputed_count),
+      on_time_count: Number(row.on_time_count),
+      on_time_rate: row.on_time_rate == null ? null : Number(row.on_time_rate),
+      ai_rating_avg: aiScore,
+      ai_rated_jobs: Number(row.ai_rated_jobs ?? 0),
+      citizen_rating_avg: citizenAvg,
+      citizen_rating_count: citizenCount,
+      rating: computeBayesianRating({ aiScore, citizenAvg, citizenCount }),
+    };
+  });
 }
 
 export async function listWorkOrdersForAssignee(input: { contractorId?: number; ngoId?: number; status?: string }) {
