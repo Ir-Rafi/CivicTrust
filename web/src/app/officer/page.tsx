@@ -27,8 +27,8 @@ export default function OfficerPage({ searchParams }: PageProps<"/officer">) {
 }
 
 async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "searchParams">) {
-  const [{ lang, role }, query] = await Promise.all([getSession(), searchParams]);
-  if (role !== "officer") return <RoleGate role="officer" lang={lang} />;
+  const [{ lang, role, staff }, query] = await Promise.all([getSession(), searchParams]);
+  if (role !== "officer") return <RoleGate role="officer" lang={lang} staff={staff} />;
   const t = dict(lang);
 
   const { selectedId } = readQueueSelection(new URLSearchParams(typeof query.issue === "string" ? { issue: query.issue } : {}));

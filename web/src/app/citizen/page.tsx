@@ -1,45 +1,58 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { CitizenSignIn } from "@/components/auth/citizen-sign-in";
 import { ReportForm } from "@/components/citizen/report-form";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
 import { dateTime, statusTone } from "@/lib/format";
 import { dict, type Lang } from "@/lib/i18n";
 import { listReportsBy } from "@/lib/issues";
-import { DEMO_PERSONA } from "@/lib/roles";
+import { googleSignInEnabled } from "@/lib/env";
 import { getSession } from "@/lib/session";
 
 // The report action runs Gemini + Groq (~10 s); leave headroom on serverless platforms.
 export const maxDuration = 60;
 
-export default function CitizenPage() {
+export default function CitizenPage({ searchParams }: PageProps<"/citizen">) {
   return (
     <Suspense fallback={<div style={{ height: 480 }} />}>
-      <CitizenHome />
+      <CitizenHome searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function CitizenHome() {
-  const { lang } = await getSession();
+async function CitizenHome({ searchParams }: Pick<PageProps<"/citizen">, "searchParams">) {
+  const [{ lang, account }, query] = await Promise.all([getSession(), searchParams]);
   const t = dict(lang);
+  if (!account) {
+    return (
+      <CitizenSignIn
+        labels={{ title: t.auth.citizenTitle, intro: t.auth.citizenIntro, google: t.auth.citizenGoogle, unavailable: t.auth.citizenUnavailable, errors: t.auth.errors }}
+        enabled={googleSignInEnabled()}
+        initialError={query.error === "google" ? "google" : null}
+      />
+    );
+  }
   return (
     <div className="asymmetric-grid">
       <ReportForm t={{ citizen: t.citizen, errors: t.errors }} lang={lang} />
       <section className="card card-high">
-        <div className="eyebrow" style={{ marginBottom: 12 }}>
+        <div className="eyebrow" style={{ marginBottom: 4 }}>
           {t.citizen.myReports}
         </div>
+        <p className="label-small" style={{ marginBottom: 12 }}>
+          {t.auth.signedInAs}: {account.name}
+        </p>
         <Suspense fallback={<p className="label-small">{t.common.loading}</p>}>
-          <MyReports lang={lang} />
+          <MyReports lang={lang} userId={account.userId} />
         </Suspense>
       </section>
     </div>
   );
 }
 
-async function MyReports({ lang }: { lang: Lang }) {
+async function MyReports({ lang, userId }: { lang: Lang; userId: string }) {
   const t = dict(lang);
-  const reports = await listReportsBy(DEMO_PERSONA.citizen);
+  const reports = await listReportsBy(userId);
   if (reports.length === 0) return <p className="body-medium">{t.citizen.noReports}</p>;
   return (
     <ul className="stack" style={{ gap: 10 }}>

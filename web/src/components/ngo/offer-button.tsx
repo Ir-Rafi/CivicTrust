@@ -4,15 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { uiOfferHelp } from "@/app/actions/ui";
 
-/** "We can help": records the group's offer; the ward officer sees it and decides by assigning. */
+/** "We can help": records the signed-in group's offer; the ward officer sees it and decides by assigning. */
 export function OfferButton({
   issueId,
-  ngoId,
   offered,
   labels,
 }: {
   issueId: number;
-  ngoId: number;
   offered: boolean;
   labels: { offer: string; offered: string };
 }) {
@@ -30,7 +28,7 @@ export function OfferButton({
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            const res = await uiOfferHelp({ issueId, ngoId });
+            const res = await uiOfferHelp({ issueId });
             if (!res.ok) {
               setError(res.error);
               return;

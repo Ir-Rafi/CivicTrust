@@ -46,6 +46,15 @@ const ollamaSchema = z.object({
   OLLAMA_API_KEY: z.string().min(32).optional(),
 });
 
+/**
+ * Staff sign-in (Supabase Auth). The publishable key is designed to be public, but this app only
+ * uses it on the server (sign-in, session refresh), so it has no NEXT_PUBLIC_ prefix.
+ */
+const authSchema = z.object({
+  SUPABASE_URL: z.url(),
+  SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
+});
+
 function lazyEnv<S extends z.ZodObject>(schema: S, name: string): () => z.infer<S> {
   let cached: z.infer<S> | undefined;
   return () => {
@@ -65,11 +74,26 @@ export const geminiEnv = lazyEnv(geminiSchema, "Gemini");
 export const groqEnv = lazyEnv(groqSchema, "Groq");
 export const glmEnv = lazyEnv(glmSchema, "GLM");
 export const ollamaEnv = lazyEnv(ollamaSchema, "Ollama");
+export const authEnv = lazyEnv(authSchema, "Staff sign-in");
+
+/** True when staff sign-in can run (publishable key set). */
+export function authConfigured(): boolean {
+  return authSchema.safeParse(process.env).success;
+}
+
+/**
+ * True when the "Continue with Google" button should show. Google is enabled in the Supabase
+ * dashboard (Auth → Providers), which the app cannot see, so this setting says it is done.
+ */
+export function googleSignInEnabled(): boolean {
+  return authConfigured() && process.env.AUTH_GOOGLE_ENABLED === "true";
+}
 
 /** Which integrations are configured, without throwing. Used by /api/health. */
 export function envStatus() {
   return {
     supabase: supabaseSchema.safeParse(process.env).success,
+    auth: authConfigured(),
     gemini: geminiSchema.safeParse(process.env).success,
     groq: groqSchema.safeParse(process.env).success,
     glm: glmSchema.safeParse(process.env).success,

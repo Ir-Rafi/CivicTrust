@@ -1,8 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LanguageToggle } from "@/components/language-toggle";
+import { ProfileMenu } from "@/components/profile-menu";
 import { RoleNav } from "@/components/role-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { STAFF_HOME } from "@/lib/auth/permissions";
+import { getStaffOrganisation } from "@/lib/auth/server";
+import { authConfigured } from "@/lib/env";
 import { dict } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
 
@@ -16,7 +20,7 @@ function Brand({ name }: { name: string }) {
 }
 
 export async function AppHeader() {
-  const { lang } = await getSession();
+  const { lang, account, staff } = await getSession();
   const t = dict(lang);
   return (
     <header className="app-bar">
@@ -25,7 +29,30 @@ export async function AppHeader() {
         <RoleNav labels={t.roles} auditLabel={t.auditTab} navLabel={t.switchRole} menuLabel={t.menu} />
         <div className="header-actions">
           <ThemeToggle label={t.theme} />
-          <LanguageToggle lang={lang} label={t.language} />
+          <LanguageToggle lang={lang} label={t.language} short={t.languageShort} />
+          {authConfigured() && (
+            <ProfileMenu
+              account={
+                account && {
+                  name: staff?.name ?? account.name,
+                  email: account.email,
+                  role: staff ? t.admin.roleNames[staff.role] : t.roles.citizen,
+                  organisation: await getStaffOrganisation(),
+                }
+              }
+              links={
+                staff
+                  ? [{ href: STAFF_HOME[staff.role], label: t.admin.roleNames[staff.role] }]
+                  : account
+                    ? [{ href: "/citizen", label: t.citizen.myReports }]
+                    : [
+                        { href: "/citizen", label: t.auth.citizenLink },
+                        { href: "/sign-in", label: t.auth.staffLink },
+                      ]
+              }
+              labels={{ menu: t.auth.account, signIn: t.auth.signIn, signOut: t.auth.signOut, signedInAs: t.auth.signedInAs }}
+            />
+          )}
         </div>
       </div>
     </header>
@@ -77,6 +104,9 @@ export async function AppFooter() {
             </li>
             <li>
               <Link href="/audit">{t.nav.audit}</Link>
+            </li>
+            <li>
+              <Link href="/sign-in">{t.auth.staffLink}</Link>
             </li>
           </ul>
         </div>

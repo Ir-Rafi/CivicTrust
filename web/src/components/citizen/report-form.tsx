@@ -3,6 +3,7 @@
 import { Camera, Loader2, MapPin, RotateCcw } from "lucide-react";
 import { startTransition, useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { describeLocation, submitReport, type ReportFormState } from "@/app/citizen/actions";
+import { AnalysisProgress } from "@/components/citizen/analysis-progress";
 import { LocationMapLazy } from "@/components/citizen/location-map-lazy";
 import { DUPLICATE_RADIUS_M, GPS_REFINE_MS, GPS_TARGET_ACCURACY_M, googleMapsUrl, gpsQuality, insidePilot } from "@/lib/geo";
 import { prepareImage } from "@/lib/image";
@@ -426,10 +427,23 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
         </p>
       )}
 
+      {pending && (
+        <AnalysisProgress
+          preview={photo?.preview ?? null}
+          lang={lang}
+          labels={{
+            analysing: t.citizen.analysing,
+            usuallyTakes: t.citizen.usuallyTakes,
+            stillWorking: t.citizen.stillWorking,
+            seconds: t.citizen.seconds,
+          }}
+        />
+      )}
+
       <button type="submit" disabled={pending} className="btn btn-filled btn-block">
         {pending ? (
           <>
-            <Loader2 size={18} className="animate-spin" aria-hidden /> {t.citizen.analysing}
+            <Loader2 size={18} className="animate-spin" aria-hidden /> {t.citizen.sending}
           </>
         ) : (
           t.citizen.submit

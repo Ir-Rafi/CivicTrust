@@ -15,7 +15,7 @@ export default function ContractorPage({ searchParams }: PageProps<"/contractor"
 }
 
 async function ContractorView({ searchParams }: Pick<PageProps<"/contractor">, "searchParams">) {
-  const [{ lang, role }, query] = await Promise.all([getSession(), searchParams]);
-  if (role !== "contractor") return <RoleGate role="contractor" lang={lang} />;
-  return <CrewWorkspace kind="contractor" lang={lang} query={query} />;
+  const [{ lang, role, staff }, query] = await Promise.all([getSession(), searchParams]);
+  if (role !== "contractor" || !staff) return <RoleGate role="contractor" lang={lang} staff={staff} />;
+  return <CrewWorkspace kind="contractor" lang={lang} query={query} staff={staff} />;
 }

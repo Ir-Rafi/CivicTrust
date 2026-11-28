@@ -7,7 +7,7 @@ import type { Role } from "@/lib/roles";
  * the table rejects UPDATE and DELETE.
  */
 export async function audit(entry: {
-  actorRole: Role | "system" | "ai";
+  actorRole: Role | "admin" | "system" | "ai";
   actorName: string;
   action: string;
   entity: string;

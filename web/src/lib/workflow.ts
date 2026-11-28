@@ -469,6 +469,7 @@ export async function reviewRepair(input: z.input<typeof reviewSchema>) {
 const feedbackSchema = z.object({
   issueId: z.number().int().positive(),
   citizenName: z.string().trim().min(1).max(120),
+  citizenUserId: z.uuid(),
   verdict: z.enum(["confirmed", "disputed"]),
   rating: z.number().int().min(1).max(5).optional(),
   comment: z.string().trim().max(1000).optional(),
@@ -488,7 +489,7 @@ export async function submitCitizenFeedback(input: z.input<typeof feedbackSchema
     .from("reports")
     .select("id", { count: "exact", head: true })
     .eq("issue_id", values.issueId)
-    .eq("reporter_name", values.citizenName);
+    .eq("reporter_user_id", values.citizenUserId);
   if (reporterError) throw new Error(`check reporter: ${reporterError.message}`);
   if (!count) throw new Error("only a citizen who reported this issue can confirm or dispute it");
 
@@ -506,6 +507,7 @@ export async function submitCitizenFeedback(input: z.input<typeof feedbackSchema
     issue_id: values.issueId,
     work_order_id: order?.id ?? null,
     citizen_name: values.citizenName,
+    citizen_user_id: values.citizenUserId,
     verdict: values.verdict,
     rating: values.rating ?? null,
     comment: values.comment ?? null,
