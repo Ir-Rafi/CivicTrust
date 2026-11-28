@@ -24,16 +24,16 @@ Sources: [`PRELIMINARY_PROTOTYPE_REQUIREMENTS.md`](../PRELIMINARY_PROTOTYPE_REQU
 
 - [x] Database moved to the Singapore Supabase project; data, photos and audit chain verified
 - [x] Previous database project paused
-- [x] civic-trust-siuu.vercel.app on the Singapore database with GLM enabled (Irfan)
+- [x] civic-trust-siuu.vercel.app on the Singapore database with GLM enabled (Deployment)
 - [x] civictrust-eight.vercel.app deployed from the team's own Vercel account; it is now the main demo, with civic-trust-siuu as backup (Backend)
 - [x] New AI keys in `web/.env.local`: Gemini key pool (10 keys) with four backup models, Groq key pool (5 keys), new GLM key (Backend)
-- [x] New AI keys on both Vercel projects, then redeploy (Backend, Irfan): both report 10 Gemini and 5 Groq keys (checked 20 Nov)
+- [x] New AI keys on both Vercel projects, then redeploy (Backend, Deployment): both report 10 Gemini and 5 Groq keys (checked 20 Nov)
 - [x] `CRON_SECRET` on eight only, for the daily overdue check (first automatic run 20 Nov, 09:03)
-- [x] Remove `CRON_SECRET` from siuu, so only one deployment runs the daily check (Rafi; siuu's overdue endpoint returns 503, checked 20 Nov)
+- [x] Remove `CRON_SECRET` from siuu, so only one deployment runs the daily check (Deployment; siuu's overdue endpoint returns 503, checked 20 Nov)
 - [x] `MCP_AUTH_TOKEN` on both sites: all six MCP tools pass with the token and requests without it get 401 (checked 20 Nov)
 - [ ] Optional: a Zhipu balance or another text model, as a paid backup alongside the free `glm-4.7-flash`
 - [x] Uptime monitor on the deployed site (UptimeRobot), so the free database never pauses during judging (Backend)
-- [x] Push all work to `main`, then redeploy both sites (Backend, Irfan): both run the latest app code; later commits change documents only (checked 20 Nov)
+- [x] Push all work to `main`, then redeploy both sites (Backend, Deployment): both run the latest app code; later commits change documents only (checked 20 Nov)
 
 ## 3. Measurement and impact
 
