@@ -8,7 +8,7 @@
 
 ## Ward officer
 
-- [ ] Map clustering and hotspot heatmap
+- [x] Map clustering and hotspot heatmap
 - [ ] Accountability graph with repeat-failure flags
 - [ ] Assistant: issue and work-order numbers checked against tool results; fully Bangla answers
 

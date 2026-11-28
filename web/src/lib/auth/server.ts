@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { cache } from "react";
 import { authConfigured, authEnv } from "@/lib/env";
 import { db } from "@/lib/supabase/server";
@@ -61,6 +62,10 @@ export const getAccount = cache(async (): Promise<UserAccount | null> => {
   if (!authConfigured()) return null;
   const store = await cookies();
   if (!hasAuthCookie(store.getAll().map((c) => c.name))) return null;
+  // supabase-js reads Date.now() while loading the session. Cookie-derived work can still be
+  // prerendered into the session's App Shell (Partial Prefetching), so verifying the token waits
+  // for the real request. Signed-out visitors return above and keep a prefetchable shell.
+  await connection();
   const supabase = await authClient();
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, type MouseEvent, type ReactNode } from "react";
+import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
+import type { MapFocus, MapHotspot, MapLayers } from "@/components/officer/issue-map";
 import { IssueMapLazy } from "@/components/officer/issue-map-lazy";
 import { ISSUE_TYPES } from "@/lib/ai/schemas";
 import type { OrderFlag } from "@/lib/dashboard";
 import { statusTone } from "@/lib/format";
-import { num, type Dict, type Lang } from "@/lib/i18n";
+import { HOTSPOT_MIN_REPORTS, HOTSPOT_RADIUS_M, hotspotDrawRadius, hotspotState, type Hotspot } from "@/lib/hotspot-rules";
+import { fill, num, type Dict, type Lang } from "@/lib/i18n";
 import { applyQueueFilters, FILTERS, officerQueueHref, readQueueSelection, type Filter } from "@/lib/officer-queue";
 import type { OfficerQueueItem } from "@/lib/workflow";
 
@@ -27,9 +29,10 @@ function FilterLink({ href, children, ...props }: {
   return <a href={href} onClick={select} {...props}>{children}</a>;
 }
 
-export function OfficerQueue({ all, flagEntries, panelIssueId, lang, t, children }: {
+export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, lang, t, children }: {
   all: OfficerQueueItem[];
   flagEntries: [number, OrderFlag][];
+  hotspots: Hotspot[];
   panelIssueId: number | null;
   lang: Lang;
   t: Pick<Dict, "officer" | "issueType" | "visualClass" | "common" | "status">;
@@ -42,9 +45,30 @@ export function OfficerQueue({ all, flagEntries, panelIssueId, lang, t, children
   // Keep area choices stable while type and status filters change.
   const areas = useMemo(() => [...new Map(all.filter((i) => i.area_en).map((i) => [i.area_en!, i.area_bn ?? i.area_en!])).entries()]
     .sort((a, b) => a[0].localeCompare(b[0])), [all]);
-  const items = useMemo(() => applyQueueFilters(all, selection, flags), [all, selection, flags]);
+  // Not keyed on the selected issue: selecting one must not rebuild the map's pins and heat.
+  const items = useMemo(() => applyQueueFilters(all, { filter, type, area }, flags), [all, filter, type, area, flags]);
   const points = useMemo(() => items.map((i) => ({ id: i.id, lat: i.lat, lng: i.lng, severity: i.severity,
-    label: `#CT-${i.id} · ${t.issueType[i.issue_type]}` })), [items, t.issueType]);
+    reportCount: i.report_count, label: `#CT-${i.id} · ${t.issueType[i.issue_type]}` })), [items, t.issueType]);
+  const [layers, setLayers] = useState<MapLayers>({ clusters: true, heat: true, hotspots: true });
+  const [focus, setFocus] = useState<MapFocus | null>(null);
+  const areaName = (h: Hotspot) => (lang === "bn" ? (h.areaBn ?? h.areaEn) : h.areaEn) ?? t.officer.hotspotNoArea;
+  const mapHotspots = useMemo<MapHotspot[]>(() => hotspots.map((h) => ({
+    id: h.id, lat: h.lat, lng: h.lng, radiusM: hotspotDrawRadius(h), open: hotspotState(h) === "open",
+    label: fill(t.officer.hotspotTooltip, {
+      area: (lang === "bn" ? (h.areaBn ?? h.areaEn) : h.areaEn) ?? t.officer.hotspotNoArea,
+      reports: num(h.reportCount, lang),
+    }),
+  })), [hotspots, lang, t.officer]);
+  const ruleValues = { radius: num(HOTSPOT_RADIUS_M, lang), min: num(HOTSPOT_MIN_REPORTS, lang) };
+  const layerLabels: [keyof MapLayers, string][] = [
+    ["clusters", t.officer.layerClusters],
+    ["heat", t.officer.layerHeat],
+    ["hotspots", t.officer.layerHotspots],
+  ];
+  function showHotspot(id: number) {
+    setLayers((l) => ({ ...l, hotspots: true }));
+    setFocus((f) => ({ hotspotId: id, seq: (f?.seq ?? 0) + 1 }));
+  }
   const href = (next: Parameters<typeof officerQueueHref>[1]) => officerQueueHref({ filter, type, area, selectedId }, next);
   const filterLabel: Record<Filter, string> = {
     open: t.officer.filterOpen,
@@ -155,18 +179,83 @@ export function OfficerQueue({ all, flagEntries, panelIssueId, lang, t, children
         </section>
 
         <section className="card card-low">
-          <div className="card-head">
+          <div className="card-head" style={{ flexWrap: "wrap", gap: 12 }}>
             <h2 className="title-medium">{t.officer.mapTitle}</h2>
+            <div className="map-layers" role="group" aria-label={t.officer.mapLayers}>
+              {layerLabels.map(([key, label]) => (
+                <button key={key} type="button" className="filter-link" aria-pressed={layers[key]}
+                  onClick={() => setLayers((l) => ({ ...l, [key]: !l[key] }))}>
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="map-frame">
             <IssueMapLazy
               points={points}
               selectedId={selectedId}
+              hotspots={mapHotspots}
+              layers={layers}
+              focus={focus}
             />
           </div>
-          <p className="label-small" style={{ marginTop: 10 }}>
+          {layers.heat && (
+            <p className="label-small" style={{ marginTop: 10 }}>
+              <span className="heat-legend" aria-hidden="true" /> {t.officer.heatLegend}
+            </p>
+          )}
+          <p className="label-small" style={{ marginTop: 6 }}>
             {t.officer.mapNote}
           </p>
+
+          <div style={{ marginTop: 20 }}>
+            <h3 className="title-medium">{t.officer.hotspotsTitle}</h3>
+            <p className="label-small" style={{ margin: "4px 0 8px", maxWidth: 620 }}>
+              {fill(t.officer.hotspotsHelp, ruleValues)}
+            </p>
+            {hotspots.length === 0 ? (
+              <p className="body-medium">{fill(t.officer.hotspotsEmpty, ruleValues)}</p>
+            ) : (
+              <ul className="factor-list hotspot-list">
+                {hotspots.map((h) => {
+                  const open = hotspotState(h) === "open";
+                  return (
+                    <li key={h.id}>
+                      <span>
+                        <span style={{ fontWeight: 500 }}>
+                          {areaName(h)} · {t.issueType[h.topIssueType]}
+                        </span>
+                        <span className="label-small" style={{ display: "block" }}>
+                          {fill(t.officer.hotspotFigures, {
+                            reports: num(h.reportCount, lang),
+                            issues: num(h.issueCount, lang),
+                            open: num(h.openIssueCount, lang),
+                          })}
+                          {h.maxOpenSeverity !== null &&
+                            ` · ${fill(t.officer.hotspotMaxSeverity, { score: num(h.maxOpenSeverity, lang) })}`}
+                        </span>
+                        <span className="label-small" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 2 }}>
+                          {h.issueIds.map((id) => (
+                            <Link key={id} href={href({ issue: id })} scroll={false} className="text-link">
+                              #CT-{id}
+                            </Link>
+                          ))}
+                        </span>
+                      </span>
+                      <span className="flex flex-col items-end gap-2">
+                        <span className={`tag ${open ? "critical" : "verified"}`}>
+                          {open ? t.officer.hotspotOpen : t.officer.hotspotResolved}
+                        </span>
+                        <button type="button" className="btn btn-outlined btn-sm" onClick={() => showHotspot(h.id)}>
+                          {t.officer.hotspotShow}
+                        </button>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </section>
       </div>
 

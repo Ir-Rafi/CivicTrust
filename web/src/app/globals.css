@@ -1222,6 +1222,84 @@ textarea.input-filled {
   isolation: isolate;
 }
 
+/* Officer map layers: clustered issue pins, heatmap, PostGIS hotspot rings. Severity colours
+   match the pins drawn before clustering (critical 8+, high 5–7, normal). */
+.map-frame .leaflet-overlay-pane > svg {
+  z-index: 1;
+}
+.map-frame .leaflet-heatmap-layer {
+  z-index: 0;
+  pointer-events: none;
+}
+.issue-pin {
+  --pin: #1e6c41;
+  border-radius: 50%;
+  background: var(--pin);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+.issue-pin--high {
+  --pin: #7d5260;
+}
+.issue-pin--critical {
+  --pin: #b3261e;
+}
+.issue-pin.is-selected {
+  border: 3px solid #21005d;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.9), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+.issue-pin:focus-visible,
+.issue-cluster:focus-visible {
+  outline: 3px solid #21005d;
+  outline-offset: 2px;
+}
+.issue-cluster {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pin) 30%, transparent);
+}
+.issue-cluster > span {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border-radius: 50%;
+  background: var(--pin);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.map-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.map-layers .filter-link {
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.map-layers .filter-link[aria-pressed="true"] {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+.heat-legend {
+  display: inline-block;
+  width: 72px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #1e6c41, #c9a227, #e8711a, #b3261e);
+  vertical-align: middle;
+}
+.hotspot-list li {
+  align-items: flex-start;
+  gap: 12px;
+}
+
 /* ---------------- Footer ---------------- */
 .site-footer {
   margin-top: 56px;

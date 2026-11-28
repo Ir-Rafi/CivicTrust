@@ -125,10 +125,10 @@ Rubric columns: A Innovation · B Technical · C Business · D Scale/Impact · E
 | **Agent pipeline** made explicit: Triage → Dedupe → Routing → Verifier agents with an orchestrator, traced per issue | A, B | "Agentic", "multi-agent" are named preferred capabilities |
 | "Ask CivicTrust" officer copilot (RAG over rules + live issue data, Bangla/English) | B | Implemented 19 Nov: Mastra agent on Groq with seven read-only tools on the officer page; answers cite issue IDs and policy sections and are logged |
 | Full accountability graph view: issue ↔ ward ↔ road ↔ contractor ↔ payment, repeat-failure and anomaly flags | A, B, C | Extends the preliminary's scorecards into the challenge's "knowledge graph" |
-| Planning insights: recurring hotspots, road segments repaired repeatedly (rebuild vs patch) | C, D | Secondary benefit for city planning |
+| Planning insights: recurring hotspots, road segments repaired repeatedly (rebuild vs patch) | C, D | Secondary benefit for city planning. Hotspots implemented 28 Nov: PostGIS `report_hotspots()` (DBSCAN over report locations, 3+ reports within 100 m) with an officer hotspot list. Repeat-repair detection still open |
 | Citizen trust score (verified reports up, fake ones down) | B, E | Personalization + anti-fraud (mistake #5) |
 | Offline report queue + low-bandwidth mode | D | UI/UX role must cover low-bandwidth |
-| Heatmap, overdue alerts | C | Overdue alerts implemented 19 Nov: daily check (Vercel Cron or n8n), officer queue flag, public update log. Heatmap still open |
+| Heatmap, overdue alerts | C | Overdue alerts implemented 19 Nov: daily check (Vercel Cron or n8n), officer queue flag, public update log. Heatmap implemented 28 Nov: officer map has marker clustering (leaflet.markercluster), a severity-weighted heat layer (leaflet.heat) and hotspot rings |
 | NGO claim board + officer approval | D | Jobs/societal benefit story |
 | Open311 (GeoReport v2) compatible API | D | Plug into cities worldwide |
 | MCP server exposing CivicTrust tools to AI assistants | B | Implemented: six read-only tools at `/api/mcp`; see `Docs/MCP_GUIDE.md`. All six tools pass on both deployments (20 Nov; `Docs/MCP_VERIFICATION.md`) |

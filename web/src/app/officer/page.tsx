@@ -9,6 +9,7 @@ import { PaymentLine, WorkOrderStepper, WorkOrderSummary } from "@/components/wo
 import { listAssignees, listIssueWorkOrders, listOrderFlags } from "@/lib/dashboard";
 import { dateTime } from "@/lib/format";
 import { googleMapsUrl } from "@/lib/geo";
+import { listHotspots } from "@/lib/hotspots";
 import { dict, num, type Dict, type Lang } from "@/lib/i18n";
 import { getIssue } from "@/lib/issues";
 import { readQueueSelection } from "@/lib/officer-queue";
@@ -32,12 +33,12 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
   const t = dict(lang);
 
   const { selectedId } = readQueueSelection(new URLSearchParams(typeof query.issue === "string" ? { issue: query.issue } : {}));
-  const [all, flags] = await Promise.all([loadQueue(), listOrderFlags()]);
+  const [all, flags, hotspots] = await Promise.all([loadQueue(), listOrderFlags(), listHotspots()]);
 
   return (
     <div className="stack" style={{ gap: 24 }}>
       <AssistantPanel t={t.assistant} />
-      <OfficerQueue all={all} flagEntries={[...flags]} panelIssueId={selectedId} lang={lang}
+      <OfficerQueue all={all} flagEntries={[...flags]} hotspots={hotspots} panelIssueId={selectedId} lang={lang}
         t={{ officer: t.officer, issueType: t.issueType, visualClass: t.visualClass, common: t.common, status: t.status }}>
         {selectedId && (
           <Suspense key={selectedId} fallback={<p className="label-small">{t.common.loading}</p>}>
