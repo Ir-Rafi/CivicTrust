@@ -3,7 +3,7 @@
 ## Citizen
 
 - [x] Sign in with Google; reports and confirmations linked to the account
-- [ ] Rate the contractor after a confirmed repair
+- [ ] Rate the contractor after a confirmed repair — **backend done** (Bayesian rating, Gemini preliminary score, migration, `rateContractor` / `getIssueRating` / `uiRateContractor` / updated scorecards in `web/BACKEND_CONTRACT.md`); **frontend needed** (citizen rating UI, predictive badge & scorecard display); **ML optional** (custom YOLOX/vision score via `recordAiPreliminaryScore`)
 - [ ] Offline report queue
 
 ## Ward officer
