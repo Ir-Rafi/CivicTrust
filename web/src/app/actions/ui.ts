@@ -1,6 +1,6 @@
 "use server";
 
-import { submitFeedback } from "@/app/citizen/actions";
+import { rateContractor, submitFeedback, syncQueuedReport, type SyncReportResult } from "@/app/citizen/actions";
 import { submitRepair } from "@/app/contractor/actions";
 import { offerToHelp } from "@/app/ngo/actions";
 import { askAssistant, correctIssue, createWorkOrder, releaseWorkOrderPayment, reviewRepairProof } from "@/app/officer/actions";
@@ -55,6 +55,19 @@ export async function uiSubmitFeedback(input: Parameters<typeof submitFeedback>[
     await submitFeedback(input);
     return null;
   });
+}
+
+export async function uiRateContractor(input: Parameters<typeof rateContractor>[0]) {
+  return attempt(() => rateContractor(input));
+}
+
+export async function uiSyncQueuedReport(formData: FormData): Promise<SyncReportResult> {
+  try {
+    return await syncQueuedReport(formData);
+  } catch (e) {
+    console.error(e);
+    return { ok: false, retryable: true, error: "generic" };
+  }
 }
 
 export async function uiSubmitRepair(formData: FormData) {

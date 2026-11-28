@@ -1,6 +1,8 @@
 "use server";
 
+import { z } from "zod";
 import { listPublicIssues, listPublicLog } from "@/lib/public-log";
+import { getWorkOrderRatingSummary } from "@/lib/ratings";
 import { listContractorScorecards, listWardStats } from "@/lib/workflow";
 
 export async function getPublicWardStats() {
@@ -9,6 +11,13 @@ export async function getPublicWardStats() {
 
 export async function getPublicContractorScorecards() {
   return listContractorScorecards();
+}
+
+/** Predictive AI + Bayesian citizen rating summary for one work order (no citizen PII). */
+export async function getPublicWorkOrderRating(workOrderId: number) {
+  const parsed = z.number().int().positive().safeParse(workOrderId);
+  if (!parsed.success) return null;
+  return getWorkOrderRatingSummary(parsed.data);
 }
 
 /** Where each problem was reported and whether it is assigned or fixed. No coordinates or names. */

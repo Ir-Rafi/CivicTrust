@@ -3,11 +3,18 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { describePlace, type PlaceDescription } from "@/lib/location";
+import { isRetryableSyncError, type SyncErrorCode } from "@/lib/offline-report-rules";
+import type { LowRatingReason } from "@/lib/rating-math";
+import { getIssueRatingSummary, submitContractorRating } from "@/lib/ratings";
 import { AiBusyError, submitCitizenReport } from "@/lib/reports";
 import { submitCitizenFeedback } from "@/lib/workflow";
 import { getAccount, requireAccount } from "@/lib/auth/server";
 
 export type ReportFormState = { error: "too_old" | "bad_file" | "not_civic" | "outside_area" | "ai_busy" | "sign_in" | "generic"; detail?: string } | null;
+
+export type SyncReportResult =
+  | { ok: true; kind: "created" | "merged" | "already_synced"; issueId: number }
+  | { ok: false; retryable: boolean; error: SyncErrorCode; detail?: string };
 
 const fieldsSchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
@@ -19,6 +26,9 @@ const fieldsSchema = z.object({
   gpsLat: z.coerce.number().min(-90).max(90).optional(),
   gpsLng: z.coerce.number().min(-180).max(180).optional(),
   gpsAccuracy: z.coerce.number().nonnegative().optional(),
+  // Optional offline-queue metadata for idempotent syncing and capture-to-queue freshness checks.
+  clientReportId: z.uuid().optional(),
+  queuedAt: z.iso.datetime().optional(),
 });
 
 export async function submitReport(_prev: ReportFormState, formData: FormData): Promise<ReportFormState> {
@@ -44,6 +54,8 @@ export async function submitReport(_prev: ReportFormState, formData: FormData): 
           : null,
       reporterName: citizen.name,
       reporterUserId: citizen.userId,
+      clientReportId: fields.data.clientReportId ?? null,
+      queuedAt: fields.data.queuedAt ? new Date(fields.data.queuedAt) : null,
     });
   } catch (e) {
     console.error("submitReport failed", e);
@@ -53,6 +65,54 @@ export async function submitReport(_prev: ReportFormState, formData: FormData): 
 
   if (outcome.kind === "rejected") return { error: outcome.code, detail: outcome.detail };
   redirect(`/citizen/issues/${outcome.issueId}?${outcome.kind === "merged" ? "merged" : "new"}=1`);
+}
+
+/**
+ * Non-redirecting, idempotent report submission for syncing offline-queued reports.
+ * Requires a client-generated UUID (`clientReportId`) and optional `queuedAt` timestamp.
+ */
+export async function syncQueuedReport(formData: FormData): Promise<SyncReportResult> {
+  const citizen = await getAccount();
+  if (!citizen) return { ok: false, retryable: false, error: "sign_in" };
+  const photo = formData.get("photo");
+  const fields = fieldsSchema.safeParse(Object.fromEntries(formData));
+  if (!(photo instanceof File) || !fields.success || !fields.data.clientReportId) {
+    return { ok: false, retryable: false, error: "bad_file" };
+  }
+
+  let outcome;
+  try {
+    outcome = await submitCitizenReport({
+      photo,
+      lat: fields.data.lat,
+      lng: fields.data.lng,
+      accuracyM: typeof fields.data.accuracy === "number" ? fields.data.accuracy : null,
+      capturedAt: new Date(fields.data.capturedAt),
+      locationSource: fields.data.locationSource,
+      gpsFix:
+        fields.data.gpsLat !== undefined && fields.data.gpsLng !== undefined
+          ? { lat: fields.data.gpsLat, lng: fields.data.gpsLng, accuracyM: fields.data.gpsAccuracy ?? null }
+          : null,
+      reporterName: citizen.name,
+      reporterUserId: citizen.userId,
+      clientReportId: fields.data.clientReportId,
+      queuedAt: fields.data.queuedAt ? new Date(fields.data.queuedAt) : null,
+    });
+  } catch (e) {
+    console.error("syncQueuedReport failed", e);
+    const code: SyncErrorCode = e instanceof AiBusyError ? "ai_busy" : "generic";
+    return { ok: false, retryable: isRetryableSyncError(code), error: code };
+  }
+
+  if (outcome.kind === "rejected") {
+    return {
+      ok: false,
+      retryable: isRetryableSyncError(outcome.code),
+      error: outcome.code,
+      detail: outcome.detail,
+    };
+  }
+  return { ok: true, kind: outcome.kind, issueId: outcome.issueId };
 }
 
 const pointSchema = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), lang: z.enum(["bn", "en"]) });
@@ -73,4 +133,27 @@ export async function submitFeedback(input: Omit<Parameters<typeof submitCitizen
   // The signed-in account must be one that reported the issue (checked in submitCitizenFeedback).
   const citizen = await requireAccount();
   return submitCitizenFeedback({ ...input, citizenName: citizen.name, citizenUserId: citizen.userId });
+}
+
+/** Any signed-in citizen can rate a confirmed repair once within 14 days (1-5 stars). */
+export async function rateContractor(input: {
+  issueId: number;
+  rating: number;
+  lowRatingReason?: LowRatingReason;
+  comment?: string;
+}) {
+  const citizen = await requireAccount();
+  return submitContractorRating({
+    ...input,
+    citizenUserId: citizen.userId,
+    citizenName: citizen.name,
+  });
+}
+
+/** Current Bayesian rating summary and viewer eligibility for a repaired issue. */
+export async function getIssueRating(issueId: number) {
+  const parsed = z.number().int().positive().safeParse(issueId);
+  if (!parsed.success) return null;
+  const account = await getAccount();
+  return getIssueRatingSummary(parsed.data, account?.userId ?? null);
 }

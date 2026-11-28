@@ -43,16 +43,39 @@ The repair form must contain `photo`, `workOrderId`, `lat`, `lng`, `capturedAt` 
 
 ## Citizen actions
 
-Import `submitReport` and `submitFeedback` from `src/app/citizen/actions.ts`.
+Import `submitReport`, `syncQueuedReport`, `submitFeedback`, `rateContractor`, and `getIssueRating` from `src/app/citizen/actions.ts` (client forms can also import `uiRateContractor` and `uiSyncQueuedReport` from `src/app/actions/ui.ts`).
+
+`syncQueuedReport(formData)` (and `uiSyncQueuedReport(formData)`) provides non-redirecting, idempotent submission for browser offline queues (e.g. IndexedDB). In addition to the standard `submitReport` `FormData` fields (`photo`, `lat`, `lng`, `accuracy`, `capturedAt`, `locationSource`, optional `gpsLat`/`gpsLng`/`gpsAccuracy`), it accepts:
+- `clientReportId` (required UUID): deduplicates retries via `(reporter_user_id, client_report_id)` so a dropped connection after server persistence returns `{ ok: true, kind: "already_synced", issueId }` without re-running Gemini or creating a duplicate report.
+- `queuedAt` (optional ISO 8601 datetime): when set, photo freshness validates both capture-to-queue (`<= 30 min`) and queue-to-sync (`<= 24 h`) instead of capture-to-now (`<= 30 min`), and logs `queued_offline: true` and `queued_at` in `audit_log`.
+- Browser cache expiry (1 day): offline-queued items expire after 24 hours (`OFFLINE_QUEUE_TTL_MS` in `src/lib/offline-report-rules.ts`). Frontend should prune expired items on load and before syncing via `isOfflineItemExpired(queuedAt)`, and any expired item sent to the server returns `{ ok: false, retryable: false, error: "too_old" }` so the client deletes it from cache.
+- Return type `SyncReportResult`: `{ ok: true, kind: "created" | "merged" | "already_synced", issueId }` or `{ ok: false, retryable: boolean, error, detail? }` (`retryable` is `true` for `"ai_busy"` and `"generic"`, `false` for `"too_old"`, `"bad_file"`, `"not_civic"`, `"outside_area"`, and `"sign_in"`).
 
 `submitFeedback({ issueId, verdict, rating?, comment? })` accepts `confirmed` or `disputed`. It works only when the issue is `fixed`, and only for a citizen who reported it. Confirmation moves the issue to `confirmed`. A dispute moves it to `disputed`, puts the work order back to `submitted` for officer review, and withholds payment; if payment was already released, the dispute is still recorded and counted on the scorecard.
+
+`rateContractor({ issueId, rating, lowRatingReason?, comment? })` lets any signed-in citizen rate the latest approved work order of a `confirmed` issue once (1–5 stars), within 14 days of confirmation. Ratings of 1–2 stars require `lowRatingReason` (`"not_fixed" | "poor_quality" | "site_left_messy" | "too_slow"`). Choosing `"not_fixed"` or giving 1–2 stars against an AI preliminary score >= 4 flags the rating for officer review (`flaggedForReview: true`) and logs `contractor_rated` in the audit log.
+
+`getIssueRating(issueId)` returns the current `WorkOrderRatingSummary` (Bayesian blended `rating`, `aiModel`, `aiNotes`, `aiScoredAt`, and `viewer` eligibility `{ hasRated, rating, canRate, cannotRateReason }`) or `null` if no approved work order exists.
+
+## Bayesian rating and AI preliminary score
+
+Pure math lives in `src/lib/rating-math.ts` (`computeBayesianRating`), combining the AI preliminary score (1.00–5.00) with citizen ratings (1–5 stars) via `w = 0.88 * n / (n + 1)` (converging to 88% citizen / 12% AI):
+
+- `unrated`: `n = 0`, no AI score (`score: null`).
+- `ai_predictive`: `n = 0`, AI score present (`isPredictive: true`, warns that the estimate may not be accurate until citizens rate the repair).
+- `early_citizen`: `n = 1..2`, early citizen blend (`isPredictive: false`, much more accurate than AI alone).
+- `citizen_backed`: `n = 3..9`, mostly citizen-based and accurate.
+- `high_confidence`: `n = 10+`, strongly citizen-driven (approaching the 88% citizen / 12% AI weight split).
+
+During `submitRepairProof()`, the existing Gemini vision repair verification (`verifyRepairPhotos`) also returns a 1–5 `repair_quality_score` when the location matches and the issue is resolved or partially resolved. When the verdict is `approved` or `needs_review`, `recordAiPreliminaryScore()` (`src/lib/ratings.ts`) automatically persists that preliminary score on `work_orders` and logs `ai_preliminary_score_recorded` to `audit_log`. Future in-process vision/ML models (such as YOLOX) can call `recordAiPreliminaryScore()` directly.
 
 ## Public actions
 
 Import from `src/app/public/actions.ts`:
 
 - `getPublicWardStats()`: per official ward; while no ward boundaries are loaded, per OpenStreetMap area instead (rows with a negative `ward_id`, name `null` for issues without a recorded area).
-- `getPublicContractorScorecards()`
+- `getPublicContractorScorecards()`: returns each contractor's job counts (`assigned_count`, `approved_count`, `rejected_count`, `disputed_count`, `on_time_count`, `on_time_rate`), `ai_rating_avg`, `ai_rated_jobs`, `citizen_rating_avg`, `citizen_rating_count`, and the computed `rating` (`BayesianRatingResult` with `tier`, `isPredictive`, and bilingual `labelEn`/`labelBn`/`messageEn`/`messageBn`).
+- `getPublicWorkOrderRating(workOrderId)`: returns the `WorkOrderRatingSummary` for a single work order with no citizen PII.
 
 - `getPublicIssues(limit?)`: every reported problem, newest first, with `issue_type`, `place` (`road` name, `area` `{ en, bn }` from OpenStreetMap, and nearest named school/hospital within 500 m as `landmark`), `stage` (`reported`, `assigned`, `fixed`, `confirmed`, `disputed`), `report_count`, and the `reported_at`, `assigned_at` and `fixed_at` dates.
 - `getPublicLog(limit?)`: plain-language update log, newest first. Each entry has `kind` (`reported`, `assigned`, `fixed`, `not_accepted`, `overdue`, `disputed`, `confirmed`), `verified_by` (`ai` or `officer` for fixes), the time, the issue's type and place, and the audit record `id`.
@@ -124,3 +147,7 @@ The local migration has not been applied automatically by the application. Run t
 The `issue_assessed` and `report_merged` audit entries carry `timing` (total and per step, in ms), `explanation_provider` (`groq`, `glm` or `null`) and duplicate-check counts. `pnpm kpi` turns these into the §8 measurements; `pnpm eval:photos <folder>` measures accuracy on a labelled photo set.
 
 `supabase/migrations/20261019120000_areas_and_ngo_offers.sql` adds `issues.area_en` / `area_bn`, the `area_stats()` function and the `ngo_offers` table (RLS on, server role only). `pnpm backfill:areas` fills the area for issues reported before it existed.
+
+`supabase/migrations/20261128120000_contractor_ratings.sql` adds `work_orders.ai_preliminary_*` columns, the `contractor_ratings` table (RLS on, server role only, one rating per citizen per work order, 1–2 star reason constraint), and updates `contractor_scorecards()` to include `ai_rating_avg`, `ai_rated_jobs`, `citizen_rating_avg`, and `citizen_rating_count`.
+
+`supabase/migrations/20261128140000_offline_report_queue.sql` adds `reports.client_report_id` (unique per `reporter_user_id` when non-null) and `reports.queued_at` for idempotent offline report syncing.
