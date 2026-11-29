@@ -8,7 +8,7 @@ import type { LowRatingReason } from "@/lib/rating-math";
 import { getIssueRatingSummary, submitContractorRating } from "@/lib/ratings";
 import { AiBusyError, submitCitizenReport } from "@/lib/reports";
 import { submitCitizenFeedback } from "@/lib/workflow";
-import { getAccount, requireAccount } from "@/lib/auth/server";
+import { getAccount, getStaff, requireAccount } from "@/lib/auth/server";
 
 export type ReportFormState = { error: "too_old" | "bad_file" | "not_civic" | "outside_area" | "ai_busy" | "sign_in" | "generic"; detail?: string } | null;
 
@@ -135,18 +135,31 @@ export async function submitFeedback(input: Omit<Parameters<typeof submitCitizen
   return submitCitizenFeedback({ ...input, citizenName: citizen.name, citizenUserId: citizen.userId });
 }
 
-/** Any signed-in citizen can rate a confirmed repair once within 14 days (1-5 stars). */
+/**
+ * Rate a confirmed repair once within 14 days (1-5 stars). Anyone signed in may rate except
+ * contractor accounts and the staff of the NGO that did the job, from within 100 m of the issue
+ * (device GPS). The role and organisation come from the signed-in account, never from the browser.
+ */
 export async function rateContractor(input: {
   issueId: number;
   rating: number;
   lowRatingReason?: LowRatingReason;
   comment?: string;
+  lat: number;
+  lng: number;
+  accuracyM: number;
 }) {
-  const citizen = await requireAccount();
+  const [account, staff] = await Promise.all([requireAccount(), getStaff()]);
   return submitContractorRating({
-    ...input,
-    citizenUserId: citizen.userId,
-    citizenName: citizen.name,
+    issueId: input.issueId,
+    rating: input.rating,
+    lowRatingReason: input.lowRatingReason,
+    comment: input.comment,
+    location: { lat: input.lat, lng: input.lng, accuracyM: input.accuracyM },
+    citizenUserId: account.userId,
+    citizenName: staff?.name ?? account.name,
+    raterRole: staff?.role ?? null,
+    raterNgoId: staff?.ngoId ?? null,
   });
 }
 
@@ -154,6 +167,6 @@ export async function rateContractor(input: {
 export async function getIssueRating(issueId: number) {
   const parsed = z.number().int().positive().safeParse(issueId);
   if (!parsed.success) return null;
-  const account = await getAccount();
-  return getIssueRatingSummary(parsed.data, account?.userId ?? null);
+  const [account, staff] = await Promise.all([getAccount(), getStaff()]);
+  return getIssueRatingSummary(parsed.data, account?.userId ?? null, staff ? { role: staff.role, ngoId: staff.ngoId } : null);
 }

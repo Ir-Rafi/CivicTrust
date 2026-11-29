@@ -27,7 +27,8 @@ Every check must pass. A failed check rejects the repair, and an unsure result g
 
 ### b) Citizen rating: 1–5 stars
 
-- **Any signed-in citizen** can rate a **confirmed** repair once per work order, within **14 days** of confirmation (`contractor_ratings` enforces one rating per citizen per work order).
+- **Anyone signed in except contractor accounts** can rate a **confirmed** repair once per work order, within **14 days** of confirmation (`contractor_ratings` enforces one rating per account per work order). NGO staff can't rate a job their own NGO did.
+- The rater must be within **100 m** of the issue by phone GPS, counting the GPS accuracy (`RATING_MAX_DISTANCE_M`). Only the distance and accuracy go in the audit log, never the location.
 - A rating of **1–2 stars** requires a structured reason: `not_fixed` / `poor_quality` / `site_left_messy` / `too_slow`.
 - Choosing `not_fixed`, or giving 1–2 stars when the AI preliminary score is **4.0 or higher**, sets `flagged_for_review = true` so an officer can review it.
 
@@ -55,6 +56,9 @@ Every check must pass. A failed check rejects the repair, and an unsure result g
 | No citizen rating | Shows predictive AI score only (`ai_predictive`, `isPredictive: true`, accuracy disclaimer), or `unrated` if no AI score exists |
 | One rating | `early_citizen` tier: blends **44%** citizen rating with **56%** AI score |
 | Rating contradicts evidence | Saved with `flagged_for_review = true`; an officer reviews it |
+| Contractor account tries to rate | Refused |
+| NGO staff rate their own NGO's job | Refused |
+| Rater more than 100 m away, or GPS accuracy worse than 100 m | Refused, with the distance shown |
 | AI unsure, officer approved | Counts as approved, with no penalty |
 | GPS not measured, or poor accuracy | Can't be approved automatically; an officer reviews it |
 | Road fails again after payment | Score lowered afterwards and flagged; the payment record stays |

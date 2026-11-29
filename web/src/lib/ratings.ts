@@ -2,15 +2,20 @@ import "server-only";
 
 import { z } from "zod";
 import { audit } from "@/lib/audit";
+import { STAFF_ROLES, type StaffRole } from "@/lib/auth/permissions";
 import {
+  checkRaterDistance,
   computeBayesianRating,
   isWithinRatingWindow,
   LOW_RATING_REASONS,
   RATING_MAX,
+  RATING_MAX_DISTANCE_M,
   RATING_MIN,
+  raterBlockReason,
   shouldFlagRatingForReview,
   type BayesianRatingResult,
   type LowRatingReason,
+  type RaterBlockReason,
 } from "@/lib/rating-math";
 import { db } from "@/lib/supabase/server";
 
@@ -46,6 +51,15 @@ export const contractorRatingInputSchema = z
     rating: z.number().int().min(RATING_MIN).max(RATING_MAX),
     lowRatingReason: z.enum(LOW_RATING_REASONS).optional(),
     comment: z.string().trim().max(1000).optional(),
+    /** The rater's staff role and NGO, from the signed-in account on the server (null for citizens). */
+    raterRole: z.enum(STAFF_ROLES).nullable(),
+    raterNgoId: z.number().int().positive().nullable(),
+    /** The rater's device GPS fix; checked against the issue, never stored. */
+    location: z.object({
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
+      accuracyM: z.number().nonnegative(),
+    }),
   })
   .refine((v) => v.rating >= 3 || v.lowRatingReason !== undefined, {
     message: "Please choose a reason for a 1 or 2 star rating.",
@@ -54,7 +68,10 @@ export const contractorRatingInputSchema = z
 
 export type ContractorRatingInput = z.input<typeof contractorRatingInputSchema>;
 
-export type RatingEligibilityReason = "sign_in_required" | "not_confirmed" | "already_rated" | "window_expired";
+export type RatingEligibilityReason = "sign_in_required" | "not_confirmed" | "already_rated" | "window_expired" | RaterBlockReason;
+
+/** The viewer's staff account, for rating eligibility (null for citizens and signed-out visitors). */
+export type RatingViewerStaff = { role: StaffRole; ngoId: number | null } | null;
 
 export type WorkOrderRatingSummary = {
   workOrderId: number;
@@ -70,6 +87,8 @@ export type WorkOrderRatingSummary = {
     rating: number | null;
     canRate: boolean;
     cannotRateReason: RatingEligibilityReason | null;
+    /** The rater must be within this many metres of the issue (device GPS, checked on submit). */
+    maxDistanceM: number;
   };
 };
 
@@ -99,7 +118,7 @@ type RatingRow = {
 
 /**
  * Record or update the AI preliminary repair quality score (1.00-5.00) on a work order.
- * Called by Irfan Rafi's ML pipeline (via /api/ml/repair-score or directly in server code).
+ * Called by the ML pipeline (via /api/ml/repair-score or directly in server code).
  */
 export async function recordAiPreliminaryScore(input: AiPreliminaryScoreInput): Promise<WorkOrderRatingSummary> {
   const values = aiPreliminaryScoreSchema.parse(input);
@@ -148,15 +167,18 @@ export async function recordAiPreliminaryScore(input: AiPreliminaryScoreInput): 
 }
 
 /**
- * Submit a signed-in citizen's 1-5 star rating for a confirmed repair (once per work order, within 14 days).
+ * Submit a 1-5 star rating for a confirmed repair (once per account per work order, within 14 days).
+ * Anyone signed in may rate except contractor accounts and the staff of the NGO that did the job,
+ * and only from within RATING_MAX_DISTANCE_M of the issue (device GPS, counting its accuracy).
  * Low ratings (1-2 stars) require a structured reason; "not_fixed" or contradicting a high AI score flags review.
  */
 export async function submitContractorRating(input: ContractorRatingInput) {
   const values = contractorRatingInputSchema.parse(input);
+  if (values.raterRole === "contractor") throw new Error("Contractor accounts can't rate repairs.");
 
   const { data: issue, error: issueError } = await db()
     .from("issues")
-    .select("id, status, confirmed_at, fixed_at")
+    .select("id, status, confirmed_at, fixed_at, lat:location_lat, lng:location_lng")
     .eq("id", values.issueId)
     .maybeSingle();
   if (issueError) throw new Error(`load issue: ${issueError.message}`);
@@ -178,10 +200,22 @@ export async function submitContractorRating(input: ContractorRatingInput) {
   if (!order || (!order.contractor_id && !order.ngo_id)) {
     throw new Error("No approved work order found for this issue.");
   }
+  if (raterBlockReason({ role: values.raterRole, ngoId: values.raterNgoId }, { ngoId: order.ngo_id }) === "own_work") {
+    throw new Error("You can't rate a repair your own organisation did.");
+  }
 
   const referenceTime = (issue.confirmed_at ?? issue.fixed_at ?? order.updated_at) as string;
   if (!isWithinRatingWindow(referenceTime)) {
     throw new Error("The 14-day rating window for this repair has closed.");
+  }
+
+  const place = checkRaterDistance({ lat: Number(issue.lat), lng: Number(issue.lng) }, values.location);
+  if (!place.ok) {
+    throw new Error(
+      place.reason === "inaccurate"
+        ? "Your location isn't accurate enough to rate. Turn on GPS and try again outdoors."
+        : `Rate from within ${RATING_MAX_DISTANCE_M} m of the repair. You are about ${place.distanceM} m away.`,
+    );
   }
 
   const { data: existing, error: existingError } = await db()
@@ -223,7 +257,7 @@ export async function submitContractorRating(input: ContractorRatingInput) {
   }
 
   await audit({
-    actorRole: "citizen",
+    actorRole: values.raterRole ?? "citizen",
     actorName: values.citizenName,
     action: "contractor_rated",
     entity: "work_order",
@@ -235,10 +269,14 @@ export async function submitContractorRating(input: ContractorRatingInput) {
       rating: values.rating,
       low_rating_reason: lowReason,
       flagged_for_review: flaggedForReview,
+      // Distance and accuracy only: the rater's exact location is not stored.
+      rater_distance_m: place.distanceM,
+      rater_accuracy_m: Math.round(values.location.accuracyM),
     },
   });
 
-  const summary = await getWorkOrderRatingSummary(order.id, values.citizenUserId);
+  const viewerStaff: RatingViewerStaff = values.raterRole ? { role: values.raterRole, ngoId: values.raterNgoId } : null;
+  const summary = await getWorkOrderRatingSummary(order.id, values.citizenUserId, viewerStaff);
   if (!summary) throw new WorkOrderNotFoundError(order.id);
   return {
     ratingId: saved.id as number,
@@ -256,6 +294,7 @@ export async function submitContractorRating(input: ContractorRatingInput) {
 export async function getWorkOrderRatingSummary(
   workOrderId: number,
   viewerUserId?: string | null,
+  viewerStaff: RatingViewerStaff = null,
 ): Promise<WorkOrderRatingSummary | null> {
   const { data: orderData, error: orderError } = await db()
     .from("work_orders")
@@ -284,8 +323,10 @@ export async function getWorkOrderRatingSummary(
   const mine = viewerUserId ? rows.find((r) => r.citizen_user_id === viewerUserId) : undefined;
   const hasRated = Boolean(mine);
 
+  const blocked = raterBlockReason({ role: viewerStaff?.role ?? null, ngoId: viewerStaff?.ngoId ?? null }, { ngoId: order.ngo_id });
   let cannotRateReason: RatingEligibilityReason | null = null;
   if (!viewerUserId) cannotRateReason = "sign_in_required";
+  else if (blocked) cannotRateReason = blocked;
   else if (issue.status !== "confirmed" || order.status !== "approved") cannotRateReason = "not_confirmed";
   else if (hasRated) cannotRateReason = "already_rated";
   else if (!isWithinRatingWindow(issue.confirmed_at ?? issue.fixed_at ?? order.updated_at)) {
@@ -306,12 +347,17 @@ export async function getWorkOrderRatingSummary(
       rating: mine ? Number(mine.rating) : null,
       canRate: cannotRateReason === null,
       cannotRateReason,
+      maxDistanceM: RATING_MAX_DISTANCE_M,
     },
   };
 }
 
 /** Rating summary for the latest approved work order of an issue, or null if none exists. */
-export async function getIssueRatingSummary(issueId: number, viewerUserId?: string | null): Promise<WorkOrderRatingSummary | null> {
+export async function getIssueRatingSummary(
+  issueId: number,
+  viewerUserId?: string | null,
+  viewerStaff: RatingViewerStaff = null,
+): Promise<WorkOrderRatingSummary | null> {
   const { data: order, error } = await db()
     .from("work_orders")
     .select("id")
@@ -323,5 +369,5 @@ export async function getIssueRatingSummary(issueId: number, viewerUserId?: stri
     .maybeSingle();
   if (error) throw new Error(`find approved work order: ${error.message}`);
   if (!order) return null;
-  return getWorkOrderRatingSummary(order.id as number, viewerUserId);
+  return getWorkOrderRatingSummary(order.id as number, viewerUserId, viewerStaff);
 }

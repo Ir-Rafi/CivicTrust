@@ -17,7 +17,7 @@
     "smoke:ai": "tsx --conditions=react-server --env-file=.env.local scripts/smoke-ai.ts",
     "smoke:agent": "tsx --conditions=react-server --env-file=.env.local scripts/smoke-agent.ts",
     "smoke:mcp": "tsx --env-file=.env.local scripts/smoke-mcp.ts",
-    "smoke:consistency": "tsx --conditions=react-server --env-file=.env scripts/smoke-consistency.ts",
+    "smoke:consistency": "tsx --conditions=react-server --env-file=.env.local scripts/smoke-consistency.ts",
     "backfill:areas": "tsx --conditions=react-server --env-file=.env.local scripts/backfill-areas.ts",
     "kpi": "tsx --conditions=react-server --env-file=.env.local scripts/kpi.ts",
     "eval:photos": "tsx --conditions=react-server --env-file=.env.local scripts/eval-photos.ts",

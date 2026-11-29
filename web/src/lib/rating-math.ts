@@ -1,6 +1,9 @@
 // Pure Bayesian contractor rating math and 4-tier confidence messaging.
 // Kept free of server-only imports so rules can be unit-tested and shared cleanly.
 
+import type { StaffRole } from "@/lib/auth/permissions";
+import { distanceMeters } from "@/lib/geo";
+
 export const RATING_MIN = 1;
 export const RATING_MAX = 5;
 export const RATING_WINDOW_DAYS = 14;
@@ -171,4 +174,44 @@ export function shouldFlagRatingForReview(input: {
   if (input.lowRatingReason === "not_fixed") return true;
   if (input.rating <= 2 && input.aiScore !== null && input.aiScore >= 4) return true;
   return false;
+}
+
+/** A rater must be this close to the repaired issue, counting the accuracy of their GPS fix. */
+export const RATING_MAX_DISTANCE_M = 100;
+
+export type RaterBlockReason = "contractor_account" | "own_work";
+
+/**
+ * Who may rate a repair: anyone signed in except contractor accounts (they could rate their own
+ * or a rival's work) and the staff of the NGO that did this job. The role and organisation come
+ * from the signed-in staff account on the server, never from the browser.
+ */
+export function raterBlockReason(
+  rater: { role: StaffRole | null; ngoId: number | null },
+  order: { ngoId: number | null },
+): RaterBlockReason | null {
+  if (rater.role === "contractor") return "contractor_account";
+  if (rater.role === "ngo" && rater.ngoId !== null && rater.ngoId === order.ngoId) return "own_work";
+  return null;
+}
+
+export type RaterDistanceResult =
+  | { ok: true; distanceM: number }
+  | { ok: false; reason: "inaccurate" | "too_far"; distanceM: number };
+
+/**
+ * The rater's device GPS must place them within RATING_MAX_DISTANCE_M of the issue even in the
+ * worst case (distance plus accuracy). A fix less accurate than the radius itself proves nothing.
+ */
+export function checkRaterDistance(
+  issue: { lat: number; lng: number },
+  fix: { lat: number; lng: number; accuracyM: number },
+  maxM = RATING_MAX_DISTANCE_M,
+): RaterDistanceResult {
+  const distanceM = Math.round(distanceMeters(issue, fix));
+  if (!Number.isFinite(fix.accuracyM) || fix.accuracyM < 0 || fix.accuracyM > maxM) {
+    return { ok: false, reason: "inaccurate", distanceM };
+  }
+  if (distanceM + fix.accuracyM > maxM) return { ok: false, reason: "too_far", distanceM };
+  return { ok: true, distanceM };
 }

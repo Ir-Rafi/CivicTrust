@@ -1,6 +1,7 @@
 # OS / editor
 .DS_Store
 __pycache__/
+.vscode/
 
 # Supabase CLI local state
 web/supabase/.temp/
