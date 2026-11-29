@@ -1,0 +1,208 @@
+"""CivicTrust ML Inference Service.
+
+Phase 1: POST /v1/privacy/blur — server-side face + licence-plate detection and blurring.
+  - Faces: OpenCV Zoo `face_detection_yunet_2023mar.onnx` (MIT)
+  - Licence plates: `open-image-models` `yolo-v9-t-640-license-plates-end2end.onnx` (MIT)
+Phase 2: POST /v1/road-damage/detect — YOLOX-Nano ONNX road-damage detector (added after RDD2022 training).
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import os
+import time
+from pathlib import Path
+from typing import Literal
+
+import cv2
+import numpy as np
+from fastapi import FastAPI, Header, HTTPException
+from open_image_models import create_detector
+from open_image_models.detection.core.base import ObjectDetector
+from pydantic import BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+FACE_MODEL_PATH = Path(os.getenv("FACE_MODEL_PATH", str(BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx")))
+PLATE_MODEL_PATH = Path(
+    os.getenv("PLATE_MODEL_PATH", str(BASE_DIR / "models" / "yolo-v9-t-640-license-plates-end2end.onnx"))
+)
+FACE_SCORE_THRESHOLD = float(os.getenv("FACE_SCORE_THRESHOLD", "0.45"))
+PLATE_SCORE_THRESHOLD = float(os.getenv("PLATE_SCORE_THRESHOLD", "0.35"))
+BOX_PADDING_RATIO = float(os.getenv("BOX_PADDING_RATIO", "0.14"))
+ML_SERVICE_TOKEN = os.getenv("ML_SERVICE_TOKEN", "").strip()
+
+app = FastAPI(title="CivicTrust ML Service", version="0.2.0")
+
+_plate_detector: ObjectDetector | None = None
+
+
+def _file_short_sha(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()[:12]
+
+
+def _get_plate_detector() -> ObjectDetector | None:
+    global _plate_detector
+    if _plate_detector is None and PLATE_MODEL_PATH.is_file():
+        _plate_detector = create_detector(
+            PLATE_MODEL_PATH,
+            backend="yolo_v9",
+            class_labels=("License Plate",),
+            conf_thresh=PLATE_SCORE_THRESHOLD,
+            providers=["CPUExecutionProvider"],
+        )
+    return _plate_detector
+
+
+class BlurRequest(BaseModel):
+    image_base64: str = Field(..., min_length=1)
+    mime_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
+
+
+class PrivacyBox(BaseModel):
+    kind: Literal["face", "license_plate"]
+    bbox: tuple[float, float, float, float]
+    confidence: float
+
+
+class BlurResponse(BaseModel):
+    blurred_image_base64: str
+    mime_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
+    detector_version: str
+    duration_ms: int
+    uncertain: bool
+    boxes: list[PrivacyBox]
+
+
+def _check_auth(authorization: str | None) -> None:
+    if not ML_SERVICE_TOKEN:
+        return
+    if not authorization or authorization != f"Bearer {ML_SERVICE_TOKEN}":
+        raise HTTPException(status_code=401, detail="unauthorized")
+
+
+def _detect_faces_yunet(img: np.ndarray) -> tuple[list[PrivacyBox], bool]:
+    if not FACE_MODEL_PATH.is_file():
+        return [], True
+    h, w = img.shape[:2]
+    detector = cv2.FaceDetectorYN.create(
+        str(FACE_MODEL_PATH),
+        "",
+        (w, h),
+        score_threshold=FACE_SCORE_THRESHOLD,
+        nms_threshold=0.3,
+        top_k=500,
+    )
+    _, faces = detector.detect(img)
+    if faces is None or len(faces) == 0:
+        return [], False
+    boxes: list[PrivacyBox] = []
+    for row in faces:
+        x, y, bw, bh = float(row[0]), float(row[1]), float(row[2]), float(row[3])
+        conf = float(row[-1])
+        x1 = max(0.0, min(1.0, x / w))
+        y1 = max(0.0, min(1.0, y / h))
+        x2 = max(0.0, min(1.0, (x + bw) / w))
+        y2 = max(0.0, min(1.0, (y + bh) / h))
+        if x2 > x1 and y2 > y1:
+            boxes.append(PrivacyBox(kind="face", bbox=(x1, y1, x2, y2), confidence=round(conf, 4)))
+    return boxes, False
+
+
+def _detect_plates_yolov9(img: np.ndarray) -> tuple[list[PrivacyBox], bool]:
+    detector = _get_plate_detector()
+    if detector is None:
+        return [], True
+
+    h, w = img.shape[:2]
+    detections = detector.predict(img)
+    boxes: list[PrivacyBox] = []
+    for det in detections:
+        bb = det.bounding_box
+        x1 = max(0.0, min(1.0, float(bb.x1) / w))
+        y1 = max(0.0, min(1.0, float(bb.y1) / h))
+        x2 = max(0.0, min(1.0, float(bb.x2) / w))
+        y2 = max(0.0, min(1.0, float(bb.y2) / h))
+        if x2 > x1 and y2 > y1:
+            boxes.append(PrivacyBox(kind="license_plate", bbox=(x1, y1, x2, y2), confidence=round(float(det.confidence), 4)))
+    return boxes, False
+
+
+def blur_image_regions(img: np.ndarray, boxes: list[PrivacyBox]) -> np.ndarray:
+    """Apply heavy Gaussian blur with padding over each sensitive region."""
+    out = img.copy()
+    h, w = out.shape[:2]
+    for box in boxes:
+        x1n, y1n, x2n, y2n = box.bbox
+        bw = (x2n - x1n) * w
+        bh = (y2n - y1n) * h
+        pad_x = bw * BOX_PADDING_RATIO
+        pad_y = bh * BOX_PADDING_RATIO
+        x1 = max(0, int(round(x1n * w - pad_x)))
+        y1 = max(0, int(round(y1n * h - pad_y)))
+        x2 = min(w, int(round(x2n * w + pad_x)))
+        y2 = min(h, int(round(y2n * h + pad_y)))
+        if x2 <= x1 or y2 <= y1:
+            continue
+        roi = out[y1:y2, x1:x2]
+        k = max(21, int(max(x2 - x1, y2 - y1) * 0.45) | 1)
+        out[y1:y2, x1:x2] = cv2.GaussianBlur(roi, (k, k), 0)
+    return out
+
+
+def process_image_bytes(raw_bytes: bytes) -> tuple[bytes, list[PrivacyBox], bool, str]:
+    arr = np.frombuffer(raw_bytes, dtype=np.uint8)
+    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if img is None:
+        raise ValueError("could not decode image")
+
+    face_boxes, face_missing = _detect_faces_yunet(img)
+    plate_boxes, plate_missing = _detect_plates_yolov9(img)
+    all_boxes = face_boxes + plate_boxes
+    uncertain = face_missing or plate_missing
+
+    blurred = blur_image_regions(img, all_boxes)
+    ok, encoded = cv2.imencode(".jpg", blurred, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+    if not ok:
+        raise ValueError("failed to encode blurred jpeg")
+
+    face_tag = "yunet-2023mar" if not face_missing else "face-missing"
+    plate_tag = "yolov9t-640-plate" if not plate_missing else "plate-missing"
+    return encoded.tobytes(), all_boxes, uncertain, f"{face_tag}+{plate_tag}"
+
+
+@app.get("/health")
+def health():
+    return {
+        "ok": True,
+        "face_model_loaded": FACE_MODEL_PATH.is_file(),
+        "face_model_sha": _file_short_sha(FACE_MODEL_PATH),
+        "plate_model_loaded": _get_plate_detector() is not None,
+        "plate_model_sha": _file_short_sha(PLATE_MODEL_PATH),
+    }
+
+
+@app.post("/v1/privacy/blur", response_model=BlurResponse)
+def privacy_blur(req: BlurRequest, authorization: str | None = Header(default=None)):
+    _check_auth(authorization)
+    started = time.perf_counter()
+    try:
+        raw_bytes = base64.b64decode(req.image_base64, validate=True)
+        blurred_bytes, boxes, uncertain, version = process_image_bytes(raw_bytes)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+    return BlurResponse(
+        blurred_image_base64=base64.b64encode(blurred_bytes).decode("ascii"),
+        mime_type="image/jpeg",
+        detector_version=version,
+        duration_ms=int((time.perf_counter() - started) * 1000),
+        uncertain=uncertain,
+        boxes=boxes,
+    )

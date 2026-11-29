@@ -4,6 +4,7 @@ import { askCivicTrust, type AssistantAnswer } from "@/lib/agent/assistant";
 import { checkQuestion } from "@/lib/agent/rules";
 import { audit } from "@/lib/audit";
 import { requireStaff } from "@/lib/auth/server";
+import { listPrivacyReviewQueue, rerunPhotoPrivacyBlur, reviewPhotoPrivacy } from "@/lib/privacy";
 import {
   assignWorkOrder,
   listIssueHistory,
@@ -55,6 +56,24 @@ export async function getIssueOffers(issueId: number) {
 export async function releaseWorkOrderPayment(input: { workOrderId: number }) {
   const officer = await requireOfficer();
   return releasePayment({ workOrderId: input.workOrderId, actorName: officer.name });
+}
+
+/** Officer-only list of report and repair photos awaiting privacy review/approval. */
+export async function getPrivacyReviewQueue(limit?: number) {
+  await requireOfficer();
+  return listPrivacyReviewQueue(limit);
+}
+
+/** Officer decision to approve or hold a blurred display copy for public gallery display. */
+export async function decidePhotoPrivacy(input: Omit<Parameters<typeof reviewPhotoPrivacy>[0], "actorName">) {
+  const officer = await requireOfficer();
+  return reviewPhotoPrivacy({ ...input, actorName: officer.name });
+}
+
+/** Officer action to re-run face/plate blurring on a stored private original photo. */
+export async function rerunPrivacyBlur(input: Omit<Parameters<typeof rerunPhotoPrivacyBlur>[0], "actorName">) {
+  const officer = await requireOfficer();
+  return rerunPhotoPrivacyBlur({ ...input, actorName: officer.name });
 }
 
 /** "Ask CivicTrust": a read-only agent answer, with the question and the tools used logged. */

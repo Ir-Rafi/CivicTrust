@@ -55,6 +55,13 @@ const authSchema = z.object({
   SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
 });
 
+/** Optional privacy-blurring ML service (face + licence-plate detector). */
+const privacySchema = z.object({
+  PRIVACY_SERVICE_URL: z.url(),
+  PRIVACY_SERVICE_TOKEN: z.string().min(16).optional(),
+  PRIVACY_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8000),
+});
+
 function lazyEnv<S extends z.ZodObject>(schema: S, name: string): () => z.infer<S> {
   let cached: z.infer<S> | undefined;
   return () => {
@@ -75,6 +82,12 @@ export const groqEnv = lazyEnv(groqSchema, "Groq");
 export const glmEnv = lazyEnv(glmSchema, "GLM");
 export const ollamaEnv = lazyEnv(ollamaSchema, "Ollama");
 export const authEnv = lazyEnv(authSchema, "Staff sign-in");
+export const privacyEnv = lazyEnv(privacySchema, "Privacy blur service");
+
+/** True when the privacy-blurring inference service is configured. */
+export function privacyConfigured(): boolean {
+  return privacySchema.safeParse(process.env).success;
+}
 
 /** True when staff sign-in can run (publishable key set). */
 export function authConfigured(): boolean {
@@ -98,6 +111,7 @@ export function envStatus() {
     groq: groqSchema.safeParse(process.env).success,
     glm: glmSchema.safeParse(process.env).success,
     ollama: ollamaSchema.safeParse(process.env).success,
+    privacy: privacyConfigured(),
   };
 }
 

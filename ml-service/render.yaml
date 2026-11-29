@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: civictrust-ml-service
+    runtime: docker
+    rootDir: ml-service
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ML_SERVICE_TOKEN
+        generateValue: true

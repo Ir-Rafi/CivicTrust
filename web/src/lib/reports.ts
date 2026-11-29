@@ -9,6 +9,8 @@ import { EXPLANATION_TIMEOUT_MS } from "@/lib/ai/explanation-prompt";
 import type { Explanation } from "@/lib/ai/schemas";
 import type { IssueAnalysis } from "@/lib/ai/schemas";
 import { audit } from "@/lib/audit";
+import { auditPrivacyProcessed, processAndUploadDisplayPhoto, type StoredPrivacyFields } from "@/lib/privacy";
+import type { PrivacyEvaluation } from "@/lib/privacy-rules";
 import { distanceMeters, DUPLICATE_RADIUS_M, insidePilot } from "@/lib/geo";
 import { checkReportFreshness } from "@/lib/offline-report-rules";
 import { reverseGeocode } from "@/lib/reverse-geocode";
@@ -198,6 +200,14 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
   const duplicate = await findDuplicate(input, analysis, image, budget);
   const duplicateMs = budget.elapsed() - duplicateStarted;
   const photoPath = await uploadPhoto(bytes, input.photo.type);
+  const privacy = await processAndUploadDisplayPhoto({
+    bytes,
+    mimeType: input.photo.type,
+    kind: "report",
+    geminiFlagged: analysis.people_or_plates_visible,
+    timeoutMs: budget.timeoutFor(8_000),
+  });
+  const storedPaths = privacy.fields.display_photo_path ? [photoPath, privacy.fields.display_photo_path] : [photoPath];
   const device = describeDevice(input);
 
   if (duplicate.issueId) {
@@ -206,6 +216,7 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
       input,
       analysis,
       photoPath,
+      privacy,
       device,
       {
         total_ms: budget.elapsed(),
@@ -248,31 +259,43 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
     .select("id")
     .single();
   if (issueError || !issue) {
-    await db().storage.from(PHOTO_BUCKET).remove([photoPath]);
+    await db().storage.from(PHOTO_BUCKET).remove(storedPaths);
     throw new Error(`insert issue: ${issueError?.message}`);
   }
 
-  const { error: reportError } = await db().from("reports").insert({
-    issue_id: issue.id,
-    reporter_name: input.reporterName,
-    reporter_user_id: input.reporterUserId,
-    client_report_id: input.clientReportId ?? null,
-    queued_at: queuedAtIso,
-    photo_path: photoPath,
-    location: pointWkt(input.lat, input.lng),
-    captured_at: input.capturedAt.toISOString(),
-    device,
-    ai_raw: analysis,
-  });
-  if (reportError) {
+  const { data: reportRow, error: reportError } = await db()
+    .from("reports")
+    .insert({
+      issue_id: issue.id,
+      reporter_name: input.reporterName,
+      reporter_user_id: input.reporterUserId,
+      client_report_id: input.clientReportId ?? null,
+      queued_at: queuedAtIso,
+      photo_path: photoPath,
+      ...privacy.fields,
+      location: pointWkt(input.lat, input.lng),
+      captured_at: input.capturedAt.toISOString(),
+      device,
+      ai_raw: analysis,
+    })
+    .select("id")
+    .single();
+  if (reportError || !reportRow) {
     await db().from("issues").delete().eq("id", issue.id);
-    await db().storage.from(PHOTO_BUCKET).remove([photoPath]);
-    if (reportError.code === "23505" && input.clientReportId) {
+    await db().storage.from(PHOTO_BUCKET).remove(storedPaths);
+    if (reportError?.code === "23505" && input.clientReportId) {
       const existingIssueId = await findSyncedReport(input.reporterUserId, input.clientReportId);
       if (existingIssueId !== null) return { kind: "already_synced", issueId: existingIssueId };
     }
-    throw new Error(`insert report: ${reportError.message}`);
+    throw new Error(`insert report: ${reportError?.message ?? "no row returned"}`);
   }
+
+  await auditPrivacyProcessed({
+    entity: "report",
+    entityId: reportRow.id,
+    evaluation: privacy.evaluation,
+    hasDisplayCopy: privacy.fields.display_photo_path !== null,
+  });
 
   await audit({
     actorRole: "citizen",
@@ -360,11 +383,13 @@ async function mergeIntoIssue(
   input: ReportInput,
   analysis: IssueAnalysis,
   photoPath: string,
+  privacy: { fields: StoredPrivacyFields; evaluation: PrivacyEvaluation },
   device: string,
   timing: { total_ms: number; analysis_ms: number; duplicate_ms: number },
   offline: { queuedOffline: boolean; queuedAtIso: string | null },
 ): Promise<ReportOutcome> {
   const { issueId } = duplicate;
+  const storedPaths = privacy.fields.display_photo_path ? [photoPath, privacy.fields.display_photo_path] : [photoPath];
   const { data: issue, error } = await db()
     .from("issues")
     .select("report_count, visual_class, created_at, severity_components")
@@ -377,27 +402,39 @@ async function mergeIntoIssue(
   const daysOpen = (Date.now() - new Date(issue.created_at).getTime()) / 86_400_000;
   const severity = computeSeverity({ visualClass: issue.visual_class, context: prior.context, reportCount, daysOpen });
 
-  const { error: reportError } = await db().from("reports").insert({
-    issue_id: issueId,
-    reporter_name: input.reporterName,
-    reporter_user_id: input.reporterUserId,
-    client_report_id: input.clientReportId ?? null,
-    queued_at: offline.queuedAtIso,
-    photo_path: photoPath,
-    location: pointWkt(input.lat, input.lng),
-    captured_at: input.capturedAt.toISOString(),
-    device,
-    merged_as_duplicate: true,
-    ai_raw: analysis,
-  });
-  if (reportError) {
-    await db().storage.from(PHOTO_BUCKET).remove([photoPath]);
-    if (reportError.code === "23505" && input.clientReportId) {
+  const { data: reportRow, error: reportError } = await db()
+    .from("reports")
+    .insert({
+      issue_id: issueId,
+      reporter_name: input.reporterName,
+      reporter_user_id: input.reporterUserId,
+      client_report_id: input.clientReportId ?? null,
+      queued_at: offline.queuedAtIso,
+      photo_path: photoPath,
+      ...privacy.fields,
+      location: pointWkt(input.lat, input.lng),
+      captured_at: input.capturedAt.toISOString(),
+      device,
+      merged_as_duplicate: true,
+      ai_raw: analysis,
+    })
+    .select("id")
+    .single();
+  if (reportError || !reportRow) {
+    await db().storage.from(PHOTO_BUCKET).remove(storedPaths);
+    if (reportError?.code === "23505" && input.clientReportId) {
       const existingIssueId = await findSyncedReport(input.reporterUserId, input.clientReportId);
       if (existingIssueId !== null) return { kind: "already_synced", issueId: existingIssueId };
     }
-    throw new Error(`insert report: ${reportError.message}`);
+    throw new Error(`insert report: ${reportError?.message ?? "no row returned"}`);
   }
+
+  await auditPrivacyProcessed({
+    entity: "report",
+    entityId: reportRow.id,
+    evaluation: privacy.evaluation,
+    hasDisplayCopy: privacy.fields.display_photo_path !== null,
+  });
 
   // An officer's corrected severity must survive later duplicate reports.
   const effectiveSeverity = prior.officer_score ?? severity.score;

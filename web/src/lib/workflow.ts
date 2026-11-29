@@ -4,6 +4,7 @@ import { z } from "zod";
 import { verifyRepairPhotos, type ImageInput } from "@/lib/ai/gemini";
 import { searchPilotPolicy } from "@/lib/policy";
 import { audit } from "@/lib/audit";
+import { auditPrivacyProcessed, processAndUploadDisplayPhoto } from "@/lib/privacy";
 import { MAX_PHOTO_AGE_MINUTES, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { decideRepairVerdict, type RepairChecks } from "@/lib/repair-verdict";
 import { computeBayesianRating, type BayesianRatingResult } from "@/lib/rating-math";
@@ -307,6 +308,14 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
   const distanceM = Number(distance ?? Number.POSITIVE_INFINITY);
   const samePlace = distanceM <= REPAIR_MAX_DISTANCE_M;
 
+  const privacy = await processAndUploadDisplayPhoto({
+    bytes,
+    mimeType: values.photo.type,
+    kind: "repair",
+    scopeKey: values.workOrderId,
+    geminiFlagged: null,
+  });
+
   let ai: (RepairChecks["ai"] & { reason: string; model: string; repair_quality_score: number | null }) | null = null;
   let aiFailed = false;
   if (fresh && afterWorkOrder && samePlace) {
@@ -363,6 +372,7 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
     .insert({
       work_order_id: values.workOrderId,
       photo_path: photoPath,
+      ...privacy.fields,
       location: pointWkt(values.lat, values.lng),
       captured_at: values.capturedAt.toISOString(),
       distance_m: Number.isFinite(distanceM) ? distanceM : 999999,
@@ -374,9 +384,17 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
     .select("id, work_order_id, verdict, verdict_reason_en, checks")
     .single();
   if (proofError || !proof) {
-    await db().storage.from(PHOTO_BUCKET).remove([photoPath]);
+    const toRemove = privacy.fields.display_photo_path ? [photoPath, privacy.fields.display_photo_path] : [photoPath];
+    await db().storage.from(PHOTO_BUCKET).remove(toRemove);
     throw new Error(`save repair proof: ${proofError?.message ?? "no row returned"}`);
   }
+
+  await auditPrivacyProcessed({
+    entity: "repair_proof",
+    entityId: proof.id,
+    evaluation: privacy.evaluation,
+    hasDisplayCopy: privacy.fields.display_photo_path !== null,
+  });
 
   const nextWorkOrderStatus = approved ? "approved" : needsReview ? "submitted" : "rejected";
   const { error: orderError } = await db().from("work_orders").update({

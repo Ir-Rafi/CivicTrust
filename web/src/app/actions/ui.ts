@@ -3,7 +3,15 @@
 import { rateContractor, submitFeedback, syncQueuedReport, type SyncReportResult } from "@/app/citizen/actions";
 import { submitRepair } from "@/app/contractor/actions";
 import { offerToHelp } from "@/app/ngo/actions";
-import { askAssistant, correctIssue, createWorkOrder, releaseWorkOrderPayment, reviewRepairProof } from "@/app/officer/actions";
+import {
+  askAssistant,
+  correctIssue,
+  createWorkOrder,
+  decidePhotoPrivacy,
+  releaseWorkOrderPayment,
+  rerunPrivacyBlur,
+  reviewRepairProof,
+} from "@/app/officer/actions";
 
 // Thin wrappers over the contract actions in BACKEND_CONTRACT.md for client forms.
 // Production builds hide thrown server-action messages, so return them instead: the
@@ -93,4 +101,12 @@ export async function uiAskAssistant(input: Parameters<typeof askAssistant>[0]) 
     const r = await askAssistant(input);
     return { answer: r.answer, tools: r.tools };
   });
+}
+
+export async function uiDecidePhotoPrivacy(input: Parameters<typeof decidePhotoPrivacy>[0]) {
+  return attempt(() => decidePhotoPrivacy(input));
+}
+
+export async function uiRerunPrivacyBlur(input: Parameters<typeof rerunPrivacyBlur>[0]) {
+  return attempt(() => rerunPrivacyBlur(input));
 }

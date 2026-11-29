@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getPublicContractorScorecards, getPublicIssues, getPublicLog, getPublicWardStats } from "@/app/public/actions";
+import { getPublicContractorScorecards, getPublicIssues, getPublicLog, getPublicRepairGallery, getPublicWardStats } from "@/app/public/actions";
 import { getIssueTotals, getPaymentSummary } from "@/lib/dashboard";
 import { dateOnly, dateTime, statusTone, taka } from "@/lib/format";
 import { dict, fill, num, type Dict, type Lang } from "@/lib/i18n";
@@ -47,6 +47,9 @@ async function PublicView() {
       </div>
       <Suspense fallback={<div style={{ height: 140 }} />}>
         <Headline lang={lang} />
+      </Suspense>
+      <Suspense fallback={<div style={{ height: 200 }} />}>
+        <RepairGallery lang={lang} />
       </Suspense>
       <Suspense fallback={<div style={{ height: 200 }} />}>
         <Scorecards lang={lang} />
@@ -329,6 +332,59 @@ async function UpdateLog({ lang }: { lang: Lang }) {
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+/** Before/after gallery of checked repairs: strictly blurred, officer-approved display copies only. */
+async function RepairGallery({ lang }: { lang: Lang }) {
+  const t = dict(lang);
+  const pairs = await getPublicRepairGallery(12).catch(() => []);
+  const heading = lang === "bn" ? "যাচাইকৃত মেরামতের আগে ও পরের গ্যালারি" : "Before & after repair gallery";
+  const note =
+    lang === "bn"
+      ? "মুখ ও গাড়ির নম্বর প্লেট ঝাপসা করে এবং কর্মকর্তার পর্যালোচনার পরই ছবি প্রকাশ করা হয়। ব্যক্তিগত তথ্য বা সঠিক GPS দেখানো হয় না।"
+      : "Faces and licence plates are blurred and officer-reviewed before publication. No personal data or exact coordinates are shown.";
+  const empty =
+    lang === "bn"
+      ? "এখনো অনুমোদিত ঝাপসা আগে/পরের কোনো মেরামতের ছবি প্রকাশিত হয়নি।"
+      : "No officer-approved blurred before/after repair pairs have been published yet.";
+
+  return (
+    <section className="card">
+      <div className="card-head">
+        <div>
+          <h2 className="headline-small">{heading}</h2>
+          <p className="label-small">{note}</p>
+        </div>
+      </div>
+      {pairs.length === 0 ? (
+        <p className="body-medium">{empty}</p>
+      ) : (
+        <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+          {pairs.map((pair) => (
+            <article key={pair.issueId} className="panel stack" style={{ gap: 10 }}>
+              <div className="flex items-center justify-between gap-2">
+                <strong style={{ fontWeight: 500 }}>{t.issueType[pair.issueType]}</strong>
+                <span className="label-small">{dateOnly(pair.fixedAt, lang)}</span>
+              </div>
+              <p className="label-small">{placeText(pair.place, t, lang)}</p>
+              <div className="photo-pair">
+                <figure>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- approved blurred display URL */}
+                  <img src={pair.beforeUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+                  <figcaption className="label-small">{t.common.before}</figcaption>
+                </figure>
+                <figure>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- approved blurred display URL */}
+                  <img src={pair.afterUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+                  <figcaption className="label-small">{t.common.after}</figcaption>
+                </figure>
+              </div>
+            </article>
+          ))}
+        </div>
       )}
     </section>
   );

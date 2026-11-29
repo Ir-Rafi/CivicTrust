@@ -1,9 +1,10 @@
 import { Suspense } from "react";
-import { getOfficerQueue } from "@/app/officer/actions";
+import { getOfficerQueue, getPrivacyReviewQueue } from "@/app/officer/actions";
 import { SeverityBadge, SeverityBreakdown } from "@/components/issues/severity-breakdown";
 import { AssistantPanel } from "@/components/officer/assistant-panel";
 import { OfficerQueue } from "@/components/officer/officer-queue";
 import { AssignForm, OverrideForm, ReleaseButton, ReviewForm } from "@/components/officer/officer-forms";
+import { PrivacyReviewPanel } from "@/components/officer/privacy-review-panel";
 import { RoleGate } from "@/components/role-gate";
 import { PaymentLine, WorkOrderStepper, WorkOrderSummary } from "@/components/work-orders/work-order-card";
 import { listAssignees, listIssueWorkOrders, listOrderFlags } from "@/lib/dashboard";
@@ -33,7 +34,12 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
   const t = dict(lang);
 
   const { selectedId } = readQueueSelection(new URLSearchParams(typeof query.issue === "string" ? { issue: query.issue } : {}));
-  const [all, flags, hotspots] = await Promise.all([loadQueue(), listOrderFlags(), listHotspots()]);
+  const [all, flags, hotspots, privacyItems] = await Promise.all([
+    loadQueue(),
+    listOrderFlags(),
+    listHotspots(),
+    getPrivacyReviewQueue(20).catch(() => []),
+  ]);
 
   return (
     <div className="stack" style={{ gap: 24 }}>
@@ -46,6 +52,7 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
           </Suspense>
         )}
       </OfficerQueue>
+      <PrivacyReviewPanel items={privacyItems} lang={lang} issueTypeLabels={t.issueType} />
     </div>
   );
 }

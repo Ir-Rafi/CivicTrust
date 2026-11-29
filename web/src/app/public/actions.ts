@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { listPublicRepairGallery } from "@/lib/privacy";
 import { listPublicIssues, listPublicLog } from "@/lib/public-log";
 import { getWorkOrderRatingSummary } from "@/lib/ratings";
 import { listContractorScorecards, listWardStats } from "@/lib/workflow";
@@ -28,4 +29,9 @@ export async function getPublicIssues(limit?: number) {
 /** Plain-language log of reports, assignments, fixes and citizen feedback. */
 export async function getPublicLog(limit?: number) {
   return listPublicLog(limit);
+}
+
+/** Before/after gallery of verified repairs using ONLY officer-approved blurred display copies. */
+export async function getPublicRepairGallery(limit?: number) {
+  return listPublicRepairGallery(limit);
 }
