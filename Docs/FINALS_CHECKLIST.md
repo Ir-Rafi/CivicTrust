@@ -18,12 +18,12 @@
 
 ## Public
 
-- [ ] Before/after gallery of checked repairs, with blurred photos
+- [x] Before/after gallery of checked repairs, with blurred photos — wired on `/public` (`listPublicRepairGallery` / `signedPublicDisplayUrl`, never exposes `photo_path`, PII, or exact GPS) with officer review/approval panel on `/officer` (`PrivacyReviewPanel`); approve a fixed issue's before/after pair in `/officer` to publish it
 
 ## Platform and AI
 
 - [x] Staff sign-in (email or Google) with per-account permissions
 - [x] Admin screen for accounts and organisations
-- [ ] Face and number-plate blurring
+- [x] Face and number-plate blurring — migration `20261129120000_photo_privacy_blur.sql` live, private original vs `display/...` blurred copy wired into `reports.ts` & `workflow.ts`, pinned MIT YuNet face + YOLOv9t-640 plate ONNX `ml-service` live (`privacy: true` on `civic-trust-sigma.vercel.app`), unit & runtime tests passing; manual QA on 20–30 real Dhaka photos (`ml-service/scripts/inspect_blur.py`) still to be completed before final release
 - [ ] YOLOX road-damage detector
 - [ ] Open311 (GeoReport v2) API
