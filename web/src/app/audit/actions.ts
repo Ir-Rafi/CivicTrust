@@ -2,9 +2,16 @@
 
 import { isOfficer } from "@/lib/auth/permissions";
 import { getStaff } from "@/lib/auth/server";
+import { expireTags, TAGS } from "@/lib/cache-tags";
 import { listAuditEntries, verifyAuditChain } from "@/lib/workflow";
 
 export async function getAuditChainStatus() {
+  return verifyAuditChain();
+}
+
+/** Forces a fresh hash-chain verification and audit log read on the next render. */
+export async function recheckAuditChain() {
+  expireTags(TAGS.audit);
   return verifyAuditChain();
 }
 

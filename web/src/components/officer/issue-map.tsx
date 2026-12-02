@@ -81,12 +81,13 @@ function textNode(text: string) {
  * created here in a fresh element each time the page becomes visible and removed when hidden.
  * The effects below are declared after the map effect so they re-run after it, in order.
  */
-export default function IssueMap({ points, selectedId, hotspots, layers, focus }: {
+export default function IssueMap({ points, selectedId, hotspots, layers, focus, onSelect }: {
   points: MapPoint[];
   selectedId: number | null;
   hotspots: MapHotspot[];
   layers: MapLayers;
   focus: MapFocus | null;
+  onSelect?: (id: number) => void;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -101,6 +102,7 @@ export default function IssueMap({ points, selectedId, hotspots, layers, focus }
   const focusedSeqRef = useRef<number | null>(null);
 
   const select = useEffectEvent((id: number) => {
+    onSelect?.(id);
     const next = new URLSearchParams(params.toString());
     next.set("issue", String(id));
     router.push(`/officer?${next.toString()}`, { scroll: false });
@@ -111,7 +113,7 @@ export default function IssueMap({ points, selectedId, hotspots, layers, focus }
     el.style.height = "100%";
     el.style.width = "100%";
     hostRef.current!.appendChild(el);
-    const map = L.map(el, { center: PILOT_CENTER, zoom: 15, scrollWheelZoom: false });
+    const map = L.map(el, { center: PILOT_CENTER, zoom: 15, scrollWheelZoom: false, preferCanvas: true });
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
@@ -120,6 +122,7 @@ export default function IssueMap({ points, selectedId, hotspots, layers, focus }
       showCoverageOnHover: false,
       maxClusterRadius: 48,
       spiderfyOnMaxZoom: true,
+      chunkedLoading: true,
       // At street level every pin is shown on its own.
       disableClusteringAtZoom: 18,
       iconCreateFunction: clusterIcon,

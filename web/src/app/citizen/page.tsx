@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CitizenSignIn } from "@/components/auth/citizen-sign-in";
 import { ReportForm } from "@/components/citizen/report-form";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
+import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { dateTime, statusTone } from "@/lib/format";
 import { dict, type Lang } from "@/lib/i18n";
 import { listReportsBy } from "@/lib/issues";
@@ -14,7 +15,7 @@ export const maxDuration = 60;
 
 export default function CitizenPage({ searchParams }: PageProps<"/citizen">) {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<AsymmetricSkeleton />}>
       <CitizenHome searchParams={searchParams} />
     </Suspense>
   );
@@ -42,7 +43,7 @@ async function CitizenHome({ searchParams }: Pick<PageProps<"/citizen">, "search
         <p className="label-small" style={{ marginBottom: 12 }}>
           {t.auth.signedInAs}: {account.name}
         </p>
-        <Suspense fallback={<p className="label-small">{t.common.loading}</p>}>
+        <Suspense fallback={<CardSkeleton height={180} />}>
           <MyReports lang={lang} userId={account.userId} />
         </Suspense>
       </section>

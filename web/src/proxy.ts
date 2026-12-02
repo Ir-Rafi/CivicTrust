@@ -8,6 +8,11 @@ import { NextResponse, type NextRequest } from "next/server";
  * pass straight through, so citizens and the public pay nothing for it.
  */
 export async function proxy(request: NextRequest) {
+  // Prefetch requests only warm the router shell; refreshing auth cookies on every hovered link
+  // adds unnecessary latency and Supabase Auth traffic. Real navigations and actions still refresh.
+  if (request.headers.get("next-router-prefetch") !== null || request.headers.get("purpose") === "prefetch") {
+    return NextResponse.next();
+  }
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));

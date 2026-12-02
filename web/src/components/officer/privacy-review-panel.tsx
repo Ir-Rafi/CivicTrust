@@ -61,11 +61,17 @@ export function PrivacyReviewPanel({
 }) {
   const router = useRouter();
   const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [dismissedKeys, setDismissedKeys] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const c = COPY[lang];
+  const visibleItems = items.filter((item) => !dismissedKeys.has(`${item.kind}-${item.id}`));
 
-  function act(key: string, fn: () => Promise<{ ok: true; data: unknown } | { ok: false; error: string }>) {
+  function act(
+    key: string,
+    fn: () => Promise<{ ok: true; data: unknown } | { ok: false; error: string }>,
+    options?: { removeOnSuccess?: boolean },
+  ) {
     setError(null);
     setPendingKey(key);
     startTransition(async () => {
@@ -74,6 +80,9 @@ export function PrivacyReviewPanel({
       if (!res.ok) {
         setError(res.error);
         return;
+      }
+      if (options?.removeOnSuccess) {
+        setDismissedKeys((prev) => new Set(prev).add(key));
       }
       router.refresh();
     });
@@ -84,7 +93,7 @@ export function PrivacyReviewPanel({
       <div className="card-head">
         <div>
           <h2 className="headline-small">
-            {c.title} {items.length > 0 && <span className="tag moderate" style={{ marginLeft: 8 }}>{items.length}</span>}
+            {c.title} {visibleItems.length > 0 && <span className="tag moderate" style={{ marginLeft: 8 }}>{visibleItems.length}</span>}
           </h2>
           <p className="label-small">{c.subtitle}</p>
         </div>
@@ -96,18 +105,18 @@ export function PrivacyReviewPanel({
         </p>
       )}
 
-      {items.length === 0 ? (
+      {visibleItems.length === 0 ? (
         <p className="body-medium">{c.empty}</p>
       ) : (
         <div className="stack" style={{ gap: 16 }}>
-          {items.map((item) => {
+          {visibleItems.map((item) => {
             const key = `${item.kind}-${item.id}`;
             const busy = pendingKey === key;
             const canApprove = Boolean(item.displayUrl) && item.privacyStatus !== "failed";
             const area = lang === "bn" ? (item.areaBn ?? item.areaEn) : item.areaEn;
 
             return (
-              <article key={key} className="panel stack" style={{ gap: 10 }}>
+              <article key={key} className="panel stack lazy-card" style={{ gap: 10 }}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <strong style={{ fontWeight: 600 }}>
@@ -137,7 +146,7 @@ export function PrivacyReviewPanel({
                   <figure>
                     {item.originalUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- officer-only signed URL
-                      <img src={item.originalUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+                      <img src={item.originalUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
                     ) : (
                       <div className="panel label-small">—</div>
                     )}
@@ -146,7 +155,7 @@ export function PrivacyReviewPanel({
                   <figure>
                     {item.displayUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- blurred display signed URL
-                      <img src={item.displayUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+                      <img src={item.displayUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
                     ) : (
                       <div className="panel label-small" style={{ minHeight: 120, display: "flex", alignItems: "center" }}>
                         {c.missingDisplay}
@@ -161,7 +170,9 @@ export function PrivacyReviewPanel({
                     type="button"
                     className="btn primary"
                     disabled={busy || !canApprove}
-                    onClick={() => act(key, () => uiDecidePhotoPrivacy({ kind: item.kind, id: item.id, approve: true }))}
+                    onClick={() =>
+                      act(key, () => uiDecidePhotoPrivacy({ kind: item.kind, id: item.id, approve: true }), { removeOnSuccess: true })
+                    }
                   >
                     {busy ? c.working : c.approve}
                   </button>

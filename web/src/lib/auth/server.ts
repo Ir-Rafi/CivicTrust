@@ -33,14 +33,25 @@ export function hasAuthCookie(names: string[]): boolean {
   return names.some((n) => n.startsWith("sb-") && n.includes("-auth-token"));
 }
 
-// The organisation's state comes along, so staff of a deactivated contractor or NGO lose access.
-const STAFF_COLUMNS = "user_id, role, display_name, contractor_id, ngo_id, active, contractor:contractors(active), ngo:ngos(active)";
+// The organisation's state and name come along in the same query, so staff of a deactivated
+// contractor or NGO lose access immediately and the header/crew screens need no second DB hop.
+const STAFF_COLUMNS =
+  "user_id, role, display_name, contractor_id, ngo_id, active, contractor:contractors(active, name, company), ngo:ngos(active, name)";
+
+type StaffRowWithOrg = StaffRow & {
+  contractor?: { active: boolean; name?: string | null; company?: string | null } | null;
+  ngo?: { active: boolean; name?: string | null } | null;
+};
+
+const loadStaffRow = cache(async (userId: string): Promise<StaffRowWithOrg | null> => {
+  const { data, error } = await db().from("staff_accounts").select(STAFF_COLUMNS).eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(`load staff account: ${error.message}`);
+  return data as StaffRowWithOrg | null;
+});
 
 /** The active staff account of an auth user, or null. */
 export async function loadStaff(userId: string): Promise<StaffAccount | null> {
-  const { data, error } = await db().from("staff_accounts").select(STAFF_COLUMNS).eq("user_id", userId).maybeSingle();
-  if (error) throw new Error(`load staff account: ${error.message}`);
-  return staffFromRow(data as StaffRow | null);
+  return staffFromRow(await loadStaffRow(userId));
 }
 
 /** A display name from the verified token: the Google profile name, else the email's name part. */
@@ -84,13 +95,16 @@ export const getStaff = cache(async (): Promise<StaffAccount | null> => {
 
 /** The contractor or NGO a crew account belongs to, for display only (null for other roles). */
 export const getStaffOrganisation = cache(async (): Promise<string | null> => {
-  const staff = await getStaff();
-  if (!staff) return null;
-  const [table, id] = staff.contractorId ? ["contractors", staff.contractorId] : staff.ngoId ? ["ngos", staff.ngoId] : [null, null];
-  if (!table || id === null) return null;
-  const { data, error } = await db().from(table).select("name").eq("id", id).maybeSingle();
-  if (error) throw new Error(`load organisation: ${error.message}`);
-  return (data as { name: string } | null)?.name ?? null;
+  const account = await getAccount();
+  if (!account) return null;
+  const row = await loadStaffRow(account.userId);
+  const staff = staffFromRow(row);
+  if (!staff || !row) return null;
+  if (staff.contractorId && row.contractor?.name) {
+    return row.contractor.company ? `${row.contractor.name} (${row.contractor.company})` : row.contractor.name;
+  }
+  if (staff.ngoId && row.ngo?.name) return row.ngo.name;
+  return null;
 });
 
 /** The signed-in user (any account), or an error for the action. */

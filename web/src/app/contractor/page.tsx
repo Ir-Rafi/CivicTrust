@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { RoleGate } from "@/components/role-gate";
+import { AsymmetricSkeleton } from "@/components/skeletons";
 import { CrewWorkspace } from "@/components/work-orders/crew-workspace";
 import { getSession } from "@/lib/session";
 
@@ -8,7 +9,7 @@ export const maxDuration = 60;
 
 export default function ContractorPage({ searchParams }: PageProps<"/contractor">) {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<AsymmetricSkeleton />}>
       <ContractorView searchParams={searchParams} />
     </Suspense>
   );

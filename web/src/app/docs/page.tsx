@@ -3,14 +3,16 @@ import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { Flow } from "@/components/doc-page";
 import { PrintButton } from "@/components/print-button";
+import { PageSkeleton } from "@/components/skeletons";
+import { cachedKpis } from "@/lib/cached-reads";
 import { currentDocsAccess, type DocsAccess } from "@/lib/docs-access";
 import { envStatus, geminiKeys, groqKeys, modelNames } from "@/lib/env";
 import { dateOnly } from "@/lib/format";
 import { DUPLICATE_RADIUS_M, MAX_PHOTO_AGE_MINUTES, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { num, type Lang } from "@/lib/i18n";
-import { computeKpis, type Kpis } from "@/lib/kpi";
+import type { Kpis } from "@/lib/kpi";
 import { KPI_MIN_SAMPLE, sampleStatus } from "@/lib/kpi-math";
-import { getSession } from "@/lib/session";
+import { getLang } from "@/lib/session";
 import changelog from "../../../data/docs/changelog.json";
 
 // One page for judges and partners: the pitch, the technical documentation and live system figures.
@@ -19,7 +21,7 @@ import changelog from "../../../data/docs/changelog.json";
 
 export default function DocsPage() {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<PageSkeleton cards={4} />}>
       <Docs />
     </Suspense>
   );
@@ -35,7 +37,7 @@ const SOURCES = {
 
 async function Docs() {
   await connection();
-  const { lang } = await getSession();
+  const lang = await getLang();
   const tr: Tr = (en, bn) => (lang === "en" ? en : bn);
   const access = currentDocsAccess();
   if (!access.open) return <NotAvailable access={access} lang={lang} tr={tr} />;
@@ -114,7 +116,7 @@ async function liveSystem() {
   let kpis: Kpis | null = null;
   if (configured.supabase) {
     try {
-      kpis = await computeKpis(null);
+      kpis = await cachedKpis(null);
     } catch {
       kpis = null;
     }

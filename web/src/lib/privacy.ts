@@ -17,6 +17,7 @@ import {
   type PrivacyStatus,
 } from "@/lib/privacy-rules";
 import { db, PHOTO_BUCKET } from "@/lib/supabase/server";
+import { signedPhotoUrl } from "@/lib/storage";
 
 const blurResponseSchema = z.object({
   blurred_image_base64: z.string().min(1),
@@ -308,9 +309,7 @@ export async function reviewPhotoPrivacy(input: z.input<typeof privacyReviewSche
 export async function signedPublicDisplayUrl(record: PhotoPrivacyRecord): Promise<string | null> {
   const safe = toPublicDisplayPhoto(record);
   if (!safe) return null;
-  const { data, error } = await db().storage.from(PHOTO_BUCKET).createSignedUrl(safe.displayPhotoPath, 3600);
-  if (error || !data?.signedUrl) return null;
-  return data.signedUrl;
+  return signedPhotoUrl(safe.displayPhotoPath);
 }
 
 export type PrivacyReviewItem = {
@@ -335,9 +334,7 @@ export type PrivacyReviewItem = {
 
 async function signAny(path: string | null): Promise<string | null> {
   if (!path) return null;
-  const { data, error } = await db().storage.from(PHOTO_BUCKET).createSignedUrl(path, 3600);
-  if (error || !data?.signedUrl) return null;
-  return data.signedUrl;
+  return signedPhotoUrl(path);
 }
 
 function parsePrivacyMeta(raw: unknown): { holdReason: string | null; counts: { face: number; license_plate: number } } {
@@ -561,9 +558,17 @@ export async function listPublicRepairGallery(limit = 12): Promise<PublicGallery
     created_at: string;
   };
 
-  const pairs: PublicGalleryPair[] = [];
+  const candidates: Array<{
+    issueId: number;
+    issueType: IssueType;
+    place: PublicGalleryPair["place"];
+    fixedAt: string;
+    before: ReportSafe;
+    after: ProofSafe;
+  }> = [];
+
   for (const row of issues ?? []) {
-    if (pairs.length >= limit) break;
+    if (candidates.length >= limit) break;
     const reports = ((row.reports ?? []) as ReportSafe[])
       .filter((r) => r.public_approved && r.privacy_status === "ready" && r.display_photo_path)
       .sort((a, b) => Number(a.merged_as_duplicate) - Number(b.merged_as_duplicate) || a.created_at.localeCompare(b.created_at));
@@ -578,11 +583,8 @@ export async function listPublicRepairGallery(limit = 12): Promise<PublicGallery
     const after = proofs[0];
     if (!before || !after) continue;
 
-    const [beforeUrl, afterUrl] = await Promise.all([signedPublicDisplayUrl(before), signedPublicDisplayUrl(after)]);
-    if (!beforeUrl || !afterUrl) continue;
-
     const context = (row.severity_components as { context?: LocationContext } | null)?.context;
-    pairs.push({
+    candidates.push({
       issueId: Number(row.id),
       issueType: row.issue_type as IssueType,
       place: {
@@ -591,9 +593,18 @@ export async function listPublicRepairGallery(limit = 12): Promise<PublicGallery
         landmark: pickLandmark(context),
       },
       fixedAt: String(row.fixed_at),
-      beforeUrl,
-      afterUrl,
+      before,
+      after,
     });
   }
-  return pairs;
+
+  // Sign all gallery URLs in parallel (and via cached signedPhotoUrl) instead of serially per row.
+  const signed = await Promise.all(
+    candidates.map(async ({ before, after, ...rest }) => {
+      const [beforeUrl, afterUrl] = await Promise.all([signedPublicDisplayUrl(before), signedPublicDisplayUrl(after)]);
+      if (!beforeUrl || !afterUrl) return null;
+      return { ...rest, beforeUrl, afterUrl } satisfies PublicGalleryPair;
+    }),
+  );
+  return signed.filter((pair): pair is PublicGalleryPair => pair !== null);
 }

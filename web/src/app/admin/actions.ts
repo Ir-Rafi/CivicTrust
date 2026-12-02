@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import { addOrganisation, createStaffAccount, resetStaffPassword, setOrganisationActive, updateStaffAccount, type Actor } from "@/lib/admin";
 import { requireStaff } from "@/lib/auth/server";
+import { expireTags, TAGS } from "@/lib/cache-tags";
 
 export type AdminResult = { ok: true } | { ok: false; error: string } | null;
 
@@ -12,6 +13,7 @@ async function asAdmin(fn: (actor: Actor) => Promise<unknown>): Promise<AdminRes
   try {
     const admin = await requireStaff("admin");
     await fn({ role: "admin", name: admin.name, userId: admin.userId });
+    expireTags(TAGS.assignees, TAGS.audit);
     revalidatePath("/admin");
     return { ok: true };
   } catch (e) {

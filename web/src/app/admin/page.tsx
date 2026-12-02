@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
 import { AddOrganisationForm, CreateStaffForm, OrganisationToggle, StaffEditor } from "@/components/admin/admin-forms";
 import { SignInPanel } from "@/components/auth/sign-in-panel";
+import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { listOrganisations, listStaffAccounts, type Organisation } from "@/lib/admin";
 import { isAdmin } from "@/lib/auth/permissions";
 import { authConfigured, googleSignInEnabled } from "@/lib/env";
@@ -11,7 +12,7 @@ import { getSession } from "@/lib/session";
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<AsymmetricSkeleton />}>
       <AdminView />
     </Suspense>
   );
@@ -58,7 +59,7 @@ async function AdminView() {
           {t.auth.signedInAs}: {staff.name}
         </p>
       </section>
-      <Suspense fallback={<p className="label-small">{t.common.loading}</p>}>
+      <Suspense fallback={<CardSkeleton height={300} />}>
         <Accounts lang={lang} selfId={staff.userId} />
       </Suspense>
     </div>

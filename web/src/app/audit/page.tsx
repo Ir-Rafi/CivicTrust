@@ -1,10 +1,13 @@
 import { ShieldAlert, ShieldCheck } from "lucide-react";
-import Link from "next/link";
 import { Suspense } from "react";
-import { getAuditChainStatus, getAuditEntries } from "@/app/audit/actions";
+import { RecheckAuditButton } from "@/components/audit/recheck-button";
+import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
+import { isOfficer } from "@/lib/auth/permissions";
+import { getStaff } from "@/lib/auth/server";
+import { cachedAuditChainStatus, cachedAuditEntries } from "@/lib/cached-reads";
 import { dateTime } from "@/lib/format";
 import { dict, fill, num, type Lang } from "@/lib/i18n";
-import { getSession } from "@/lib/session";
+import { getLang } from "@/lib/session";
 
 const ROLE_TONE: Record<string, string> = {
   officer: "primary",
@@ -17,14 +20,14 @@ const ROLE_TONE: Record<string, string> = {
 
 export default function AuditPage() {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<PageSkeleton cards={2} />}>
       <AuditView />
     </Suspense>
   );
 }
 
 async function AuditView() {
-  const { lang } = await getSession();
+  const lang = await getLang();
   const t = dict(lang);
   return (
     <div className="stack" style={{ gap: 24 }}>
@@ -34,10 +37,10 @@ async function AuditView() {
           {t.auditPage.subtitle}
         </p>
       </section>
-      <Suspense fallback={<div className="card" style={{ height: 96 }} />}>
+      <Suspense fallback={<CardSkeleton height={96} />}>
         <ChainStatus lang={lang} />
       </Suspense>
-      <Suspense fallback={<div className="card" style={{ height: 240 }} />}>
+      <Suspense fallback={<CardSkeleton height={300} />}>
         <Entries lang={lang} />
       </Suspense>
     </div>
@@ -46,7 +49,7 @@ async function AuditView() {
 
 async function ChainStatus({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const status = await getAuditChainStatus();
+  const status = await cachedAuditChainStatus();
   const intact = status.first_broken_id === null;
   return (
     <div className="card" style={{ background: intact ? "var(--md-primary-container)" : "var(--md-error-container)" }}>
@@ -64,9 +67,7 @@ async function ChainStatus({ lang }: { lang: Lang }) {
             <div className="label-small">{fill(intact ? t.auditPage.intactNote : t.auditPage.records, { n: num(Number(status.total), lang) })}</div>
           </div>
         </div>
-        <Link href="/audit" className="btn btn-filled btn-sm" prefetch={false}>
-          {t.auditPage.recheck}
-        </Link>
+        <RecheckAuditButton label={t.auditPage.recheck} />
       </div>
     </div>
   );
@@ -74,9 +75,10 @@ async function ChainStatus({ lang }: { lang: Lang }) {
 
 async function Entries({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const [{ role }, entries] = await Promise.all([getSession(), getAuditEntries({ limit: 100 })]);
+  const staff = await getStaff();
   // Hash values are for officers and technical checks; the public sees the verified status above.
-  const showHash = role === "officer";
+  const showHash = isOfficer(staff);
+  const entries = await cachedAuditEntries(!showHash, 100);
   return (
     <section className="card">
       {entries.length === 0 ? (

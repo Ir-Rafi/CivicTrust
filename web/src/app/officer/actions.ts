@@ -4,6 +4,7 @@ import { askCivicTrust, type AssistantAnswer } from "@/lib/agent/assistant";
 import { checkQuestion } from "@/lib/agent/rules";
 import { audit } from "@/lib/audit";
 import { requireStaff } from "@/lib/auth/server";
+import { expireTags, TAGS } from "@/lib/cache-tags";
 import { listPrivacyReviewQueue, rerunPhotoPrivacyBlur, reviewPhotoPrivacy } from "@/lib/privacy";
 import {
   assignWorkOrder,
@@ -28,17 +29,23 @@ export async function getOfficerQueue(filters?: Parameters<typeof listOfficerQue
 
 export async function correctIssue(input: Omit<Parameters<typeof overrideIssue>[0], "actorName">) {
   const officer = await requireOfficer();
-  return overrideIssue({ ...input, actorName: officer.name });
+  const res = await overrideIssue({ ...input, actorName: officer.name });
+  expireTags(TAGS.issues, TAGS.audit, TAGS.kpis);
+  return res;
 }
 
 export async function createWorkOrder(input: Omit<Parameters<typeof assignWorkOrder>[0], "createdBy">) {
   const officer = await requireOfficer();
-  return assignWorkOrder({ ...input, createdBy: officer.name });
+  const res = await assignWorkOrder({ ...input, createdBy: officer.name });
+  expireTags(TAGS.issues, TAGS.workOrders, TAGS.audit, TAGS.kpis);
+  return res;
 }
 
 export async function reviewRepairProof(input: Omit<Parameters<typeof reviewRepair>[0], "actorName">) {
   const officer = await requireOfficer();
-  return reviewRepair({ ...input, actorName: officer.name });
+  const res = await reviewRepair({ ...input, actorName: officer.name });
+  expireTags(TAGS.issues, TAGS.workOrders, TAGS.repairProofs, TAGS.audit, TAGS.kpis);
+  return res;
 }
 
 /** Full audit history of one issue and its work orders (screen 5). */
@@ -55,7 +62,9 @@ export async function getIssueOffers(issueId: number) {
 
 export async function releaseWorkOrderPayment(input: { workOrderId: number }) {
   const officer = await requireOfficer();
-  return releasePayment({ workOrderId: input.workOrderId, actorName: officer.name });
+  const res = await releasePayment({ workOrderId: input.workOrderId, actorName: officer.name });
+  expireTags(TAGS.workOrders, TAGS.audit, TAGS.kpis);
+  return res;
 }
 
 /** Officer-only list of report and repair photos awaiting privacy review/approval. */
@@ -67,13 +76,17 @@ export async function getPrivacyReviewQueue(limit?: number) {
 /** Officer decision to approve or hold a blurred display copy for public gallery display. */
 export async function decidePhotoPrivacy(input: Omit<Parameters<typeof reviewPhotoPrivacy>[0], "actorName">) {
   const officer = await requireOfficer();
-  return reviewPhotoPrivacy({ ...input, actorName: officer.name });
+  const res = await reviewPhotoPrivacy({ ...input, actorName: officer.name });
+  expireTags(TAGS.privacy, TAGS.audit);
+  return res;
 }
 
 /** Officer action to re-run face/plate blurring on a stored private original photo. */
 export async function rerunPrivacyBlur(input: Omit<Parameters<typeof rerunPhotoPrivacyBlur>[0], "actorName">) {
   const officer = await requireOfficer();
-  return rerunPhotoPrivacyBlur({ ...input, actorName: officer.name });
+  const res = await rerunPhotoPrivacyBlur({ ...input, actorName: officer.name });
+  expireTags(TAGS.privacy, TAGS.audit);
+  return res;
 }
 
 /** "Ask CivicTrust": a read-only agent answer, with the question and the tools used logged. */

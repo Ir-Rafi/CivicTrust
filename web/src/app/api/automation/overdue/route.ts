@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { connection } from "next/server";
 import { runOverdueCheck } from "@/lib/automation/overdue-check";
+import { revalidateTags, TAGS } from "@/lib/cache-tags";
 
 // Called once a day by Vercel Cron (vercel.json) or the n8n workflow in automation/n8n, both with
 // `Authorization: Bearer $CRON_SECRET`. `?dry_run=1` reports what would be recorded without writing.
@@ -21,7 +22,9 @@ export async function GET(request: Request) {
   }
   try {
     const dryRun = new URL(request.url).searchParams.get("dry_run") === "1";
-    return Response.json(await runOverdueCheck({ dryRun }), { headers: noStore });
+    const result = await runOverdueCheck({ dryRun });
+    if (!dryRun) revalidateTags(TAGS.workOrders, TAGS.audit, TAGS.kpis);
+    return Response.json(result, { headers: noStore });
   } catch {
     // Database error text can include table details; keep it in the server log only.
     console.error("Overdue check failed");

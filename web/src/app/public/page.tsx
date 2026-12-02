@@ -1,10 +1,18 @@
 import { Suspense } from "react";
-import { getPublicContractorScorecards, getPublicIssues, getPublicLog, getPublicRepairGallery, getPublicWardStats } from "@/app/public/actions";
-import { getIssueTotals, getPaymentSummary } from "@/lib/dashboard";
+import { CardSkeleton, MetricStripSkeleton, PageSkeleton } from "@/components/skeletons";
+import {
+  cachedContractorScorecards,
+  cachedIssueTotals,
+  cachedPaymentSummary,
+  cachedPublicIssues,
+  cachedPublicLog,
+  cachedPublicRepairGallery,
+  cachedWardStats,
+} from "@/lib/cached-reads";
 import { dateOnly, dateTime, statusTone, taka } from "@/lib/format";
 import { dict, fill, num, type Dict, type Lang } from "@/lib/i18n";
 import type { PublicEvent, PublicPlace } from "@/lib/public-log";
-import { getSession } from "@/lib/session";
+import { getLang } from "@/lib/session";
 
 type WardRow = { ward_id: number; ward_name_en: string | null; ward_name_bn: string | null; open_count: number; fixed_count: number; avg_fix_hours: number | null };
 type Scorecard = {
@@ -20,14 +28,14 @@ type Scorecard = {
 
 export default function PublicPage() {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<PageSkeleton cards={4} />}>
       <PublicView />
     </Suspense>
   );
 }
 
 async function PublicView() {
-  const { lang } = await getSession();
+  const lang = await getLang();
   const t = dict(lang);
   return (
     <div className="stack" style={{ gap: 24 }}>
@@ -38,23 +46,23 @@ async function PublicView() {
         </p>
       </section>
       <div className="asymmetric-grid">
-        <Suspense fallback={<div style={{ height: 240 }} />}>
+        <Suspense fallback={<CardSkeleton height={320} />}>
           <Tracker lang={lang} />
         </Suspense>
-        <Suspense fallback={<div style={{ height: 240 }} />}>
+        <Suspense fallback={<CardSkeleton height={320} />}>
           <UpdateLog lang={lang} />
         </Suspense>
       </div>
-      <Suspense fallback={<div style={{ height: 140 }} />}>
+      <Suspense fallback={<MetricStripSkeleton />}>
         <Headline lang={lang} />
       </Suspense>
-      <Suspense fallback={<div style={{ height: 200 }} />}>
+      <Suspense fallback={<CardSkeleton height={240} />}>
         <RepairGallery lang={lang} />
       </Suspense>
-      <Suspense fallback={<div style={{ height: 200 }} />}>
+      <Suspense fallback={<CardSkeleton height={220} />}>
         <Scorecards lang={lang} />
       </Suspense>
-      <Suspense fallback={<div style={{ height: 200 }} />}>
+      <Suspense fallback={<CardSkeleton height={200} />}>
         <ByArea lang={lang} />
       </Suspense>
     </div>
@@ -77,7 +85,7 @@ function Metric({ label, value, note, color }: { label: string; value: string; n
 
 async function Headline({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const [totals, money] = await Promise.all([getIssueTotals(), getPaymentSummary()]);
+  const [totals, money] = await Promise.all([cachedIssueTotals(), cachedPaymentSummary()]);
   const rate = totals.total ? Math.round((totals.fixed / totals.total) * 1000) / 10 : 0;
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
@@ -104,7 +112,7 @@ async function Headline({ lang }: { lang: Lang }) {
 
 async function Scorecards({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const rows = (await getPublicContractorScorecards()) as Scorecard[];
+  const rows = (await cachedContractorScorecards()) as Scorecard[];
   return (
     <section className="card">
       <div className="card-head">
@@ -165,8 +173,8 @@ async function Scorecards({ lang }: { lang: Lang }) {
 
 async function ByArea({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const wards = (await getPublicWardStats()) as WardRow[];
-  const totals = wards.length === 0 ? await getIssueTotals() : null;
+  const wards = (await cachedWardStats()) as WardRow[];
+  const totals = wards.length === 0 ? await cachedIssueTotals() : null;
   // Negative ids: OpenStreetMap areas, used until official ward boundaries are loaded.
   const osmAreas = wards.some((w) => w.ward_id < 0);
   const rows = totals
@@ -232,7 +240,7 @@ function Step({ label, at, lang }: { label: string; at: string | null; lang: Lan
 /** Where each problem is and whether it is assigned or fixed. */
 async function Tracker({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const issues = await getPublicIssues();
+  const issues = await cachedPublicIssues();
   return (
     <section className="card">
       <div className="card-head">
@@ -302,7 +310,7 @@ const EVENT_TONE: Record<PublicEvent["kind"], string> = {
 /** Plain-language log, newest first; each line links back to its hash-chained audit record. */
 async function UpdateLog({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const events = await getPublicLog();
+  const events = await cachedPublicLog();
   return (
     <section className="card card-high">
       <div className="card-head">
@@ -340,7 +348,7 @@ async function UpdateLog({ lang }: { lang: Lang }) {
 /** Before/after gallery of checked repairs: strictly blurred, officer-approved display copies only. */
 async function RepairGallery({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const pairs = await getPublicRepairGallery(12).catch(() => []);
+  const pairs = await cachedPublicRepairGallery(12).catch(() => []);
   const heading = lang === "bn" ? "যাচাইকৃত মেরামতের আগে ও পরের গ্যালারি" : "Before & after repair gallery";
   const note =
     lang === "bn"
@@ -364,7 +372,7 @@ async function RepairGallery({ lang }: { lang: Lang }) {
       ) : (
         <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
           {pairs.map((pair) => (
-            <article key={pair.issueId} className="panel stack" style={{ gap: 10 }}>
+            <article key={pair.issueId} className="panel stack lazy-card" style={{ gap: 10 }}>
               <div className="flex items-center justify-between gap-2">
                 <strong style={{ fontWeight: 500 }}>{t.issueType[pair.issueType]}</strong>
                 <span className="label-small">{dateOnly(pair.fixedAt, lang)}</span>
@@ -373,12 +381,12 @@ async function RepairGallery({ lang }: { lang: Lang }) {
               <div className="photo-pair">
                 <figure>
                   {/* eslint-disable-next-line @next/next/no-img-element -- approved blurred display URL */}
-                  <img src={pair.beforeUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+                  <img src={pair.beforeUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
                   <figcaption className="label-small">{t.common.before}</figcaption>
                 </figure>
                 <figure>
                   {/* eslint-disable-next-line @next/next/no-img-element -- approved blurred display URL */}
-                  <img src={pair.afterUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+                  <img src={pair.afterUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
                   <figcaption className="label-small">{t.common.after}</figcaption>
                 </figure>
               </div>

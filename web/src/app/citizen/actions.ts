@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { expireTags, TAGS } from "@/lib/cache-tags";
 import { describePlace, type PlaceDescription } from "@/lib/location";
 import { isRetryableSyncError, type SyncErrorCode } from "@/lib/offline-report-rules";
 import type { LowRatingReason } from "@/lib/rating-math";
@@ -64,6 +65,7 @@ export async function submitReport(_prev: ReportFormState, formData: FormData): 
   }
 
   if (outcome.kind === "rejected") return { error: outcome.code, detail: outcome.detail };
+  expireTags(TAGS.issues, TAGS.reports, TAGS.privacy, TAGS.audit, TAGS.kpis);
   redirect(`/citizen/issues/${outcome.issueId}?${outcome.kind === "merged" ? "merged" : "new"}=1`);
 }
 
@@ -112,6 +114,7 @@ export async function syncQueuedReport(formData: FormData): Promise<SyncReportRe
       detail: outcome.detail,
     };
   }
+  expireTags(TAGS.issues, TAGS.reports, TAGS.privacy, TAGS.audit, TAGS.kpis);
   return { ok: true, kind: outcome.kind, issueId: outcome.issueId };
 }
 
@@ -132,7 +135,9 @@ export async function describeLocation(input: { lat: number; lng: number; lang: 
 export async function submitFeedback(input: Omit<Parameters<typeof submitCitizenFeedback>[0], "citizenName" | "citizenUserId">) {
   // The signed-in account must be one that reported the issue (checked in submitCitizenFeedback).
   const citizen = await requireAccount();
-  return submitCitizenFeedback({ ...input, citizenName: citizen.name, citizenUserId: citizen.userId });
+  const result = await submitCitizenFeedback({ ...input, citizenName: citizen.name, citizenUserId: citizen.userId });
+  expireTags(TAGS.issues, TAGS.workOrders, TAGS.audit, TAGS.kpis);
+  return result;
 }
 
 /**
@@ -150,7 +155,7 @@ export async function rateContractor(input: {
   accuracyM: number;
 }) {
   const [account, staff] = await Promise.all([requireAccount(), getStaff()]);
-  return submitContractorRating({
+  const result = await submitContractorRating({
     issueId: input.issueId,
     rating: input.rating,
     lowRatingReason: input.lowRatingReason,
@@ -161,6 +166,8 @@ export async function rateContractor(input: {
     raterRole: staff?.role ?? null,
     raterNgoId: staff?.ngoId ?? null,
   });
+  expireTags(TAGS.ratings, TAGS.audit);
+  return result;
 }
 
 /** Current Bayesian rating summary and viewer eligibility for a repaired issue. */

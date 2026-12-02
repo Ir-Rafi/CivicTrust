@@ -1,20 +1,22 @@
-import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
-import { ImpactCharts, type ImpactChartsProps } from "@/components/impact/impact-charts";
-import { computeKpis, type Kpis } from "@/lib/kpi";
+import { type ImpactChartsProps } from "@/components/impact/impact-charts";
+import { ImpactChartsLazy } from "@/components/impact/impact-charts-lazy";
+import { PageSkeleton } from "@/components/skeletons";
+import { cachedKpis } from "@/lib/cached-reads";
+import type { Kpis } from "@/lib/kpi";
 import { KPI_MIN_SAMPLE, parseSince, sampleStatus } from "@/lib/kpi-math";
 import { dateOnly } from "@/lib/format";
 import { DUPLICATE_RADIUS_M } from "@/lib/geo";
 import { num, type Lang } from "@/lib/i18n";
-import { getSession } from "@/lib/session";
+import { getLang } from "@/lib/session";
 
 // Expected outcomes next to what the live system has actually measured. Every figure is computed
-// from the database when the page opens (same code as `pnpm kpi`); nothing here is typed in.
+// from the database (same code as `pnpm kpi`) and cached briefly with tag invalidation on writes.
 // Window: ?since=YYYY-MM-DD, else KPI_SINCE from the environment, else all records.
 
 export default function ImpactPage({ searchParams }: PageProps<"/impact">) {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<PageSkeleton cards={4} />}>
       <Impact searchParams={searchParams} />
     </Suspense>
   );
@@ -23,12 +25,11 @@ export default function ImpactPage({ searchParams }: PageProps<"/impact">) {
 type Tr = (en: string, bn: string) => string;
 
 async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams">) {
-  await connection();
-  const [{ lang }, query] = await Promise.all([getSession(), searchParams]);
+  const [lang, query] = await Promise.all([getLang(), searchParams]);
   const tr: Tr = (en, bn) => (lang === "en" ? en : bn);
   const sinceParam = typeof query.since === "string" ? query.since : undefined;
   const since = parseSince(sinceParam) ?? parseSince(process.env.KPI_SINCE);
-  const k = await computeKpis(since);
+  const k = await cachedKpis(since);
 
   return (
     <div className="stack" style={{ gap: 24 }}>
@@ -56,7 +57,7 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
         </div>
       </section>
 
-      <ImpactCharts {...chartProps(k, lang, tr)} />
+      <ImpactChartsLazy {...chartProps(k, lang, tr)} />
 
       <Outcomes k={k} lang={lang} tr={tr} />
       <Reliability k={k} lang={lang} tr={tr} />

@@ -1,20 +1,21 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DocPage } from "@/components/doc-page";
+import { PageSkeleton } from "@/components/skeletons";
 import { modelNames } from "@/lib/env";
 import { DUPLICATE_RADIUS_M, GPS_TARGET_ACCURACY_M, MAX_PHOTO_AGE_MINUTES, NEARBY_FACILITY_M, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { num, type Lang } from "@/lib/i18n";
 import { REPAIR_CONFIDENCE } from "@/lib/repair-verdict";
 import { AUTO_VERIFY_CONFIDENCE, MERGE_CONFIDENCE } from "@/lib/reports";
 import { REPORT_BONUS_CAP } from "@/lib/severity";
-import { getSession } from "@/lib/session";
+import { getLang } from "@/lib/session";
 
 // Every number and model name on this page comes from the code and configuration that run the
 // app, so the card can't drift from what the app actually does.
 
 export default function Page() {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<PageSkeleton cards={4} />}>
       <ModelCard />
     </Suspense>
   );
@@ -24,7 +25,7 @@ const pct = (v: number, lang: Lang) => `${num(Math.round(v * 100), lang)}%`;
 
 async function ModelCard() {
   await connection();
-  const { lang } = await getSession();
+  const lang = await getLang();
   const en = lang === "en";
   const m = modelNames();
   const n = (v: number) => num(v, lang);

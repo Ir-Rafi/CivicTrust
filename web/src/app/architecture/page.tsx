@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { DocPage, Flow } from "@/components/doc-page";
+import { PageSkeleton } from "@/components/skeletons";
 import type { Lang } from "@/lib/i18n";
-import { getSession } from "@/lib/session";
+import { getLang } from "@/lib/session";
 
 export default function Page() {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<PageSkeleton cards={4} />}>
       <Architecture />
     </Suspense>
   );
@@ -31,7 +32,7 @@ const FLOW = {
 };
 
 async function Architecture() {
-  const { lang } = await getSession();
+  const lang = await getLang();
   const en = lang === "en";
   return (
     <DocPage

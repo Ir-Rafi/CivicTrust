@@ -95,7 +95,7 @@ function subscribeMotion(onChange: () => void) {
 /** Bars grow in once, unless the viewer asked the OS for less motion. */
 function useAnimation() {
   const reduced = useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
-  return { isAnimationActive: !reduced, animationDuration: 600, animationEasing: "ease-out" as const };
+  return { isAnimationActive: !reduced, animationDuration: 260, animationEasing: "ease-out" as const };
 }
 
 export function ImpactCharts({ lang, copy, rates, reliability, triage, audit }: ImpactChartsProps) {
@@ -304,14 +304,22 @@ function selectionBar(selected: number | null, toggle: (index: number) => void, 
 
 /* ---------- 1. Outcome KPIs: one bar per rate on a 0–100% scale ---------- */
 
+const EMPTY_SUB = new Map<string, string>();
+
 function RatesChart({ lang, copy, rows }: { lang: Lang; copy: ImpactChartsCopy; rows: RateRow[] }) {
   const ANIMATION = useAnimation();
-  const data = rows.map((r) => ({ ...r, value: r.pct ?? 0, display: r.pct === null ? copy.noData : pctText(r.pct, lang) }));
-  const sub = new Map(rows.filter((r) => r.hint).map((r) => [r.label, r.hint as string]));
+  const data = useMemo(
+    () => rows.map((r) => ({ ...r, value: r.pct ?? 0, display: r.pct === null ? copy.noData : pctText(r.pct, lang) })),
+    [rows, copy.noData, lang],
+  );
+  const sub = useMemo(() => new Map(rows.filter((r) => r.hint).map((r) => [r.label, r.hint as string])), [rows]);
   const { ref, compact } = usePlotWidth();
   const { selected, toggle } = useSelection();
   // A narrow value column has no room for "No data yet"; the dash says the same, the tooltip spells it out.
-  const values = new Map(data.map((r) => [r.label, { text: r.pct === null && compact ? "—" : r.display, muted: r.pct === null }]));
+  const values = useMemo(
+    () => new Map(data.map((r) => [r.label, { text: r.pct === null && compact ? "—" : r.display, muted: r.pct === null }])),
+    [data, compact],
+  );
   const L = rowLayout(compact, rows.length);
 
   return (
@@ -366,16 +374,23 @@ function RatesChart({ lang, copy, rows }: { lang: Lang; copy: ImpactChartsCopy; 
 function ReliabilityChart({ lang, copy, rows }: { lang: Lang; copy: ImpactChartsCopy; rows: ReliabilityRow[] }) {
   const ANIMATION = useAnimation();
   const [focus, setFocus] = useState<SeriesKey | null>(null);
-  const data = rows.map((r) => {
-    const total = r.primary + r.backup + r.failed;
-    const share = (v: number) => (total ? (v / total) * 100 : 0);
-    // Only the last visible segment gets the rounded data-end; the baseline stays square.
-    const last: SeriesKey | null = r.failed ? "failed" : r.backup ? "backup" : r.primary ? "primary" : null;
-    return { ...r, total, primaryPct: share(r.primary), backupPct: share(r.backup), failedPct: share(r.failed), last };
-  });
+  const data = useMemo(
+    () =>
+      rows.map((r) => {
+        const total = r.primary + r.backup + r.failed;
+        const share = (v: number) => (total ? (v / total) * 100 : 0);
+        // Only the last visible segment gets the rounded data-end; the baseline stays square.
+        const last: SeriesKey | null = r.failed ? "failed" : r.backup ? "backup" : r.primary ? "primary" : null;
+        return { ...r, total, primaryPct: share(r.primary), backupPct: share(r.backup), failedPct: share(r.failed), last };
+      }),
+    [rows],
+  );
   const { ref, compact } = usePlotWidth();
   const { selected, toggle } = useSelection();
-  const values = new Map(data.map((r) => [r.label, r.total ? { text: `n=${num(r.total, lang)}`, muted: false } : { text: compact ? "—" : copy.noData, muted: true }]));
+  const values = useMemo(
+    () => new Map(data.map((r) => [r.label, r.total ? { text: `n=${num(r.total, lang)}`, muted: false } : { text: compact ? "—" : copy.noData, muted: true }])),
+    [data, lang, compact, copy.noData],
+  );
   const L = rowLayout(compact, rows.length);
   const keys: SeriesKey[] = ["primary", "backup", "failed"];
   const radius = (row: (typeof data)[number], key: SeriesKey): [number, number, number, number] => (row.last === key ? [0, 4, 4, 0] : [0, 0, 0, 0]);
@@ -405,7 +420,7 @@ function ReliabilityChart({ lang, copy, rows }: { lang: Lang; copy: ImpactCharts
               axisLine={{ stroke: "var(--viz-axis)" }}
               tickLine={false}
             />
-            <YAxis type="category" dataKey="label" width={L.labelWidth} axisLine={false} tickLine={false} tick={(props) => <CategoryTick {...(props as TickProps)} sub={new Map()} compact={compact} />} />
+            <YAxis type="category" dataKey="label" width={L.labelWidth} axisLine={false} tickLine={false} tick={(props) => <CategoryTick {...(props as TickProps)} sub={EMPTY_SUB} compact={compact} />} />
             {valueAxis(values, L.valueWidth)}
             <Tooltip
               cursor={{ fill: "var(--viz-cursor)" }}
@@ -452,9 +467,9 @@ function ReliabilityChart({ lang, copy, rows }: { lang: Lang; copy: ImpactCharts
                 {data.map((row) => (
                   <Cell key={row.key} radius={radius(row, k) as unknown as number} />
                 ))}
-            {selectionBar(selected, toggle, () => 100, 18)}
               </Bar>
             ))}
+            {selectionBar(selected, toggle, () => 100, 18)}
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -599,10 +614,13 @@ function TriageChart({
 function AuditChart({ lang, copy, rows }: { lang: Lang; copy: ImpactChartsCopy; rows: AuditRow[] }) {
   const ANIMATION = useAnimation();
   const [focus, setFocus] = useState<SeriesKey | null>(null);
-  const shown = rows.filter((r) => r.expected > 0).map((r) => ({ ...r, missing: r.expected - r.recorded }));
-  const empty = rows.filter((r) => r.expected === 0).map((r) => r.label);
-  const values = new Map(shown.map((r) => [r.label, { text: `${num(r.recorded, lang)}/${num(r.expected, lang)}`, muted: false }]));
-  const maxExpected = Math.max(1, ...shown.map((r) => r.expected));
+  const shown = useMemo(() => rows.filter((r) => r.expected > 0).map((r) => ({ ...r, missing: r.expected - r.recorded })), [rows]);
+  const empty = useMemo(() => rows.filter((r) => r.expected === 0).map((r) => r.label), [rows]);
+  const values = useMemo(
+    () => new Map(shown.map((r) => [r.label, { text: `${num(r.recorded, lang)}/${num(r.expected, lang)}`, muted: false }])),
+    [shown, lang],
+  );
+  const maxExpected = useMemo(() => Math.max(1, ...shown.map((r) => r.expected)), [shown]);
   const { ref, compact } = usePlotWidth();
   const { selected, toggle } = useSelection();
   const L = rowLayout(compact, Math.max(1, shown.length), 40);
@@ -624,7 +642,7 @@ function AuditChart({ lang, copy, rows }: { lang: Lang; copy: ImpactChartsCopy; 
             <BarChart data={shown} layout="vertical" margin={{ top: L.top, right: 4, bottom: 4, left: 8 }} barCategoryGap={compact ? L.gap : 12} barGap={-16}>
               <CartesianGrid horizontal={false} stroke="var(--viz-grid)" />
               <XAxis type="number" domain={[0, maxExpected]} allowDecimals={false} tick={AXIS_TICK} axisLine={{ stroke: "var(--viz-axis)" }} tickLine={false} tickFormatter={(v: number) => num(v, lang)} />
-              <YAxis type="category" dataKey="label" width={L.labelWidth} axisLine={false} tickLine={false} tick={(props) => <CategoryTick {...(props as TickProps)} sub={new Map()} compact={compact} />} />
+              <YAxis type="category" dataKey="label" width={L.labelWidth} axisLine={false} tickLine={false} tick={(props) => <CategoryTick {...(props as TickProps)} sub={EMPTY_SUB} compact={compact} />} />
               {valueAxis(values, compact ? 52 : 64)}
               <Tooltip
                 cursor={{ fill: "var(--viz-cursor)" }}

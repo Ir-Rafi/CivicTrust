@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { FeedbackForm } from "@/components/citizen/feedback-form";
 import { SeverityBadge, SeverityBreakdown } from "@/components/issues/severity-breakdown";
 import { StatusTimeline } from "@/components/issues/status-timeline";
+import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { getApprovedRepair } from "@/lib/dashboard";
 import { dateTime, statusTone } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
@@ -12,7 +13,7 @@ import { getSession } from "@/lib/session";
 
 export default function IssuePage({ params, searchParams }: PageProps<"/citizen/issues/[id]">) {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<AsymmetricSkeleton />}>
       <IssueView params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -64,7 +65,7 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
         <div className="card stack">
           {issue.photoUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
-            <img src={issue.photoUrl} alt={t.issueType[issue.issue_type]} className="photo" style={{ maxHeight: 420 }} />
+            <img src={issue.photoUrl} alt={t.issueType[issue.issue_type]} decoding="async" className="photo" style={{ maxHeight: 420 }} />
           )}
           <p className="label-small">
             {t.issue.reportedAt}: {dateTime(issue.created_at, lang)} · {t.issue.reports}: {num(issue.report_count, lang)}
@@ -80,7 +81,7 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
           </div>
 
           {repaired && (
-            <Suspense fallback={<p className="label-small">{t.common.loading}</p>}>
+            <Suspense fallback={<CardSkeleton height={180} />}>
               <RepairEvidence issue={issue} lang={lang} canGiveFeedback={role === "citizen" && !!account} />
             </Suspense>
           )}
@@ -173,7 +174,7 @@ async function RepairEvidence({ issue, lang, canGiveFeedback }: { issue: IssueDe
           <figure>
             {issue.photoUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- signed URL
-              <img src={issue.photoUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+              <img src={issue.photoUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
             )}
             <figcaption className="label-small" style={{ marginTop: 4 }}>
               {t.common.before}
@@ -182,7 +183,7 @@ async function RepairEvidence({ issue, lang, canGiveFeedback }: { issue: IssueDe
           <figure>
             {proof.photoUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- signed URL
-              <img src={proof.photoUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+              <img src={proof.photoUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
             )}
             <figcaption className="label-small" style={{ marginTop: 4 }}>
               {t.common.after}

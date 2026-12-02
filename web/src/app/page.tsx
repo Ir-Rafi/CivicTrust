@@ -1,22 +1,23 @@
 import { ArrowRight } from "lucide-react";
 import { Suspense } from "react";
 import { RoleLink } from "@/components/role-link";
-import { getPaymentSummary } from "@/lib/dashboard";
+import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
+import { cachedPaymentSummary } from "@/lib/cached-reads";
 import { taka } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
 import { ROLES } from "@/lib/roles";
-import { getSession } from "@/lib/session";
+import { getLang } from "@/lib/session";
 
 export default function Home() {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<PageSkeleton cards={6} />}>
       <HomeView />
     </Suspense>
   );
 }
 
 async function HomeView() {
-  const { lang } = await getSession();
+  const lang = await getLang();
   const t = dict(lang);
   return (
     <>
@@ -48,7 +49,7 @@ async function HomeView() {
         </div>
       </section>
 
-      <Suspense fallback={<div className="hero-metric-card" style={{ maxWidth: 560, height: 210, marginBottom: 36 }} />}>
+      <Suspense fallback={<div style={{ maxWidth: 560, marginBottom: 36 }}><CardSkeleton height={210} /></div>}>
         <PaymentGateCard lang={lang} />
       </Suspense>
 
@@ -78,7 +79,7 @@ async function HomeView() {
 
 async function PaymentGateCard({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const s = await getPaymentSummary();
+  const s = await cachedPaymentSummary();
   return (
     <div className="hero-metric-card" style={{ maxWidth: 560, marginBottom: 36 }}>
       <div className="label-small" style={{ textTransform: "uppercase" }}>

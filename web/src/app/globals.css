@@ -52,11 +52,11 @@
   --elevation-3: 0px 4px 12px 3px rgba(0, 0, 0, 0.08), 0px 1px 3px 0px rgba(0, 0, 0, 0.06);
 
   --motion-easing: cubic-bezier(0.2, 0, 0, 1);
-  --motion-duration-fast: 200ms;
-  --motion-duration-std: 300ms;
+  --motion-duration-fast: 150ms;
+  --motion-duration-std: 200ms;
 
   /* App bar glass (tokenised so dark mode can restyle it). */
-  --app-bar-bg: rgba(255, 251, 254, 0.85);
+  --app-bar-bg: rgba(255, 251, 254, 0.92);
   --app-bar-border: rgba(121, 116, 126, 0.15);
 }
 
@@ -101,7 +101,7 @@
     --md-outline: #938f99;
     --md-outline-variant: #49454f;
 
-    --app-bar-bg: rgba(20, 18, 24, 0.85);
+    --app-bar-bg: rgba(20, 18, 24, 0.92);
     --app-bar-border: rgba(202, 196, 208, 0.12);
   }
 }
@@ -141,7 +141,7 @@
   --md-outline: #938f99;
   --md-outline-variant: #49454f;
 
-  --app-bar-bg: rgba(20, 18, 24, 0.85);
+  --app-bar-bg: rgba(20, 18, 24, 0.92);
   --app-bar-border: rgba(202, 196, 208, 0.12);
 }
 
@@ -175,6 +175,8 @@ body {
   pointer-events: none;
   z-index: -1;
   overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
 }
 /* Soft edges come from the gradient fading to transparent, not filter: blur(), which made the
    browser repaint three large blurred layers on every navigation and scroll. */
@@ -279,9 +281,11 @@ body {
   top: 0;
   z-index: 1000;
   background: var(--app-bar-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--app-bar-border);
+  contain: layout style;
+  transform: translateZ(0);
 }
 .app-bar-content {
   display: flex;
@@ -326,12 +330,21 @@ body {
   cursor: pointer;
   display: flex;
   align-items: center;
+  gap: 6px;
   white-space: nowrap;
   text-decoration: none;
   border-bottom: 2px solid transparent;
   transition:
     color var(--motion-duration-fast) var(--motion-easing),
     border-color var(--motion-duration-fast) var(--motion-easing);
+}
+.nav-pending-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--md-primary);
+  animation: pulseDot 0.9s infinite var(--motion-easing);
+  flex-shrink: 0;
 }
 .nav-pill:hover {
   color: var(--md-primary);
@@ -380,7 +393,14 @@ body {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  transition: all var(--motion-duration-std) var(--motion-easing);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing),
+    color var(--motion-duration-fast) var(--motion-easing),
+    opacity var(--motion-duration-fast) var(--motion-easing);
+}
+.lang-pill-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 .lang-pill-btn:hover {
   background: var(--md-primary-container);
@@ -663,6 +683,7 @@ body {
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  isolation: isolate;
 }
 .shape-square-purple {
   position: absolute;
@@ -827,7 +848,13 @@ body {
   letter-spacing: 0.01em;
   cursor: pointer;
   border: none;
-  transition: all var(--motion-duration-std) var(--motion-easing);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing),
+    color var(--motion-duration-fast) var(--motion-easing),
+    border-color var(--motion-duration-fast) var(--motion-easing),
+    box-shadow var(--motion-duration-fast) var(--motion-easing),
+    transform var(--motion-duration-fast) var(--motion-easing),
+    opacity var(--motion-duration-fast) var(--motion-easing);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -916,7 +943,9 @@ body {
   display: block;
   text-decoration: none;
   color: inherit;
-  transition: all var(--motion-duration-std) var(--motion-easing);
+  transition:
+    box-shadow var(--motion-duration-fast) var(--motion-easing),
+    transform var(--motion-duration-fast) var(--motion-easing);
 }
 .card-link:hover {
   box-shadow: var(--elevation-2);
@@ -1007,7 +1036,9 @@ body {
   font-size: 0.92rem;
   color: var(--md-on-surface);
   outline: none;
-  transition: all var(--motion-duration-fast) var(--motion-easing);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing),
+    border-color var(--motion-duration-fast) var(--motion-easing);
 }
 textarea.input-filled {
   height: auto;
@@ -1040,7 +1071,9 @@ textarea.input-filled {
   color: var(--md-primary);
   cursor: pointer;
   font-family: inherit;
-  transition: all var(--motion-duration-fast) var(--motion-easing);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing),
+    border-color var(--motion-duration-fast) var(--motion-easing);
 }
 .capture-box:hover {
   border-color: var(--md-primary);
@@ -1649,9 +1682,11 @@ textarea.input-filled {
   position: absolute;
   top: 0;
   bottom: 0;
+  left: 0;
   width: 35%;
   border-radius: inherit;
   background: var(--md-primary);
+  will-change: transform;
   animation: analysisBar 1.4s ease-in-out infinite;
 }
 @keyframes analysisScan {
@@ -1664,19 +1699,62 @@ textarea.input-filled {
 }
 @keyframes analysisBar {
   from {
-    left: -35%;
+    transform: translateX(-100%);
   }
   to {
-    left: 100%;
+    transform: translateX(300%);
   }
 }
+
+/* ---------------- Loading skeletons & offscreen rendering ---------------- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--md-surface-container-high);
+  border-radius: var(--radius-m);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--md-surface-container-lowest) 55%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: skeletonShimmer 1.3s ease-in-out infinite;
+}
+.skeleton-hero {
+  height: 220px;
+  border-radius: 28px;
+}
+.skeleton-card {
+  height: 150px;
+  border-radius: var(--radius-l);
+}
+@keyframes skeletonShimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Defer layout/paint of offscreen image-heavy cards (repair gallery, privacy review queue). */
+.lazy-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .analysis-scan,
-  .analysis-bar span {
+  .analysis-bar span,
+  .skeleton::after,
+  .nav-pending-dot {
     animation: none;
   }
   .analysis-bar span {
-    left: 0;
+    transform: none;
     width: 100%;
     opacity: 0.5;
   }

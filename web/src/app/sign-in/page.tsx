@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
 import { SignInPanel } from "@/components/auth/sign-in-panel";
+import { CardSkeleton } from "@/components/skeletons";
 import { authConfigured, googleSignInEnabled } from "@/lib/env";
 import { dict } from "@/lib/i18n";
 import { STAFF_HOME } from "@/lib/auth/permissions";
@@ -11,7 +12,7 @@ const ERRORS = new Set(["invalid", "not_staff", "rate_limited", "not_configured"
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <Suspense fallback={<div style={{ height: 420 }} />}>
+    <Suspense fallback={<div style={{ maxWidth: 520 }}><CardSkeleton height={360} /></div>}>
       <SignInView searchParams={searchParams} />
     </Suspense>
   );

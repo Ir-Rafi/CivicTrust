@@ -1,10 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RoleLink } from "@/components/role-link";
 import { ROLE_HOME, ROLES, type Role } from "@/lib/roles";
+
+/** Subtle inline pending indicator on the link currently navigating (0 ms click feedback). */
+function NavPendingDot() {
+  const { pending } = useLinkStatus();
+  if (!pending) return null;
+  return <span className="nav-pending-dot" aria-hidden="true" />;
+}
 
 /** Role tabs: each sets the role cookie (no login, by design) and opens that role's screen.
  *  On narrow screens the tabs collapse into a hamburger dropdown (GitHub-style). */
@@ -68,6 +75,7 @@ export function RoleNav({
             onClick={() => setOpen(false)}
           >
             {labels[r]}
+            <NavPendingDot />
           </RoleLink>
         ))}
         <Link
@@ -77,6 +85,7 @@ export function RoleNav({
           onClick={() => setOpen(false)}
         >
           {auditLabel}
+          <NavPendingDot />
         </Link>
       </nav>
     </div>

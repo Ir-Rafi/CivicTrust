@@ -1,17 +1,18 @@
 import { Suspense } from "react";
 import { DocPage } from "@/components/doc-page";
-import { getSession } from "@/lib/session";
+import { PageSkeleton } from "@/components/skeletons";
+import { getLang } from "@/lib/session";
 
 export default function Page() {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<PageSkeleton cards={4} />}>
       <SecurityPage />
     </Suspense>
   );
 }
 
 async function SecurityPage() {
-  const { lang } = await getSession();
+  const lang = await getLang();
   const en = lang === "en";
   return (
     <DocPage

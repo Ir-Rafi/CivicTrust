@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import type { PlaceName } from "@/lib/place-name";
 import { pickLandmark, type Landmark } from "@/lib/public-log-rules";
 import { reverseGeocode } from "@/lib/reverse-geocode";
@@ -13,14 +14,25 @@ export type PlaceDescription = {
   name: PlaceName | null;
 };
 
+/** 4 decimals ≈ 11 m grid: matches reverseGeocode so nearby GPS refinements share one lookup. */
+const GRID = 1e4;
+
+async function cachedLocationContext(lat: number, lng: number): Promise<LocationContext> {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await db().rpc("location_context", { lat, lng });
+  if (error) throw new Error(`location_context: ${error.message}`);
+  return data as LocationContext;
+}
+
 /** Where a point is, in words people recognise. */
 export async function describePlace(lat: number, lng: number, lang: "bn" | "en"): Promise<PlaceDescription> {
-  const [{ data, error }, name] = await Promise.all([
-    db().rpc("location_context", { lat, lng }),
+  const gridLat = Math.round(lat * GRID) / GRID;
+  const gridLng = Math.round(lng * GRID) / GRID;
+  const [context, name] = await Promise.all([
+    cachedLocationContext(gridLat, gridLng),
     reverseGeocode(lat, lng, lang),
   ]);
-  if (error) throw new Error(`location_context: ${error.message}`);
-  const context = data as LocationContext;
   return {
     road: context.road ? { name: context.road.name, highway: context.road.highway } : null,
     landmark: pickLandmark(context),

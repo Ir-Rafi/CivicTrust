@@ -124,16 +124,21 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
     setPin({ lat, lng });
   }
   // ~11 m grid: refining GPS fixes do not trigger a lookup for every small move. Language is part
-  // of the key because place names come back in the UI language.
+  // of the key because place names come back in the UI language. Debounce manual pin drags so
+  // rapid taps do not queue up Nominatim-throttled server calls.
   const pointKey = point ? `${point.lat.toFixed(4)},${point.lng.toFixed(4)},${lang}` : null;
   useEffect(() => {
     if (!point || !pointKey) return;
     let live = true;
-    describeLocation({ lat: point.lat, lng: point.lng, lang }).then((value) => {
-      if (live) setPlace({ key: pointKey, value });
-    });
+    const delayMs = pinned ? 250 : 0;
+    const timer = setTimeout(() => {
+      describeLocation({ lat: point.lat, lng: point.lng, lang }).then((value) => {
+        if (live) setPlace({ key: pointKey, value });
+      });
+    }, delayMs);
     return () => {
       live = false;
+      clearTimeout(timer);
     };
     // pointKey captures the point; the object itself is rebuilt every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps

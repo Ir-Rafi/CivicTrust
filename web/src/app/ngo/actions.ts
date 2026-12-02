@@ -1,6 +1,7 @@
 "use server";
 
 import { requireStaff } from "@/lib/auth/server";
+import { expireTags, TAGS } from "@/lib/cache-tags";
 import { offerHelp } from "@/lib/workflow";
 
 /**
@@ -10,5 +11,7 @@ import { offerHelp } from "@/lib/workflow";
 export async function offerToHelp(input: { issueId: number; note?: string }) {
   const ngo = await requireStaff("ngo");
   if (!ngo.ngoId) throw new Error("This account has no volunteer group.");
-  return offerHelp({ ...input, ngoId: ngo.ngoId, actorName: ngo.name });
+  const res = await offerHelp({ ...input, ngoId: ngo.ngoId, actorName: ngo.name });
+  expireTags(TAGS.ngoOffers, TAGS.audit, TAGS.kpis);
+  return res;
 }

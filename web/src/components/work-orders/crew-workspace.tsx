@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getMyWorkOrders } from "@/app/contractor/actions";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
+import { DetailPanelSkeleton } from "@/components/skeletons";
 import { RepairUpload } from "@/components/work-orders/repair-upload";
 import { PaymentLine, ProofChecks, WorkOrderStepper, WorkOrderSummary } from "@/components/work-orders/work-order-card";
 import type { IssueType } from "@/lib/ai/schemas";
 import { assigneeOf, type StaffAccount } from "@/lib/auth/permissions";
-import { getWorkSite, listAssignees, type PaymentStatus, type WorkOrderStatus } from "@/lib/dashboard";
+import { getStaffOrganisation } from "@/lib/auth/server";
+import { getWorkSite, type PaymentStatus, type WorkOrderStatus } from "@/lib/dashboard";
 import { dateTime, statusTone, taka } from "@/lib/format";
 import { googleMapsUrl } from "@/lib/geo";
 import { dict, type Lang } from "@/lib/i18n";
@@ -39,10 +41,8 @@ export async function CrewWorkspace({
   const t = dict(lang);
   const base = kind === "contractor" ? "/contractor" : "/ngo";
   const assignee = assigneeOf(staff);
-  const assignees = await listAssignees();
-  const orgId = assignee && "contractorId" in assignee ? assignee.contractorId : assignee?.ngoId;
-  const org = (kind === "contractor" ? assignees.contractors : assignees.ngos).find((a) => a.id === orgId);
-  const orders = (await getMyWorkOrders()) as unknown as OrderRow[];
+  const [orgName, rawOrders] = await Promise.all([getStaffOrganisation(), getMyWorkOrders()]);
+  const orders = rawOrders as unknown as OrderRow[];
   const visible = orders.filter((o) => o.status !== "cancelled");
   const selectedId = Number(query.wo) || visible.find((o) => SUBMITTABLE.includes(o.status))?.id || visible[0]?.id || null;
   const link = (wo: number) => `${base}?wo=${wo}`;
@@ -55,7 +55,7 @@ export async function CrewWorkspace({
         </div>
         <p className="label-small" style={{ marginTop: -8, marginBottom: 12 }}>
           {t.auth.signedInAs}: {staff.name}
-          {org && org.name !== staff.name ? ` · ${org.name}` : ""}
+          {orgName && orgName !== staff.name ? ` · ${orgName}` : ""}
         </p>
 
         {visible.length === 0 ? (
@@ -93,7 +93,7 @@ export async function CrewWorkspace({
 
       <section className="card card-high">
         {selectedId ? (
-          <Suspense key={selectedId} fallback={<p className="label-small">{t.common.loading}</p>}>
+          <Suspense key={selectedId} fallback={<DetailPanelSkeleton />}>
             <WorkSitePanel workOrderId={selectedId} assignee={assignee} lang={lang} />
           </Suspense>
         ) : (
@@ -139,14 +139,14 @@ async function WorkSitePanel({
         <figure>
           {site.beforeUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- signed URL
-            <img src={site.beforeUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+            <img src={site.beforeUrl} alt="" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
           )}
           <figcaption className="label-small">{t.common.before}</figcaption>
         </figure>
         <figure>
           {latest?.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed URL
-            <img src={latest.photoUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+            <img src={latest.photoUrl} alt="" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
           ) : (
             <div className="photo" style={{ aspectRatio: "4 / 3" }} />
           )}

@@ -1,14 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { LanguageToggle } from "@/components/language-toggle";
 import { ProfileMenu } from "@/components/profile-menu";
 import { RoleNav } from "@/components/role-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { STAFF_HOME } from "@/lib/auth/permissions";
-import { getStaffOrganisation } from "@/lib/auth/server";
+import { getAccount, getStaff, getStaffOrganisation } from "@/lib/auth/server";
 import { authConfigured } from "@/lib/env";
-import { dict } from "@/lib/i18n";
-import { getSession } from "@/lib/session";
+import { dict, type Lang } from "@/lib/i18n";
+import { getLang } from "@/lib/session";
 
 function Brand({ name }: { name: string }) {
   return (
@@ -19,8 +20,37 @@ function Brand({ name }: { name: string }) {
   );
 }
 
+async function ProfileSlot({ lang }: { lang: Lang }) {
+  const [account, staff] = await Promise.all([getAccount(), getStaff()]);
+  const organisation = staff ? await getStaffOrganisation() : null;
+  const t = dict(lang);
+  return (
+    <ProfileMenu
+      account={
+        account && {
+          name: staff?.name ?? account.name,
+          email: account.email,
+          role: staff ? t.admin.roleNames[staff.role] : t.roles.citizen,
+          organisation,
+        }
+      }
+      links={
+        staff
+          ? [{ href: STAFF_HOME[staff.role], label: t.admin.roleNames[staff.role] }]
+          : account
+            ? [{ href: "/citizen", label: t.citizen.myReports }]
+            : [
+                { href: "/citizen", label: t.auth.citizenLink },
+                { href: "/sign-in", label: t.auth.staffLink },
+              ]
+      }
+      labels={{ menu: t.auth.account, signIn: t.auth.signIn, signOut: t.auth.signOut, signedInAs: t.auth.signedInAs }}
+    />
+  );
+}
+
 export async function AppHeader() {
-  const { lang, account, staff } = await getSession();
+  const lang = await getLang();
   const t = dict(lang);
   return (
     <header className="app-bar">
@@ -31,27 +61,9 @@ export async function AppHeader() {
           <ThemeToggle label={t.theme} />
           <LanguageToggle lang={lang} label={t.language} short={t.languageShort} />
           {authConfigured() && (
-            <ProfileMenu
-              account={
-                account && {
-                  name: staff?.name ?? account.name,
-                  email: account.email,
-                  role: staff ? t.admin.roleNames[staff.role] : t.roles.citizen,
-                  organisation: await getStaffOrganisation(),
-                }
-              }
-              links={
-                staff
-                  ? [{ href: STAFF_HOME[staff.role], label: t.admin.roleNames[staff.role] }]
-                  : account
-                    ? [{ href: "/citizen", label: t.citizen.myReports }]
-                    : [
-                        { href: "/citizen", label: t.auth.citizenLink },
-                        { href: "/sign-in", label: t.auth.staffLink },
-                      ]
-              }
-              labels={{ menu: t.auth.account, signIn: t.auth.signIn, signOut: t.auth.signOut, signedInAs: t.auth.signedInAs }}
-            />
+            <Suspense fallback={<div className="skeleton" style={{ width: 40, height: 40, borderRadius: "var(--radius-full)" }} />}>
+              <ProfileSlot lang={lang} />
+            </Suspense>
           )}
         </div>
       </div>
@@ -70,7 +82,7 @@ export function AppHeaderFallback() {
 }
 
 export async function AppFooter() {
-  const { lang } = await getSession();
+  const lang = await getLang();
   const t = dict(lang);
   return (
     <footer className="site-footer">

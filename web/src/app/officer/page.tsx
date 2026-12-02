@@ -1,28 +1,34 @@
 import { Suspense } from "react";
-import { getOfficerQueue, getPrivacyReviewQueue } from "@/app/officer/actions";
 import { SeverityBadge, SeverityBreakdown } from "@/components/issues/severity-breakdown";
 import { AssistantPanel } from "@/components/officer/assistant-panel";
 import { OfficerQueue } from "@/components/officer/officer-queue";
 import { AssignForm, OverrideForm, ReleaseButton, ReviewForm } from "@/components/officer/officer-forms";
 import { PrivacyReviewPanel } from "@/components/officer/privacy-review-panel";
 import { RoleGate } from "@/components/role-gate";
+import { AsymmetricSkeleton, CardSkeleton, DetailPanelSkeleton } from "@/components/skeletons";
 import { PaymentLine, WorkOrderStepper, WorkOrderSummary } from "@/components/work-orders/work-order-card";
-import { listAssignees, listIssueWorkOrders, listOrderFlags } from "@/lib/dashboard";
+import {
+  cachedAssignees,
+  cachedHotspots,
+  cachedOfficerQueueSummary,
+  cachedOrderFlagEntries,
+  cachedPrivacyReviewQueue,
+} from "@/lib/cached-reads";
+import { listIssueWorkOrders } from "@/lib/dashboard";
 import { dateTime } from "@/lib/format";
 import { googleMapsUrl } from "@/lib/geo";
-import { listHotspots } from "@/lib/hotspots";
 import { dict, num, type Dict, type Lang } from "@/lib/i18n";
 import { getIssue } from "@/lib/issues";
 import { readQueueSelection } from "@/lib/officer-queue";
 import { getSession } from "@/lib/session";
-import { listIssueHistory, listOffers, type OfficerQueueItem } from "@/lib/workflow";
+import { listIssueHistory, listOffers } from "@/lib/workflow";
 
 // Assigning cites the policy via an embedding lookup; leave headroom.
 export const maxDuration = 60;
 
 export default function OfficerPage({ searchParams }: PageProps<"/officer">) {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<AsymmetricSkeleton />}>
       <OfficerView searchParams={searchParams} />
     </Suspense>
   );
@@ -34,38 +40,34 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
   const t = dict(lang);
 
   const { selectedId } = readQueueSelection(new URLSearchParams(typeof query.issue === "string" ? { issue: query.issue } : {}));
-  const [all, flags, hotspots, privacyItems] = await Promise.all([
-    loadQueue(),
-    listOrderFlags(),
-    listHotspots(),
-    getPrivacyReviewQueue(20).catch(() => []),
+  const [all, flagEntries, hotspots] = await Promise.all([
+    cachedOfficerQueueSummary(),
+    cachedOrderFlagEntries(),
+    cachedHotspots(),
   ]);
 
   return (
     <div className="stack" style={{ gap: 24 }}>
       <AssistantPanel t={t.assistant} />
-      <OfficerQueue all={all} flagEntries={[...flags]} hotspots={hotspots} panelIssueId={selectedId} lang={lang}
+      <OfficerQueue all={all} flagEntries={flagEntries} hotspots={hotspots} panelIssueId={selectedId} lang={lang}
         t={{ officer: t.officer, issueType: t.issueType, visualClass: t.visualClass, common: t.common, status: t.status }}>
         {selectedId && (
-          <Suspense key={selectedId} fallback={<p className="label-small">{t.common.loading}</p>}>
+          <Suspense key={selectedId} fallback={<DetailPanelSkeleton />}>
             <IssuePanel issueId={selectedId} lang={lang} />
           </Suspense>
         )}
       </OfficerQueue>
-      <PrivacyReviewPanel items={privacyItems} lang={lang} issueTypeLabels={t.issueType} />
+      <Suspense fallback={<CardSkeleton height={180} />}>
+        <PrivacyReviewSection lang={lang} />
+      </Suspense>
     </div>
   );
 }
 
-// Fetch all pages so a less common issue type is not lost behind the initial severity-ranked page.
-async function loadQueue(): Promise<OfficerQueueItem[]> {
-  const items: OfficerQueueItem[] = [];
-  const pageSize = 300;
-  for (let offset = 0; ; offset += pageSize) {
-    const page = await getOfficerQueue({ limit: pageSize, offset });
-    items.push(...page);
-    if (page.length < pageSize) return items;
-  }
+async function PrivacyReviewSection({ lang }: { lang: Lang }) {
+  const t = dict(lang);
+  const privacyItems = await cachedPrivacyReviewQueue(20).catch(() => []);
+  return <PrivacyReviewPanel items={privacyItems} lang={lang} issueTypeLabels={t.issueType} />;
 }
 
 async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
@@ -73,7 +75,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
   const [issue, orders, assignees, history, offers] = await Promise.all([
     getIssue(issueId),
     listIssueWorkOrders(issueId),
-    listAssignees(),
+    cachedAssignees(),
     listIssueHistory(issueId),
     listOffers(issueId),
   ]);
@@ -113,7 +115,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
 
       {issue.photoUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage
-        <img src={issue.photoUrl} alt="" className="photo" style={{ maxHeight: 240 }} />
+        <img src={issue.photoUrl} alt="" decoding="async" className="photo" style={{ maxHeight: 240 }} />
       )}
 
       {reason && (
@@ -149,14 +151,14 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
                   {issue.photoUrl && (
                     <figure>
                       {/* eslint-disable-next-line @next/next/no-img-element -- signed URL */}
-                      <img src={issue.photoUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+                      <img src={issue.photoUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
                       <figcaption className="label-small">{t.common.before}</figcaption>
                     </figure>
                   )}
                   {active.proofs[0].photoUrl && (
                     <figure>
                       {/* eslint-disable-next-line @next/next/no-img-element -- signed URL */}
-                      <img src={active.proofs[0].photoUrl} alt="" className="photo" style={{ aspectRatio: "4 / 3" }} />
+                      <img src={active.proofs[0].photoUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
                       <figcaption className="label-small">{t.common.after}</figcaption>
                     </figure>
                   )}

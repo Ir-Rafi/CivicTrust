@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { assigneeOf, canSubmitRepairFor } from "@/lib/auth/permissions";
 import { requireStaff } from "@/lib/auth/server";
+import { expireTags, TAGS } from "@/lib/cache-tags";
 import { db } from "@/lib/supabase/server";
 import { listWorkOrdersForAssignee, submitRepairProof } from "@/lib/workflow";
 
@@ -30,13 +31,15 @@ export async function submitRepair(formData: FormData) {
   if (error) throw new Error(`load work order: ${error.message}`);
   if (!order || !canSubmitRepairFor(crew, order)) throw new Error("This work order is not assigned to your account.");
 
-  return submitRepairProof({
+  const proof = await submitRepairProof({
     ...fields.data,
     capturedAt: new Date(fields.data.capturedAt),
     photo,
     actorRole: crew.role,
     actorName: crew.name,
   });
+  expireTags(TAGS.issues, TAGS.workOrders, TAGS.repairProofs, TAGS.privacy, TAGS.ratings, TAGS.audit, TAGS.kpis);
+  return proof;
 }
 
 /** Work orders of the signed-in contractor or NGO; the organisation comes from the account. */

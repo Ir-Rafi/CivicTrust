@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
 import { RoleGate } from "@/components/role-gate";
+import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { OfferButton } from "@/components/ngo/offer-button";
 import { CrewWorkspace } from "@/components/work-orders/crew-workspace";
-import { listVolunteerCandidates } from "@/lib/dashboard";
+import { cachedVolunteerCandidates } from "@/lib/cached-reads";
 import { dateOnly } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
@@ -12,7 +13,7 @@ export const maxDuration = 60;
 
 export default function NgoPage({ searchParams }: PageProps<"/ngo">) {
   return (
-    <Suspense fallback={<div style={{ height: 480 }} />}>
+    <Suspense fallback={<AsymmetricSkeleton />}>
       <NgoView searchParams={searchParams} />
     </Suspense>
   );
@@ -31,7 +32,7 @@ async function NgoView({ searchParams }: Pick<PageProps<"/ngo">, "searchParams">
         </p>
       </section>
       <CrewWorkspace kind="ngo" lang={lang} query={query} staff={staff} />
-      <Suspense fallback={<p className="label-small">{t.common.loading}</p>}>
+      <Suspense fallback={<CardSkeleton height={220} />}>
         <Candidates lang={lang} ngoId={staff.ngoId} />
       </Suspense>
     </div>
@@ -41,7 +42,7 @@ async function NgoView({ searchParams }: Pick<PageProps<"/ngo">, "searchParams">
 async function Candidates({ lang, ngoId }: { lang: Lang; ngoId: number }) {
   const t = dict(lang);
   // Offers are made for the signed-in group only.
-  const items = await listVolunteerCandidates(ngoId);
+  const items = await cachedVolunteerCandidates(ngoId);
   return (
     <section className="card">
       <div className="card-head">
