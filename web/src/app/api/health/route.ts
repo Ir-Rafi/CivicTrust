@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { envStatus, geminiKeys, groqKeys, modelNames } from "@/lib/env";
+import { envStatus, geminiKeys, groqKeys, modelNames, roadDamageConfig } from "@/lib/env";
 import { db } from "@/lib/supabase/server";
 
 /** Setup check: which integrations are configured and whether the database answers. */
@@ -22,10 +22,12 @@ export async function GET() {
     }
   }
   // How many Gemini keys are in the pool and the vision model order; never the keys themselves.
+  const rd = roadDamageConfig();
   const ai = {
     geminiKeys: configured.gemini ? geminiKeys().length : 0,
     groqKeys: configured.groq ? groqKeys().length : 0,
     visionModels: modelNames().visionChain,
+    yolox: { configured: rd.url !== null, mode: rd.mode },
   };
   return Response.json({ configured, database, ai });
 }

@@ -17,12 +17,19 @@ export type RepairChecks = {
    * demo option sends the issue's own coordinates). Default true.
    */
   locationMeasured?: boolean;
+  /**
+   * Optional YOLOX road-damage agreement gate for pothole/road_crack repairs.
+   * When enforced=true, auto-approval requires outcome="agreed_resolved"; any outage,
+   * disagreement, low confidence, or missing output routes to officer review.
+   */
+  yoloxGate?: { enforced: boolean; outcome: "agreed_resolved" | "needs_review" | "bypassed_shadow" | "bypassed_off" | "not_road_damage" } | null;
 };
 
 /**
  * Policy (pilot-sla-policy.md, "Repair verification before closing a job"): a failed hard check (freshness,
  * capture after the work order, ±15 m) rejects; a confident AI "no" rejects; a confident
- * AI "yes" on both questions approves; anything the AI is unsure about goes to an officer.
+ * AI "yes" on both questions approves (subject to the YOLOX road-damage agreement gate when active);
+ * anything unsure goes to an officer.
  */
 export function decideRepairVerdict(c: RepairChecks): RepairVerdict {
   if (!c.fresh || !c.afterWorkOrder || !c.samePlace) return "rejected";
@@ -32,7 +39,10 @@ export function decideRepairVerdict(c: RepairChecks): RepairVerdict {
   if (confident && c.ai.same_location === "yes" && c.ai.issue_resolved === "yes") {
     // The 15 m check only means something when the device measured the location. Without that,
     // a passing repair still needs an officer, so payment can never unlock on an unmeasured location.
-    return c.locationMeasured === false ? "needs_review" : "approved";
+    if (c.locationMeasured === false) return "needs_review";
+    // When the YOLOX agreement gate is active for road damage, never fall back to Gemini-only approval.
+    if (c.yoloxGate?.enforced && c.yoloxGate.outcome !== "agreed_resolved") return "needs_review";
+    return "approved";
   }
   return "needs_review";
 }

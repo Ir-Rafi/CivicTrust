@@ -10,6 +10,8 @@ import type { IssueAnalysis } from "@/lib/ai/schemas";
 import { audit } from "@/lib/audit";
 import { auditPrivacyProcessed, processAndUploadDisplayPhoto, type StoredPrivacyFields } from "@/lib/privacy";
 import type { PrivacyEvaluation } from "@/lib/privacy-rules";
+import { auditRoadDamageReport, detectRoadDamage } from "@/lib/road-damage";
+import type { RoadDamageDetectionResult, YoloxMode } from "@/lib/road-damage-rules";
 import { distanceMeters, DUPLICATE_RADIUS_M, insidePilot } from "@/lib/geo";
 import { checkReportFreshness } from "@/lib/offline-report-rules";
 import { reverseGeocode } from "@/lib/reverse-geocode";
@@ -199,14 +201,30 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
   const duplicate = await findDuplicate(input, analysis, image, budget);
   const duplicateMs = budget.elapsed() - duplicateStarted;
   const photoPath = await uploadPhoto(bytes, input.photo.type);
-  const privacy = await processAndUploadDisplayPhoto({
-    bytes,
-    mimeType: input.photo.type,
-    kind: "report",
-    geminiFlagged: analysis.people_or_plates_visible,
-    timeoutMs: budget.timeoutFor(8_000),
-  });
+  const [privacy, roadDamage] = await Promise.all([
+    processAndUploadDisplayPhoto({
+      bytes,
+      mimeType: input.photo.type,
+      kind: "report",
+      geminiFlagged: analysis.people_or_plates_visible,
+      timeoutMs: budget.timeoutFor(8_000),
+    }),
+    detectRoadDamage({
+      bytes,
+      mimeType: input.photo.type,
+      issueType: analysis.issue_type,
+      timeoutMs: budget.timeoutFor(8_000),
+    }),
+  ]);
   const storedPaths = privacy.fields.display_photo_path ? [photoPath, privacy.fields.display_photo_path] : [photoPath];
+  const roadDamageFields =
+    roadDamage.mode !== "off" && roadDamage.result.status !== "unsupported_issue_type"
+      ? {
+          road_damage_result: roadDamage.result,
+          road_damage_model_version: roadDamage.result.model_version,
+          road_damage_mode: roadDamage.mode,
+        }
+      : {};
   const device = describeDevice(input);
 
   if (duplicate.issueId) {
@@ -216,6 +234,7 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
       analysis,
       photoPath,
       privacy,
+      roadDamage,
       device,
       {
         total_ms: budget.elapsed(),
@@ -272,6 +291,7 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
       queued_at: queuedAtIso,
       photo_path: photoPath,
       ...privacy.fields,
+      ...roadDamageFields,
       location: pointWkt(input.lat, input.lng),
       captured_at: input.capturedAt.toISOString(),
       device,
@@ -294,6 +314,13 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
     entityId: reportRow.id,
     evaluation: privacy.evaluation,
     hasDisplayCopy: privacy.fields.display_photo_path !== null,
+  });
+  await auditRoadDamageReport({
+    reportId: reportRow.id,
+    issueId: issue.id,
+    issueType: analysis.issue_type,
+    mode: roadDamage.mode,
+    result: roadDamage.result,
   });
 
   await audit({
@@ -383,12 +410,21 @@ async function mergeIntoIssue(
   analysis: IssueAnalysis,
   photoPath: string,
   privacy: { fields: StoredPrivacyFields; evaluation: PrivacyEvaluation },
+  roadDamage: { mode: YoloxMode; result: RoadDamageDetectionResult },
   device: string,
   timing: { total_ms: number; analysis_ms: number; duplicate_ms: number },
   offline: { queuedOffline: boolean; queuedAtIso: string | null },
 ): Promise<ReportOutcome> {
   const { issueId } = duplicate;
   const storedPaths = privacy.fields.display_photo_path ? [photoPath, privacy.fields.display_photo_path] : [photoPath];
+  const roadDamageFields =
+    roadDamage.mode !== "off" && roadDamage.result.status !== "unsupported_issue_type"
+      ? {
+          road_damage_result: roadDamage.result,
+          road_damage_model_version: roadDamage.result.model_version,
+          road_damage_mode: roadDamage.mode,
+        }
+      : {};
   const { data: issue, error } = await db()
     .from("issues")
     .select("report_count, visual_class, created_at, severity_components")
@@ -411,6 +447,7 @@ async function mergeIntoIssue(
       queued_at: offline.queuedAtIso,
       photo_path: photoPath,
       ...privacy.fields,
+      ...roadDamageFields,
       location: pointWkt(input.lat, input.lng),
       captured_at: input.capturedAt.toISOString(),
       device,
@@ -433,6 +470,13 @@ async function mergeIntoIssue(
     entityId: reportRow.id,
     evaluation: privacy.evaluation,
     hasDisplayCopy: privacy.fields.display_photo_path !== null,
+  });
+  await auditRoadDamageReport({
+    reportId: reportRow.id,
+    issueId,
+    issueType: analysis.issue_type,
+    mode: roadDamage.mode,
+    result: roadDamage.result,
   });
 
   // An officer's corrected severity must survive later duplicate reports.

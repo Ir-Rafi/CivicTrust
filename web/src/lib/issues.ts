@@ -1,7 +1,9 @@
 import "server-only";
 import type { IssueType, VisualClass } from "@/lib/ai/schemas";
+import { roadDamageConfig } from "@/lib/env";
 import type { StoredSeverity } from "@/lib/reports";
 import { signedPhotoUrl } from "@/lib/reports";
+import { resolveDisplayedRoadDamage, type RoadDamageBox, type RoadDamageDetectionResult, type YoloxMode } from "@/lib/road-damage-rules";
 import { db } from "@/lib/supabase/server";
 
 export type IssueStatus =
@@ -34,21 +36,39 @@ export type IssueDetail = {
   lng: number;
   created_at: string;
   photoUrl: string | null;
+  roadDamageBoxes: RoadDamageBox[];
+  roadDamageMode: YoloxMode | null;
 };
 
 export async function getIssue(id: number): Promise<IssueDetail | null> {
   const { data, error } = await db()
     .from("issues")
     .select(
-      "id, issue_type, visual_class, severity, severity_components, ai_confidence, ai_reason_en, ai_reason_bn, status, report_count, road_name, area_en, area_bn, lat:location_lat, lng:location_lng, created_at, reports(photo_path, created_at)",
+      "id, issue_type, visual_class, severity, severity_components, ai_confidence, ai_reason_en, ai_reason_bn, status, report_count, road_name, area_en, area_bn, lat:location_lat, lng:location_lng, created_at, reports(photo_path, created_at, road_damage_result, road_damage_mode)",
     )
     .eq("id", id)
     .order("created_at", { referencedTable: "reports", ascending: true })
     .maybeSingle();
   if (error) throw new Error(`getIssue: ${error.message}`);
   if (!data) return null;
-  const { reports, ...issue } = data as typeof data & { reports: { photo_path: string }[] };
-  return { ...(issue as Omit<IssueDetail, "photoUrl">), photoUrl: reports[0] ? await signedPhotoUrl(reports[0].photo_path) : null };
+  type ReportSummary = {
+    photo_path: string;
+    road_damage_result?: RoadDamageDetectionResult | null;
+    road_damage_mode?: YoloxMode | null;
+  };
+  const { reports, ...issue } = data as typeof data & { reports: ReportSummary[] };
+  const first = reports[0];
+  const display = resolveDisplayedRoadDamage({
+    runtimeMode: roadDamageConfig().mode,
+    storedMode: first?.road_damage_mode ?? null,
+    result: first?.road_damage_result ?? null,
+  });
+  return {
+    ...(issue as Omit<IssueDetail, "photoUrl" | "roadDamageBoxes" | "roadDamageMode">),
+    photoUrl: first ? await signedPhotoUrl(first.photo_path) : null,
+    roadDamageBoxes: display.boxes,
+    roadDamageMode: display.mode,
+  };
 }
 
 export type MyReport = {

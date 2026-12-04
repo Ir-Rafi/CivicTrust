@@ -8,3 +8,13 @@ services:
     envVars:
       - key: ML_SERVICE_TOKEN
         generateValue: true
+      # Set these after training & exporting yolox_nano_rdd2022.onnx to controlled storage
+      # (e.g. GitHub Release asset, Hugging Face Hub, or Supabase Storage).
+      - key: ROAD_DAMAGE_MODEL_URL
+        sync: false
+      - key: ROAD_DAMAGE_MODEL_SHA256
+        sync: false
+      - key: ROAD_DAMAGE_META_URL
+        sync: false
+      - key: ROAD_DAMAGE_META_SHA256
+        sync: false

@@ -25,5 +25,5 @@
 - [x] Staff sign-in (email or Google) with per-account permissions
 - [x] Admin screen for accounts and organisations
 - [x] Face and number-plate blurring — migration `20261129120000_photo_privacy_blur.sql` live, private original vs `display/...` blurred copy wired into `reports.ts` & `workflow.ts`, pinned MIT YuNet face + YOLOv9t-640 plate ONNX `ml-service` live (`privacy: true` on `civic-trust-sigma.vercel.app`), unit & runtime tests passing; manual QA on 20–30 real Dhaka photos (`ml-service/scripts/inspect_blur.py`) still to be completed before final release
-- [ ] YOLOX road-damage detector
+- [x] YOLOX road-damage detector — **code & pipeline done** (`ml-service/yolox/` leakage-safe RDD2022 prep, YOLOX-Nano exp, ONNX parity export, mAP@0.5 eval, `/v1/road-damage/detect` with fail-closed SHA-256 weight/meta download, migration `20261204120000_yolox_road_damage.sql`, shadow mode, deterministic repair agreement gate, active-only officer boxes, model card, 135 web + 12 ML tests passing); **live model rollout pending** (apply migration, run RDD2022 GPU training/eval + held-out Dhaka eval, set Render `ROAD_DAMAGE_MODEL_*` env vars, verify shadow mode before flipping `YOLOX_MODE=active`)
 - [ ] Open311 (GeoReport v2) API

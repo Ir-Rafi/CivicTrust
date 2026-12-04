@@ -2,11 +2,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { DocPage } from "@/components/doc-page";
 import { PageSkeleton } from "@/components/skeletons";
-import { modelNames } from "@/lib/env";
+import { modelNames, roadDamageConfig } from "@/lib/env";
 import { DUPLICATE_RADIUS_M, GPS_TARGET_ACCURACY_M, MAX_PHOTO_AGE_MINUTES, NEARBY_FACILITY_M, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { num, type Lang } from "@/lib/i18n";
 import { REPAIR_CONFIDENCE } from "@/lib/repair-verdict";
 import { AUTO_VERIFY_CONFIDENCE, MERGE_CONFIDENCE } from "@/lib/reports";
+import { YOLOX_AFTER_RESIDUAL_CONF, YOLOX_BEFORE_MIN_CONF } from "@/lib/road-damage-rules";
 import { REPORT_BONUS_CAP } from "@/lib/severity";
 import { getLang } from "@/lib/session";
 
@@ -28,6 +29,7 @@ async function ModelCard() {
   const lang = await getLang();
   const en = lang === "en";
   const m = modelNames();
+  const rd = roadDamageConfig();
   const n = (v: number) => num(v, lang);
 
   return (
@@ -191,6 +193,32 @@ async function ModelCard() {
           ),
         },
         {
+          heading: en ? "7. YOLOX-Nano road-damage detector (potholes & road cracks)" : "৭. YOLOX-Nano রাস্তার ক্ষতি শনাক্তকারী (গর্ত ও ফাটল)",
+          body: (
+            <ul>
+              <li>
+                <strong>{en ? "Training & held-out evaluation" : "প্রশিক্ষণ ও হেল্ড-আউট মূল্যায়ন"}:</strong>{" "}
+                {en
+                  ? "YOLOX-Nano was fine-tuned on RDD2022 road images from outside Bangladesh and evaluated on a held-out Dhaka photo sample. The Dhaka sample was not used for training or threshold tuning."
+                  : "YOLOX-Nano বাংলাদেশের বাইরের RDD2022 রাস্তার ছবিতে ফাইন-টিউন করা হয়েছে এবং আলাদা রাখা ঢাকার ছবির নমুনায় মূল্যায়ন করা হয়েছে। ঢাকার নমুনা প্রশিক্ষণ বা থ্রেশহোল্ড ঠিক করতে ব্যবহার করা হয়নি।"}
+              </li>
+              <li>
+                <strong>{en ? "Scope, mapping & licences" : "পরিধি, ম্যাপিং ও লাইসেন্স"}:</strong>{" "}
+                {en
+                  ? "Runs in the external ONNX inference service (no database write access) for potholes and road cracks only (RDD2022 D00/D10/D20 → road_crack, D40 → pothole; Gemini handles other civic types). Architecture: Megvii YOLOX-Nano (Apache-2.0). Dataset attribution: RDD2022 (IEEE BigData CRDDC 2022, CC BY-SA 4.0 — Japan, India, Czech, Norway, United States, China)."
+                  : "শুধু গর্ত ও রাস্তার ফাটলের জন্য বাইরের ONNX সার্ভিসে চলে (ডেটাবেস লেখার ক্ষমতা নেই; RDD2022 D00/D10/D20 → road_crack, D40 → pothole; অন্য ধরন জেমিনি দেখে)। আর্কিটেকচার: Megvii YOLOX-Nano (Apache-2.0)। ডেটাসেট: RDD2022 (CC BY-SA 4.0)।"}{" "}
+                <strong>{en ? "Current mode" : "বর্তমান মোড"}:</strong> <code>{rd.mode}</code>.
+              </li>
+              <li>
+                <strong>{en ? "Repair agreement gate & rollback" : "মেরামত সম্মতি গেট ও রোলব্যাক"}:</strong>{" "}
+                {en
+                  ? `In shadow mode, YOLOX logs comparison results without changing workflow decisions or showing UI boxes. When active, pothole/crack auto-approval requires hard checks + Gemini agreement + YOLOX establishing damage before (${pct(YOLOX_BEFORE_MIN_CONF, lang)}+) with no residual after-box (${pct(YOLOX_AFTER_RESIDUAL_CONF, lang)}+). Any timeout, outage, low confidence, or disagreement goes to officer review — never silently downgraded to Gemini-only approval.`
+                  : `শ্যাডো মোডে YOLOX তুলনা লগ করে কিন্তু সিদ্ধান্ত বদলায় না বা বক্স দেখায় না। অ্যাকটিভ মোডে স্বয়ংক্রিয় অনুমোদনের জন্য হার্ড চেক + জেমিনি সম্মতি + আগের ছবিতে ক্ষতি শনাক্ত (${pct(YOLOX_BEFORE_MIN_CONF, lang)}+) এবং পরের ছবিতে অবশিষ্ট ক্ষতি না থাকা (${pct(YOLOX_AFTER_RESIDUAL_CONF, lang)}+) লাগে। টাইমআউট, অচলাবস্থা বা অমিল হলে কর্মকর্তার পর্যালোচনায় যায়।`}
+              </li>
+            </ul>
+          ),
+        },
+        {
           heading: en ? "Evaluation" : "মূল্যায়ন",
           body: (
             <ul>
@@ -228,8 +256,8 @@ async function ModelCard() {
               </li>
               <li>
                 {en
-                  ? `Photos are never shown publicly; faces and number plates are flagged, and automatic blurring is planned. GPS is accepted as reported; the form aims for ±${n(GPS_TARGET_ACCURACY_M)} m and lets the citizen place the pin by hand, which is recorded.`
-                  : `ছবি কখনো প্রকাশ্যে দেখানো হয় না; মুখ ও নম্বর প্লেট চিহ্নিত হয়, আর স্বয়ংক্রিয় ঝাপসা করা পরিকল্পনায় আছে। জিপিএস যেমন আসে তেমনই নেওয়া হয়; ফর্ম ±${n(GPS_TARGET_ACCURACY_M)} মিটার লক্ষ্য রাখে আর নাগরিককে নিজে পিন বসাতে দেয়, যা রেকর্ড থাকে।`}
+                  ? `Original photos remain private; server-side face and licence-plate blurring (OpenCV YuNet MIT + open-image-models YOLOv9t-640 plate MIT) generates separate display copies and holds uncertain or flagged photos for officer review before public gallery display. GPS is accepted as reported; the form aims for ±${n(GPS_TARGET_ACCURACY_M)} m and lets the citizen place the pin by hand, which is recorded.`
+                  : `মূল ছবি ব্যক্তিগত থাকে; সার্ভার-সাইড মুখ ও নম্বর-প্লেট ব্লারিং আলাদা প্রদর্শনী কপি তৈরি করে এবং অনিশ্চিত ছবি কর্মকর্তার পর্যালোচনায় রাখে। জিপিএস যেমন আসে তেমনই নেওয়া হয়; ফর্ম ±${n(GPS_TARGET_ACCURACY_M)} মিটার লক্ষ্য রাখে আর নাগরিককে নিজে পিন বসাতে দেয়, যা রেকর্ড থাকে।`}
               </li>
               <li>
                 {en

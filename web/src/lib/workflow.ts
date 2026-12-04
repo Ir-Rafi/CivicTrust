@@ -4,7 +4,15 @@ import { z } from "zod";
 import { verifyRepairPhotos, type ImageInput } from "@/lib/ai/gemini";
 import { searchPilotPolicy } from "@/lib/policy";
 import { audit } from "@/lib/audit";
+import { roadDamageConfig } from "@/lib/env";
 import { auditPrivacyProcessed, processAndUploadDisplayPhoto } from "@/lib/privacy";
+import { auditRoadDamageRepair, detectRoadDamage } from "@/lib/road-damage";
+import {
+  evaluateRoadDamageResolution,
+  isRoadDamageIssueType,
+  type RoadDamageAgreement,
+  type RoadDamageDetectionResult,
+} from "@/lib/road-damage-rules";
 import { MAX_PHOTO_AGE_MINUTES, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { decideRepairVerdict, type RepairChecks } from "@/lib/repair-verdict";
 import { computeBayesianRating, type BayesianRatingResult } from "@/lib/rating-math";
@@ -283,12 +291,14 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
 
   const { data: workOrder, error: workOrderError } = await db()
     .from("work_orders")
-    .select("id, issue_id, status, created_at, deadline")
+    .select("id, issue_id, status, created_at, deadline, issues!inner(issue_type)")
     .eq("id", values.workOrderId)
     .single();
   if (workOrderError || !workOrder) throw new Error(`load work order: ${workOrderError?.message ?? "not found"}`);
   if (workOrder.status === "submitted") throw new Error("the last repair is waiting for officer review");
   if (!SUBMITTABLE_ORDER_STATUSES.includes(workOrder.status)) throw new Error("work order is no longer active");
+  const joinedIssue = Array.isArray(workOrder.issues) ? workOrder.issues[0] : workOrder.issues;
+  const issueType = ((joinedIssue as { issue_type?: IssueType } | null)?.issue_type ?? "other") as IssueType;
   const beforePath = await originalPhotoPath(workOrder.issue_id);
 
   const bytes = Buffer.from(await values.photo.arrayBuffer());
@@ -318,32 +328,67 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
 
   let ai: (RepairChecks["ai"] & { reason: string; model: string; repair_quality_score: number | null }) | null = null;
   let aiFailed = false;
+  const rdCfg = roadDamageConfig();
+  const runYolox = fresh && afterWorkOrder && samePlace && isRoadDamageIssueType(issueType) && rdCfg.mode !== "off";
+  let yoloxBefore: RoadDamageDetectionResult | null = null;
+  let yoloxAfter: RoadDamageDetectionResult | null = null;
+
   if (fresh && afterWorkOrder && samePlace) {
+    let beforeBytes: Buffer | null = null;
+    let beforeMime = "image/jpeg";
     try {
       const { data: blob, error: downloadError } = await db().storage.from(PHOTO_BUCKET).download(beforePath);
       if (downloadError || !blob) throw new Error(`download original photo: ${downloadError?.message ?? "not found"}`);
-      const before: ImageInput = { base64: Buffer.from(await blob.arrayBuffer()).toString("base64"), mimeType: blob.type || "image/jpeg" };
-      const after: ImageInput = { base64: bytes.toString("base64"), mimeType: values.photo.type };
-      const result = await verifyRepairPhotos(before, after, REPAIR_AI_TIMEOUT_MS);
-      ai = {
-        same_location: result.same_location,
-        issue_resolved: result.issue_resolved,
-        confidence: result.confidence,
-        reason: result.reason,
-        model: result.ai_model,
-        repair_quality_score: result.repair_quality_score,
-      };
+      beforeBytes = Buffer.from(await blob.arrayBuffer());
+      beforeMime = blob.type || "image/jpeg";
     } catch (e) {
-      // The hard checks passed; an AI outage must not reject the crew's work. An officer decides.
-      console.error("repair verification AI failed", e);
+      console.error("repair verification before-photo download failed", e);
       aiFailed = true;
+    }
+
+    if (beforeBytes) {
+      const before: ImageInput = { base64: beforeBytes.toString("base64"), mimeType: beforeMime };
+      const after: ImageInput = { base64: bytes.toString("base64"), mimeType: values.photo.type };
+      const geminiPromise = verifyRepairPhotos(before, after, REPAIR_AI_TIMEOUT_MS).catch((e) => {
+        console.error("repair verification AI failed", e);
+        aiFailed = true;
+        return null;
+      });
+      const yoloxPromise = runYolox
+        ? Promise.all([
+            detectRoadDamage({ bytes: beforeBytes, mimeType: beforeMime, issueType }),
+            detectRoadDamage({ bytes, mimeType: values.photo.type, issueType }),
+          ])
+        : Promise.resolve(null);
+
+      const [geminiResult, yoloxResults] = await Promise.all([geminiPromise, yoloxPromise]);
+      if (geminiResult) {
+        ai = {
+          same_location: geminiResult.same_location,
+          issue_resolved: geminiResult.issue_resolved,
+          confidence: geminiResult.confidence,
+          reason: geminiResult.reason,
+          model: geminiResult.ai_model,
+          repair_quality_score: geminiResult.repair_quality_score,
+        };
+      }
+      if (yoloxResults) {
+        yoloxBefore = yoloxResults[0].result;
+        yoloxAfter = yoloxResults[1].result;
+      }
     }
   }
 
+  const yoloxAgreement: RoadDamageAgreement | null =
+    fresh && afterWorkOrder && samePlace
+      ? evaluateRoadDamageResolution({ mode: rdCfg.mode, issueType, before: yoloxBefore, after: yoloxAfter })
+      : null;
+
   const locationMeasured = values.locationSource === "gps";
-  const verdict = decideRepairVerdict({ fresh, afterWorkOrder, samePlace, ai, aiFailed, locationMeasured });
+  const verdict = decideRepairVerdict({ fresh, afterWorkOrder, samePlace, ai, aiFailed, locationMeasured, yoloxGate: yoloxAgreement });
   const approved = verdict === "approved";
   const needsReview = verdict === "needs_review";
+  const yoloxHeld = Boolean(needsReview && yoloxAgreement?.enforced && yoloxAgreement.outcome !== "agreed_resolved" && locationMeasured && !aiFailed && ai?.same_location === "yes" && ai?.issue_resolved === "yes");
   const verdictReason = !fresh
     ? "The repair photo is older than the allowed verification window."
     : !afterWorkOrder
@@ -354,9 +399,11 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
           ? "AI verification was unavailable. An officer will review the repair."
           : needsReview && !locationMeasured
             ? `${ai?.reason ?? "The AI could not confirm the repair."} The location was not measured (work-site demo option), so an officer must confirm the repair.`
-            : needsReview
-              ? `${ai?.reason ?? "The AI was not sure."} An officer will review the repair.`
-            : ai?.reason ?? (approved ? "The repair passed location, freshness, and visual checks." : "The repair could not be confirmed.");
+            : yoloxHeld
+              ? `${ai?.reason ?? "Gemini suggested the repair looks resolved."} Road-damage detector agreement was not confirmed (${yoloxAgreement?.reason ?? "uncertain"}), so an officer must review the repair.`
+              : needsReview
+                ? `${ai?.reason ?? "The AI was not sure."} An officer will review the repair.`
+                : ai?.reason ?? (approved ? "The repair passed location, freshness, and visual checks." : "The repair could not be confirmed.");
 
   const checks = {
     distance_m: distanceM,
@@ -366,13 +413,26 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
     after_work_order: afterWorkOrder,
     ai,
     ai_failed: aiFailed,
+    yolox: yoloxAgreement,
   };
+  const yoloxModelVersion = yoloxAfter?.model_version ?? yoloxBefore?.model_version ?? null;
+  const yoloxColumns =
+    yoloxAgreement && yoloxAgreement.mode !== "off" && yoloxAgreement.outcome !== "not_road_damage"
+      ? {
+          road_damage_before: yoloxBefore,
+          road_damage_after: yoloxAfter,
+          road_damage_agreement: yoloxAgreement,
+          road_damage_model_version: yoloxModelVersion,
+          road_damage_mode: yoloxAgreement.mode,
+        }
+      : {};
   const { data: proof, error: proofError } = await db()
     .from("repair_proofs")
     .insert({
       work_order_id: values.workOrderId,
       photo_path: photoPath,
       ...privacy.fields,
+      ...yoloxColumns,
       location: pointWkt(values.lat, values.lng),
       captured_at: values.capturedAt.toISOString(),
       distance_m: Number.isFinite(distanceM) ? distanceM : 999999,
@@ -395,6 +455,17 @@ export async function submitRepairProof(input: z.input<typeof repairSchema>) {
     evaluation: privacy.evaluation,
     hasDisplayCopy: privacy.fields.display_photo_path !== null,
   });
+  if (yoloxAgreement) {
+    await auditRoadDamageRepair({
+      workOrderId: values.workOrderId,
+      proofId: proof.id,
+      issueId: workOrder.issue_id,
+      issueType,
+      agreement: yoloxAgreement,
+      before: yoloxBefore,
+      after: yoloxAfter,
+    });
+  }
 
   const nextWorkOrderStatus = approved ? "approved" : needsReview ? "submitted" : "rejected";
   const { error: orderError } = await db().from("work_orders").update({

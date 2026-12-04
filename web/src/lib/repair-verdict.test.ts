@@ -41,3 +41,24 @@ test("an unmeasured location (work-site demo option) never auto-approves", () =>
 test("an AI outage after the hard checks pass goes to an officer, not a rejection", () => {
   assert.equal(decideRepairVerdict({ ...passed, ai: null, aiFailed: true }), "needs_review");
 });
+
+test("YOLOX road-damage agreement gate requires agreement when active and never falls back to Gemini-only", () => {
+  assert.equal(decideRepairVerdict({ ...passed, yoloxGate: { enforced: true, outcome: "agreed_resolved" } }), "approved");
+  assert.equal(decideRepairVerdict({ ...passed, yoloxGate: { enforced: true, outcome: "needs_review" } }), "needs_review");
+  // Hard check failure still rejects even if YOLOX gate is active
+  assert.equal(
+    decideRepairVerdict({ ...passed, samePlace: false, ai: null, yoloxGate: { enforced: true, outcome: "needs_review" } }),
+    "rejected",
+  );
+  // Confident Gemini 'no' still rejects even if YOLOX gate is active
+  assert.equal(
+    decideRepairVerdict({
+      ...passed,
+      ai: { ...passed.ai!, issue_resolved: "no" },
+      yoloxGate: { enforced: true, outcome: "agreed_resolved" },
+    }),
+    "rejected",
+  );
+  // Shadow mode does not block Gemini approval
+  assert.equal(decideRepairVerdict({ ...passed, yoloxGate: { enforced: false, outcome: "bypassed_shadow" } }), "approved");
+});

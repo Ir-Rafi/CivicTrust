@@ -62,6 +62,9 @@ const privacySchema = z.object({
   PRIVACY_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8000),
 });
 
+/** Optional YOLOX-Nano road-damage detector config (defaults to sharing the ML service URL/token). */
+const roadDamageModeSchema = z.enum(["off", "shadow", "active"]);
+
 function lazyEnv<S extends z.ZodObject>(schema: S, name: string): () => z.infer<S> {
   let cached: z.infer<S> | undefined;
   return () => {
@@ -89,6 +92,29 @@ export function privacyConfigured(): boolean {
   return privacySchema.safeParse(process.env).success;
 }
 
+/**
+ * Resolve YOLOX road-damage service config.
+ * Reuses PRIVACY_SERVICE_URL / PRIVACY_SERVICE_TOKEN when dedicated ROAD_DAMAGE_* vars are unset.
+ * Defaults to "shadow" when an ML service URL is configured (safe rollout), or "off" otherwise.
+ */
+export function roadDamageConfig(): {
+  url: string | null;
+  token: string | null;
+  timeoutMs: number;
+  mode: "off" | "shadow" | "active";
+} {
+  const rawUrl = process.env.ROAD_DAMAGE_SERVICE_URL || process.env.PRIVACY_SERVICE_URL || "";
+  const urlParsed = z.url().safeParse(rawUrl);
+  const url = urlParsed.success ? urlParsed.data : null;
+  const rawToken = process.env.ROAD_DAMAGE_SERVICE_TOKEN || process.env.PRIVACY_SERVICE_TOKEN || "";
+  const token = rawToken.length >= 16 ? rawToken : null;
+  const timeoutParsed = z.coerce.number().int().min(500).max(30_000).safeParse(process.env.ROAD_DAMAGE_TIMEOUT_MS ?? 8000);
+  const timeoutMs = timeoutParsed.success ? timeoutParsed.data : 8000;
+  const modeParsed = roadDamageModeSchema.safeParse(process.env.YOLOX_MODE);
+  const mode = modeParsed.success ? modeParsed.data : url ? "shadow" : "off";
+  return { url, token, timeoutMs, mode };
+}
+
 /** True when staff sign-in can run (publishable key set). */
 export function authConfigured(): boolean {
   return authSchema.safeParse(process.env).success;
@@ -112,6 +138,7 @@ export function envStatus() {
     glm: glmSchema.safeParse(process.env).success,
     ollama: ollamaSchema.safeParse(process.env).success,
     privacy: privacyConfigured(),
+    yolox: roadDamageConfig().url !== null && roadDamageConfig().mode !== "off",
   };
 }
 

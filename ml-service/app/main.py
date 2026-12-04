@@ -22,19 +22,27 @@ from open_image_models import create_detector
 from open_image_models.detection.core.base import ObjectDetector
 from pydantic import BaseModel, Field
 
+from app.road_damage import YoloxRoadDamageDetector
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 FACE_MODEL_PATH = Path(os.getenv("FACE_MODEL_PATH", str(BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx")))
 PLATE_MODEL_PATH = Path(
     os.getenv("PLATE_MODEL_PATH", str(BASE_DIR / "models" / "yolo-v9-t-640-license-plates-end2end.onnx"))
 )
+ROAD_DAMAGE_MODEL_PATH = Path(
+    os.getenv("ROAD_DAMAGE_MODEL_PATH", str(BASE_DIR / "models" / "yolox_nano_rdd2022.onnx"))
+)
 FACE_SCORE_THRESHOLD = float(os.getenv("FACE_SCORE_THRESHOLD", "0.45"))
 PLATE_SCORE_THRESHOLD = float(os.getenv("PLATE_SCORE_THRESHOLD", "0.35"))
+ROAD_DAMAGE_CONF_THRESHOLD = float(os.getenv("ROAD_DAMAGE_CONF_THRESHOLD", "0.25"))
+ROAD_DAMAGE_NMS_THRESHOLD = float(os.getenv("ROAD_DAMAGE_NMS_THRESHOLD", "0.45"))
 BOX_PADDING_RATIO = float(os.getenv("BOX_PADDING_RATIO", "0.14"))
 ML_SERVICE_TOKEN = os.getenv("ML_SERVICE_TOKEN", "").strip()
 
-app = FastAPI(title="CivicTrust ML Service", version="0.2.0")
+app = FastAPI(title="CivicTrust ML Service", version="0.3.0")
 
 _plate_detector: ObjectDetector | None = None
+_road_damage_detector: YoloxRoadDamageDetector | None = None
 
 
 def _file_short_sha(path: Path) -> str | None:
@@ -60,6 +68,17 @@ def _get_plate_detector() -> ObjectDetector | None:
     return _plate_detector
 
 
+def _get_road_damage_detector() -> YoloxRoadDamageDetector | None:
+    global _road_damage_detector
+    if _road_damage_detector is None and ROAD_DAMAGE_MODEL_PATH.is_file():
+        _road_damage_detector = YoloxRoadDamageDetector(
+            ROAD_DAMAGE_MODEL_PATH,
+            conf_threshold=ROAD_DAMAGE_CONF_THRESHOLD,
+            nms_threshold=ROAD_DAMAGE_NMS_THRESHOLD,
+        )
+    return _road_damage_detector
+
+
 class BlurRequest(BaseModel):
     image_base64: str = Field(..., min_length=1)
     mime_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
@@ -78,6 +97,27 @@ class BlurResponse(BaseModel):
     duration_ms: int
     uncertain: bool
     boxes: list[PrivacyBox]
+
+
+class RoadDamageRequest(BaseModel):
+    image_base64: str = Field(..., min_length=1)
+    mime_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
+
+
+class RoadDamageDetection(BaseModel):
+    class_name: Literal["road_crack", "pothole"]
+    bbox: tuple[float, float, float, float]
+    confidence: float
+
+
+class RoadDamageResponse(BaseModel):
+    status: Literal["ok", "model_unavailable", "error"]
+    model_version: str | None = None
+    model_sha: str | None = None
+    input_size: int = 416
+    duration_ms: int
+    detections: list[RoadDamageDetection] = []
+    error: str | None = None
 
 
 def _check_auth(authorization: str | None) -> None:
@@ -179,12 +219,16 @@ def process_image_bytes(raw_bytes: bytes) -> tuple[bytes, list[PrivacyBox], bool
 
 @app.get("/health")
 def health():
+    rd = _get_road_damage_detector()
     return {
         "ok": True,
         "face_model_loaded": FACE_MODEL_PATH.is_file(),
         "face_model_sha": _file_short_sha(FACE_MODEL_PATH),
         "plate_model_loaded": _get_plate_detector() is not None,
         "plate_model_sha": _file_short_sha(PLATE_MODEL_PATH),
+        "road_damage_model_loaded": rd is not None,
+        "road_damage_model_version": rd.model_version if rd is not None else None,
+        "road_damage_model_sha": rd.model_sha if rd is not None else None,
     }
 
 
@@ -205,4 +249,43 @@ def privacy_blur(req: BlurRequest, authorization: str | None = Header(default=No
         duration_ms=int((time.perf_counter() - started) * 1000),
         uncertain=uncertain,
         boxes=boxes,
+    )
+
+
+@app.post("/v1/road-damage/detect", response_model=RoadDamageResponse)
+def road_damage_detect(req: RoadDamageRequest, authorization: str | None = Header(default=None)):
+    _check_auth(authorization)
+    started = time.perf_counter()
+    detector = _get_road_damage_detector()
+    if detector is None:
+        return RoadDamageResponse(
+            status="model_unavailable",
+            model_version=None,
+            model_sha=None,
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            detections=[],
+            error="yolox_nano_rdd2022.onnx_not_loaded",
+        )
+
+    try:
+        raw_bytes = base64.b64decode(req.image_base64, validate=True)
+        arr = np.frombuffer(raw_bytes, dtype=np.uint8)
+        img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+        if img is None:
+            raise ValueError("could not decode image")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+    boxes = detector.detect(img)
+    return RoadDamageResponse(
+        status="ok",
+        model_version=detector.model_version,
+        model_sha=detector.model_sha,
+        input_size=detector.input_size[0],
+        duration_ms=int((time.perf_counter() - started) * 1000),
+        detections=[
+            RoadDamageDetection(class_name=b.class_name, bbox=b.bbox, confidence=b.confidence)
+            for b in boxes
+        ],
+        error=None,
     )

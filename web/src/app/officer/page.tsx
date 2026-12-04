@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { DamageBoxPhoto } from "@/components/issues/damage-box-photo";
 import { SeverityBadge, SeverityBreakdown } from "@/components/issues/severity-breakdown";
 import { AssistantPanel } from "@/components/officer/assistant-panel";
 import { OfficerQueue } from "@/components/officer/officer-queue";
@@ -114,8 +115,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
       </div>
 
       {issue.photoUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage
-        <img src={issue.photoUrl} alt="" decoding="async" className="photo" style={{ maxHeight: 240 }} />
+        <DamageBoxPhoto src={issue.photoUrl} boxes={issue.roadDamageBoxes} mode={issue.roadDamageMode} maxHeight={240} />
       )}
 
       {reason && (
