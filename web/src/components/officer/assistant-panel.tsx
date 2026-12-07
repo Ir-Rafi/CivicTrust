@@ -31,10 +31,10 @@ export function AssistantPanel({ t }: { t: T }) {
   const examples = [t.example1, t.example2, t.example3];
   return (
     <section className="card" aria-labelledby="assistant-title">
-      <h2 id="assistant-title" className="title-medium">
+      <h2 id="assistant-title" className="headline-small">
         {t.title}
       </h2>
-      <p className="label-small" style={{ maxWidth: 640, marginBottom: 12 }}>
+      <p className="body-medium" style={{ maxWidth: 720, margin: "6px 0 20px" }}>
         {t.intro}
       </p>
       <form

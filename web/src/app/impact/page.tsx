@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { type ImpactChartsProps } from "@/components/impact/impact-charts";
 import { ImpactChartsLazy } from "@/components/impact/impact-charts-lazy";
+import { PageHead, pickView, SectionTabs, ViewIntro, type SectionTab } from "@/components/section-tabs";
 import { PageSkeleton } from "@/components/skeletons";
 import { cachedKpis } from "@/lib/cached-reads";
 import type { Kpis } from "@/lib/kpi";
@@ -31,60 +32,79 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
   const since = parseSince(sinceParam) ?? parseSince(process.env.KPI_SINCE);
   const k = await cachedKpis(since);
 
+  const view = pickView(query.view, VIEWS);
+  const tabs: SectionTab<View>[] = [
+    { id: "charts", label: tr("Charts", "চার্ট") },
+    { id: "outcomes", label: tr("Expected outcomes", "প্রত্যাশিত ফল") },
+    { id: "reliability", label: tr("AI reliability", "এআই-এর নির্ভরযোগ্যতা") },
+    { id: "audit", label: tr("Audit records", "অডিট রেকর্ড") },
+  ];
+
   return (
-    <div className="stack" style={{ gap: 24 }}>
-      <section className="hero-banner" style={{ marginTop: 8, marginBottom: 0, padding: "48px 48px", gridTemplateColumns: "1fr" }}>
-        <div>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>
-            {tr("Impact", "প্রভাব")}
+    <>
+      <PageHead
+        title={tr("Expected outcomes, and what we have measured so far", "প্রত্যাশিত ফল, আর এ পর্যন্ত যা মাপা হয়েছে")}
+        intro={tr(
+          `Every number is calculated from the live database when this page opens. With fewer than ${KPI_MIN_SAMPLE} records a figure is marked as early data, not a result.`,
+          `প্রতিটি সংখ্যা পেজটি খোলার সময় সরাসরি ডেটাবেস থেকে হিসাব করা হয়। ${num(KPI_MIN_SAMPLE, lang)}টির কম রেকর্ড থাকলে সংখ্যাটিকে প্রাথমিক ডেটা বলা হয়, ফল নয়।`,
+        )}
+      >
+        <p className="label-small" style={{ marginTop: 8 }}>
+          {since
+            ? tr(`Records from ${dateOnly(`${since}T00:00:00+06:00`, lang)} onwards.`, `${dateOnly(`${since}T00:00:00+06:00`, lang)} থেকে পরের রেকর্ড।`)
+            : tr("All records so far.", "এ পর্যন্ত সব রেকর্ড।")}
+        </p>
+      </PageHead>
+
+      <div className="figure-strip">
+        {[
+          { label: tr("Issues", "সমস্যা"), value: k.counts.issues },
+          { label: tr("Reports", "রিপোর্ট"), value: k.counts.reports },
+          { label: tr("Work orders", "কাজের আদেশ"), value: k.counts.workOrders },
+          { label: tr("Repair photos", "মেরামতের ছবি"), value: k.counts.repairProofs },
+        ].map((f) => (
+          <div key={f.label}>
+            <div className="figure-label">{f.label}</div>
+            <div className="figure-value">{num(f.value, lang)}</div>
           </div>
-          <h1 className="headline-medium">{tr("Expected outcomes, and what we have measured so far", "প্রত্যাশিত ফল, আর এ পর্যন্ত যা মাপা হয়েছে")}</h1>
-          <p className="body-medium" style={{ maxWidth: 760, marginTop: 10, fontSize: "1rem" }}>
-            {tr(
-              `Each number below is calculated from the live database when this page opens: nothing is typed in by hand. With fewer than ${KPI_MIN_SAMPLE} records a figure is marked as early data, not a result. Outcomes that need a real pilot are marked as not measured.`,
-              `নিচের প্রতিটি সংখ্যা পেজটি খোলার সময় সরাসরি ডেটাবেস থেকে হিসাব করা হয়: হাতে কিছু বসানো নেই। ${num(KPI_MIN_SAMPLE, lang)}টির কম রেকর্ড থাকলে সংখ্যাটিকে প্রাথমিক ডেটা বলা হয়, ফল নয়। যেগুলো মাপতে আসল পাইলট লাগবে, সেগুলো "মাপা হয়নি" লেখা।`,
-            )}
-          </p>
-          <p className="label-small" style={{ marginTop: 12 }}>
-            {since
-              ? tr(`Records from ${dateOnly(`${since}T00:00:00+06:00`, lang)} onwards.`, `${dateOnly(`${since}T00:00:00+06:00`, lang)} থেকে পরের রেকর্ড।`)
-              : tr("All records so far.", "এ পর্যন্ত সব রেকর্ড।")}{" "}
-            {tr(
-              `Issues: ${num(k.counts.issues, lang)} · reports: ${num(k.counts.reports, lang)} · work orders: ${num(k.counts.workOrders, lang)} · repair photos: ${num(k.counts.repairProofs, lang)}`,
-              `${num(k.counts.issues, lang)}টি সমস্যা, ${num(k.counts.reports, lang)}টি রিপোর্ট, ${num(k.counts.workOrders, lang)}টি কাজের আদেশ, ${num(k.counts.repairProofs, lang)}টি মেরামতের ছবি।`,
-            )}
-          </p>
+        ))}
+      </div>
+
+      <SectionTabs tabs={tabs} current={view} base="/impact" keep={{ since: sinceParam }} label={tr("Impact sections", "প্রভাবের অংশ")} />
+
+      {view === "charts" && <ImpactChartsLazy {...chartProps(k, lang, tr)} />}
+      {view === "outcomes" && (
+        <div className="stack" style={{ gap: 28 }}>
+          <Outcomes k={k} lang={lang} tr={tr} />
+          <section className="card card-low prose-doc">
+            <h2>{tr("Not measured on this page", "এই পেজে যা মাপা হয় না")}</h2>
+            <ul>
+              <li>
+                {tr(
+                  "Photo-classification and repair-check accuracy: these need photos labelled by people, scored with the evaluation script (pnpm eval:photos).",
+                  "ছবি শনাক্তকরণ আর মেরামত যাচাইয়ের নির্ভুলতা: এর জন্য মানুষের লেবেল দেওয়া ছবি লাগে, যা মূল্যায়ন স্ক্রিপ্ট দিয়ে মাপা হয় (pnpm eval:photos)।",
+                )}
+              </li>
+              <li>
+                {tr(
+                  "Real fix times, citizen confirmation rates and how well people understand the public tracker: these need a pilot with the city.",
+                  "আসল মেরামতের সময়, নাগরিকদের নিশ্চিত করার হার, আর পাবলিক ট্র্যাকার মানুষ কতটা বোঝে: এর জন্য সিটি কর্পোরেশনের সঙ্গে পাইলট লাগবে।",
+                )}
+              </li>
+            </ul>
+          </section>
         </div>
-      </section>
-
-      <ImpactChartsLazy {...chartProps(k, lang, tr)} />
-
-      <Outcomes k={k} lang={lang} tr={tr} />
-      <Reliability k={k} lang={lang} tr={tr} />
-      <AuditDetail k={k} lang={lang} tr={tr} />
-
-      <section className="card prose-doc">
-        <h2>{tr("Not measured on this page", "এই পেজে যা মাপা হয় না")}</h2>
-        <ul>
-          <li>
-            {tr(
-              "Photo-classification and repair-check accuracy: these need photos labelled by people, scored with the evaluation script (pnpm eval:photos).",
-              "ছবি শনাক্তকরণ আর মেরামত যাচাইয়ের নির্ভুলতা: এর জন্য মানুষের লেবেল দেওয়া ছবি লাগে, যা মূল্যায়ন স্ক্রিপ্ট দিয়ে মাপা হয় (pnpm eval:photos)।",
-            )}
-          </li>
-          <li>
-            {tr(
-              "Real fix times, citizen confirmation rates and how well people understand the public tracker: these need a pilot with the city.",
-              "আসল মেরামতের সময়, নাগরিকদের নিশ্চিত করার হার, আর পাবলিক ট্র্যাকার মানুষ কতটা বোঝে: এর জন্য সিটি কর্পোরেশনের সঙ্গে পাইলট লাগবে।",
-            )}
-          </li>
-        </ul>
-      </section>
-    </div>
+      )}
+      {view === "reliability" && <Reliability k={k} lang={lang} tr={tr} />}
+      {view === "audit" && <AuditDetail k={k} lang={lang} tr={tr} />}
+    </>
   );
 }
 
-/** The same figures as the tables below, shaped for the interactive charts. */
+const VIEWS = ["charts", "outcomes", "reliability", "audit"] as const;
+type View = (typeof VIEWS)[number];
+
+/** The same figures as the tables in the other tabs, shaped for the interactive charts. */
 function chartProps(k: Kpis, lang: Lang, tr: Tr): ImpactChartsProps {
   const rate = (key: string, label: string, part: number, whole: number, pctValue: number | null, hint?: string) => ({
     key,
@@ -122,7 +142,7 @@ function chartProps(k: Kpis, lang: Lang, tr: Tr): ImpactChartsProps {
       p90: "p90",
       ofTotal: tr("of", "/"),
       notYetRecorded: tr("Nothing recorded yet", "এখনো কিছু রেকর্ড হয়নি"),
-      tableHint: tr("The same figures are listed in the tables below.", "একই সংখ্যাগুলো নিচের টেবিলেও দেওয়া আছে।"),
+      tableHint: tr("The same figures are listed as tables in the other tabs.", "একই সংখ্যাগুলো অন্য ট্যাবগুলোতে টেবিল হিসেবে দেওয়া আছে।"),
     },
     rates: [
       rate("merge", tr("Reports merged", "যুক্ত হওয়া রিপোর্ট"), k.duplicateMerge.merged, k.duplicateMerge.of, k.duplicateMerge.pct),
@@ -198,13 +218,8 @@ const seconds = (ms: number | null, lang: Lang) => (ms === null ? "—" : `${num
 
 function Card({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   return (
-    <section className="card">
-      <div className="card-head">
-        <div>
-          <h2 className="headline-small">{title}</h2>
-          <p className="label-small">{note}</p>
-        </div>
-      </div>
+    <section>
+      <ViewIntro title={title} note={note} />
       <div className="table-wrap">{children}</div>
     </section>
   );

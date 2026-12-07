@@ -98,7 +98,7 @@ export function RepairUpload({
     <div className="stack" style={{ gap: 14 }}>
       <div>
         <div className="title-medium">{t.repair.uploadTitle}</div>
-        <p className="body-medium" style={{ fontSize: "0.85rem", marginTop: 4 }}>
+        <p className="body-medium" style={{ fontSize: "0.9375rem", marginTop: 4 }}>
           {t.repair.uploadHelp}
         </p>
       </div>
@@ -123,14 +123,14 @@ export function RepairUpload({
 
       <div>
         {!useSite && (
-          <p className="body-medium" style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: 6 }}>
+          <p className="body-medium" style={{ fontSize: "0.9375rem", display: "flex", alignItems: "center", gap: 6 }}>
             <MapPin size={14} aria-hidden />
             {gps.state === "locating" && t.repair.locating}
             {gps.state === "gps" && fill(t.repair.locationGps, { m: String(Math.round(gps.accuracy)) })}
             {gps.state === "failed" && t.repair.gpsFailed}
           </p>
         )}
-        <label className="body-medium" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", marginTop: 6 }}>
+        <label className="body-medium" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.9375rem", marginTop: 6 }}>
           <input type="checkbox" checked={useSite} onChange={(e) => setUseSite(e.target.checked)} />
           {t.repair.useSite}
         </label>

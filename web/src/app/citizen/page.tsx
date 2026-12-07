@@ -55,7 +55,7 @@ async function MyReports({ lang, userId }: { lang: Lang; userId: string }) {
               <span className="title-medium">{t.issueType[r.issue.issue_type]}</span>
               <SeverityScore score={r.issue.severity} lang={lang} />
             </div>
-            <p className="body-medium truncate" style={{ fontSize: "0.85rem", marginTop: 2 }}>
+            <p className="body-medium truncate" style={{ fontSize: "0.9375rem", marginTop: 2 }}>
               {(lang === "bn" ? r.issue.ai_reason_bn : null) ?? r.issue.ai_reason_en}
             </p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1" style={{ marginTop: 8 }}>

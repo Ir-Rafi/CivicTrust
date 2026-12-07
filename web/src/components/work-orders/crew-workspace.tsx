@@ -129,7 +129,7 @@ async function WorkSitePanel({
         <h2 className="headline-small" style={{ marginTop: 4 }}>
           {t.issueType[issue.issue_type]} · {issue.road_name ?? t.common.noRoad}
         </h2>
-        <a href={googleMapsUrl(issue.lat, issue.lng)} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontSize: "0.85rem" }}>
+        <a href={googleMapsUrl(issue.lat, issue.lng)} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontSize: "0.9375rem" }}>
           {t.common.openInMaps} ↗
         </a>
       </div>
@@ -183,7 +183,7 @@ async function WorkSitePanel({
                   <span className={`tag ${statusTone(p.verdict)}`}>{t.verdict[p.verdict]}</span>
                 </div>
                 {p.verdict_reason_en && (
-                  <p className="body-medium" style={{ fontSize: "0.82rem", marginBottom: 6 }} lang="en">
+                  <p className="body-medium" style={{ fontSize: "0.9375rem", marginBottom: 6 }} lang="en">
                     {p.verdict_reason_en}
                   </p>
                 )}

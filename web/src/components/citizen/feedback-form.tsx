@@ -24,7 +24,7 @@ export function FeedbackForm({ issueId, t }: { issueId: number; t: Dict["citizen
   return (
     <div className="panel">
       <div className="title-medium">{t.feedbackTitle}</div>
-      <p className="body-medium" style={{ fontSize: "0.85rem", margin: "4px 0 12px" }}>
+      <p className="body-medium" style={{ fontSize: "0.9375rem", margin: "4px 0 12px" }}>
         {t.feedbackHelp}
       </p>
       <div className="input-field-group">

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHead, pickView, SectionTabs, ViewIntro, type SectionTab } from "@/components/section-tabs";
 import { CardSkeleton, MetricStripSkeleton, PageSkeleton } from "@/components/skeletons";
 import {
   cachedContractorScorecards,
@@ -26,60 +27,44 @@ type Scorecard = {
   on_time_rate: number | string | null;
 };
 
-export default function PublicPage() {
+const VIEWS = ["problems", "updates", "gallery", "contractors", "areas"] as const;
+type View = (typeof VIEWS)[number];
+
+export default function PublicPage({ searchParams }: PageProps<"/public">) {
   return (
     <Suspense fallback={<PageSkeleton cards={4} />}>
-      <PublicView />
+      <PublicView searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function PublicView() {
-  const lang = await getLang();
+async function PublicView({ searchParams }: Pick<PageProps<"/public">, "searchParams">) {
+  const [lang, query] = await Promise.all([getLang(), searchParams]);
   const t = dict(lang);
+  const view = pickView(query.view, VIEWS);
+  const p = t.publicPortal;
+  const tabs: SectionTab<View>[] = [
+    { id: "problems", label: p.tabProblems },
+    { id: "updates", label: p.tabUpdates },
+    { id: "gallery", label: p.tabGallery },
+    { id: "contractors", label: p.tabContractors },
+    { id: "areas", label: p.tabAreas },
+  ];
   return (
-    <div className="stack" style={{ gap: 24 }}>
-      <section>
-        <h1 className="headline-medium">{t.publicPortal.title}</h1>
-        <p className="body-medium" style={{ maxWidth: 720, marginTop: 6 }}>
-          {t.publicPortal.subtitle}
-        </p>
-      </section>
-      <div className="asymmetric-grid">
-        <Suspense fallback={<CardSkeleton height={320} />}>
-          <Tracker lang={lang} />
-        </Suspense>
-        <Suspense fallback={<CardSkeleton height={320} />}>
-          <UpdateLog lang={lang} />
-        </Suspense>
-      </div>
+    <>
+      <PageHead title={p.title} intro={p.subtitle} />
       <Suspense fallback={<MetricStripSkeleton />}>
         <Headline lang={lang} />
       </Suspense>
-      <Suspense fallback={<CardSkeleton height={240} />}>
-        <RepairGallery lang={lang} />
+      <SectionTabs tabs={tabs} current={view} base="/public" label={p.sections} />
+      <Suspense key={view} fallback={<CardSkeleton height={320} />}>
+        {view === "problems" && <Tracker lang={lang} />}
+        {view === "updates" && <UpdateLog lang={lang} />}
+        {view === "gallery" && <RepairGallery lang={lang} />}
+        {view === "contractors" && <Scorecards lang={lang} />}
+        {view === "areas" && <ByArea lang={lang} />}
       </Suspense>
-      <Suspense fallback={<CardSkeleton height={220} />}>
-        <Scorecards lang={lang} />
-      </Suspense>
-      <Suspense fallback={<CardSkeleton height={200} />}>
-        <ByArea lang={lang} />
-      </Suspense>
-    </div>
-  );
-}
-
-function Metric({ label, value, note, color }: { label: string; value: string; note?: string; color?: string }) {
-  return (
-    <div className="card card-high">
-      <div className="label-small" style={{ textTransform: "uppercase" }}>
-        {label}
-      </div>
-      <div style={{ fontSize: "2rem", fontWeight: 600, color: color ?? "var(--md-on-surface)", margin: "6px 0", fontVariantNumeric: "tabular-nums" }}>
-        {value}
-      </div>
-      {note && <div className="label-small">{note}</div>}
-    </div>
+    </>
   );
 }
 
@@ -87,25 +72,30 @@ async function Headline({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const [totals, money] = await Promise.all([cachedIssueTotals(), cachedPaymentSummary()]);
   const rate = totals.total ? Math.round((totals.fixed / totals.total) * 1000) / 10 : 0;
+  const figures: { label: string; value: string; note?: string; color?: string }[] = [
+    { label: t.publicPortal.total, value: num(totals.total, lang), note: t.publicPortal.pilotZone, color: "var(--md-primary)" },
+    { label: t.publicPortal.fixed, value: num(totals.fixed, lang), note: fill(t.publicPortal.fixedRate, { n: num(rate, lang, 1) }), color: "var(--md-success)" },
+    {
+      label: t.publicPortal.released,
+      value: taka(money.released, lang),
+      note:
+        totals.avgFixHours === null
+          ? undefined
+          : `${t.publicPortal.avgFix}: ${fill(t.publicPortal.hours, { n: num(totals.avgFixHours, lang, 1) })}`,
+    },
+    { label: t.publicPortal.withheld, value: taka(money.withheld, lang), color: "var(--md-error)" },
+  ];
   return (
-    <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
-      <Metric label={t.publicPortal.total} value={num(totals.total, lang)} note={t.publicPortal.pilotZone} color="var(--md-primary)" />
-      <Metric
-        label={t.publicPortal.fixed}
-        value={num(totals.fixed, lang)}
-        note={fill(t.publicPortal.fixedRate, { n: num(rate, lang, 1) })}
-        color="var(--md-success)"
-      />
-      <Metric
-        label={t.publicPortal.released}
-        value={taka(money.released, lang)}
-        note={
-          totals.avgFixHours === null
-            ? undefined
-            : `${t.publicPortal.avgFix}: ${fill(t.publicPortal.hours, { n: num(totals.avgFixHours, lang, 1) })}`
-        }
-      />
-      <Metric label={t.publicPortal.withheld} value={taka(money.withheld, lang)} color="var(--md-error)" />
+    <div className="figure-strip">
+      {figures.map((f) => (
+        <div key={f.label}>
+          <div className="figure-label">{f.label}</div>
+          <div className="figure-value" style={f.color ? { color: f.color } : undefined}>
+            {f.value}
+          </div>
+          {f.note && <div className="figure-note">{f.note}</div>}
+        </div>
+      ))}
     </div>
   );
 }
@@ -114,13 +104,8 @@ async function Scorecards({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const rows = (await cachedContractorScorecards()) as Scorecard[];
   return (
-    <section className="card">
-      <div className="card-head">
-        <div>
-          <h2 className="headline-small">{t.publicPortal.scorecards}</h2>
-          <p className="label-small">{t.publicPortal.scorecardsNote}</p>
-        </div>
-      </div>
+    <section>
+      <ViewIntro title={t.publicPortal.scorecards} note={t.publicPortal.scorecardsNote} />
       {rows.length === 0 ? (
         <p className="body-medium">{t.publicPortal.noScorecards}</p>
       ) : (
@@ -187,10 +172,8 @@ async function ByArea({ lang }: { lang: Lang }) {
         avg: w.avg_fix_hours,
       }));
   return (
-    <section className="card">
-      <h2 className="headline-small" style={{ marginBottom: 12 }}>
-        {t.publicPortal.byArea}
-      </h2>
+    <section>
+      <ViewIntro title={t.publicPortal.byArea} />
       <div className="table-wrap">
         <table className="md-table">
           <thead>
@@ -214,7 +197,7 @@ async function ByArea({ lang }: { lang: Lang }) {
         </table>
       </div>
       {(totals || osmAreas) && (
-        <p className="label-small" style={{ marginTop: 10 }}>
+        <p className="label-small" style={{ marginTop: 12 }}>
           {totals ? t.publicPortal.noWards : t.publicPortal.areasFromOsm}
         </p>
       )}
@@ -228,11 +211,11 @@ function placeText(place: PublicPlace, t: Dict, lang: Lang): string {
   return [place.road ?? t.common.noRoad, area, near].filter(Boolean).join(" · ");
 }
 
-function Step({ label, at, lang }: { label: string; at: string | null; lang: Lang }) {
+function StepDate({ at, lang }: { at: string | null; lang: Lang }) {
+  if (!at) return <span className="label-small">—</span>;
   return (
-    <span className={`tag ${at ? "verified" : ""}`} title={at ? dateTime(at, lang) : undefined}>
-      {label}
-      {at && <span className="label-small">{dateOnly(at, lang)}</span>}
+    <span className="tag verified" title={dateTime(at, lang)}>
+      {dateOnly(at, lang)}
     </span>
   );
 }
@@ -242,37 +225,53 @@ async function Tracker({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const issues = await cachedPublicIssues();
   return (
-    <section className="card">
-      <div className="card-head">
-        <div>
-          <h2 className="headline-small">{t.publicPortal.tracker}</h2>
-          <p className="label-small">{t.publicPortal.trackerNote}</p>
-        </div>
-      </div>
+    <section>
+      <ViewIntro title={t.publicPortal.tracker} note={t.publicPortal.trackerNote} />
       {issues.length === 0 ? (
         <p className="body-medium">{t.publicPortal.trackerEmpty}</p>
       ) : (
-        <ul className="factor-list">
-          {issues.map((i) => (
-            <li key={i.id} style={{ flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
-              <span>
-                <span style={{ fontWeight: 500 }}>{t.issueType[i.issue_type]}</span>
-                <span className="label-small" style={{ display: "block" }}>
-                  {placeText(i.place, t, lang)}
-                  {i.report_count > 1 && ` · ${fill(t.publicPortal.reportsBy, { n: num(i.report_count, lang) })}`}
-                </span>
-              </span>
-              <span className="flex flex-wrap items-center gap-3">
-                <Step label={t.publicPortal.stepReported} at={i.reported_at} lang={lang} />
-                <Step label={t.publicPortal.stepAssigned} at={i.assigned_at} lang={lang} />
-                <Step label={t.publicPortal.stepFixed} at={i.fixed_at} lang={lang} />
-                {(i.stage === "confirmed" || i.stage === "disputed") && (
-                  <span className={`tag ${statusTone(i.stage)}`}>{t.status[i.stage]}</span>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="table-wrap">
+          <table className="md-table">
+            <thead>
+              <tr>
+                <th>{t.publicPortal.colProblem}</th>
+                <th>{t.publicPortal.stepReported}</th>
+                <th>{t.publicPortal.stepAssigned}</th>
+                <th>{t.publicPortal.stepFixed}</th>
+                <th>{t.publicPortal.colCitizen}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {issues.map((i) => (
+                <tr key={i.id}>
+                  <td style={{ minWidth: 260 }}>
+                    <strong style={{ fontWeight: 600 }}>{t.issueType[i.issue_type]}</strong>
+                    <span className="label-small" style={{ display: "block" }}>
+                      {placeText(i.place, t, lang)}
+                      {i.report_count > 1 && ` · ${fill(t.publicPortal.reportsBy, { n: num(i.report_count, lang) })}`}
+                    </span>
+                  </td>
+                  <td>
+                    <StepDate at={i.reported_at} lang={lang} />
+                  </td>
+                  <td>
+                    <StepDate at={i.assigned_at} lang={lang} />
+                  </td>
+                  <td>
+                    <StepDate at={i.fixed_at} lang={lang} />
+                  </td>
+                  <td>
+                    {i.stage === "confirmed" || i.stage === "disputed" ? (
+                      <span className={`tag ${statusTone(i.stage)}`}>{t.status[i.stage]}</span>
+                    ) : (
+                      <span className="label-small">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
@@ -312,34 +311,42 @@ async function UpdateLog({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const events = await cachedPublicLog();
   return (
-    <section className="card card-high">
-      <div className="card-head">
-        <div>
-          <h2 className="headline-small">{t.publicPortal.log}</h2>
-          <p className="label-small">{t.publicPortal.logNote}</p>
-        </div>
-      </div>
+    <section>
+      <ViewIntro title={t.publicPortal.log} note={t.publicPortal.logNote} />
       {events.length === 0 ? (
         <p className="body-medium">{t.publicPortal.logEmpty}</p>
       ) : (
-        <ul className="factor-list">
-          {events.map((e) => (
-            <li key={e.id} style={{ alignItems: "flex-start" }}>
-              <span>
-                <span className={`tag ${EVENT_TONE[e.kind]}`}>{eventLabel(e, t)}</span>
-                <span className="label-small" style={{ display: "block", marginTop: 4 }}>
-                  {t.issueType[e.issue.issue_type]} · {placeText(e.issue.place, t, lang)}
-                </span>
-              </span>
-              <span className="label-small" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                {dateTime(e.at, lang)}
-                <span style={{ display: "block" }}>
-                  {t.publicPortal.auditRecord} #{num(e.id, lang)}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="table-wrap">
+          <table className="md-table">
+            <thead>
+              <tr>
+                <th>{t.publicPortal.colWhat}</th>
+                <th>{t.publicPortal.colProblem}</th>
+                <th>{t.publicPortal.colWhen}</th>
+                <th className="num">{t.publicPortal.auditRecord}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.map((e) => (
+                <tr key={e.id}>
+                  <td style={{ minWidth: 220 }}>
+                    <span className={`tag ${EVENT_TONE[e.kind]}`} style={{ whiteSpace: "normal" }}>
+                      {eventLabel(e, t)}
+                    </span>
+                  </td>
+                  <td style={{ minWidth: 240 }}>
+                    <strong style={{ fontWeight: 600 }}>{t.issueType[e.issue.issue_type]}</strong>
+                    <span className="label-small" style={{ display: "block" }}>
+                      {placeText(e.issue.place, t, lang)}
+                    </span>
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>{dateTime(e.at, lang)}</td>
+                  <td className="num">#{num(e.id, lang)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
@@ -349,32 +356,17 @@ async function UpdateLog({ lang }: { lang: Lang }) {
 async function RepairGallery({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const pairs = await cachedPublicRepairGallery(12).catch(() => []);
-  const heading = lang === "bn" ? "যাচাইকৃত মেরামতের আগে ও পরের গ্যালারি" : "Before & after repair gallery";
-  const note =
-    lang === "bn"
-      ? "মুখ ও গাড়ির নম্বর প্লেট ঝাপসা করে এবং কর্মকর্তার পর্যালোচনার পরই ছবি প্রকাশ করা হয়। ব্যক্তিগত তথ্য বা সঠিক GPS দেখানো হয় না।"
-      : "Faces and licence plates are blurred and officer-reviewed before publication. No personal data or exact coordinates are shown.";
-  const empty =
-    lang === "bn"
-      ? "এখনো অনুমোদিত ঝাপসা আগে/পরের কোনো মেরামতের ছবি প্রকাশিত হয়নি।"
-      : "No officer-approved blurred before/after repair pairs have been published yet.";
-
   return (
-    <section className="card">
-      <div className="card-head">
-        <div>
-          <h2 className="headline-small">{heading}</h2>
-          <p className="label-small">{note}</p>
-        </div>
-      </div>
+    <section>
+      <ViewIntro title={t.publicPortal.galleryTitle} note={t.publicPortal.galleryNote} />
       {pairs.length === 0 ? (
-        <p className="body-medium">{empty}</p>
+        <p className="card card-low body-medium">{t.publicPortal.galleryEmpty}</p>
       ) : (
-        <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+        <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 360px), 1fr))" }}>
           {pairs.map((pair) => (
             <article key={pair.issueId} className="panel stack lazy-card" style={{ gap: 10 }}>
               <div className="flex items-center justify-between gap-2">
-                <strong style={{ fontWeight: 500 }}>{t.issueType[pair.issueType]}</strong>
+                <strong className="title-medium">{t.issueType[pair.issueType]}</strong>
                 <span className="label-small">{dateOnly(pair.fixedAt, lang)}</span>
               </div>
               <p className="label-small">{placeText(pair.place, t, lang)}</p>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyQueueFilters, officerQueueHref, readQueueSelection } from "./officer-queue";
+import { applyQueueFilters, officerQueueHref, readQueueSelection, withOfficerView } from "./officer-queue";
 import type { OrderFlag } from "./dashboard";
 import type { OfficerQueueItem } from "./workflow";
 
@@ -69,4 +69,14 @@ test("queue URLs preserve other filters and reset selected issue explicitly", ()
     area: "Lalmatia",
     selectedId: null,
   });
+});
+
+test("queue URLs keep the officer page's tab", () => {
+  assert.equal(withOfficerView("/officer", "queue"), "/officer");
+  assert.equal(withOfficerView("/officer", "map"), "/officer?view=map");
+  assert.equal(withOfficerView("/officer?f=all&issue=4", "map"), "/officer?f=all&issue=4&view=map");
+  // The tab does not leak into the queue selection.
+  const selection = readQueueSelection(new URL(withOfficerView("/officer?issue=4", "map"), "http://localhost").searchParams);
+  assert.equal(selection.selectedId, 4);
+  assert.equal(selection.filter, "open");
 });

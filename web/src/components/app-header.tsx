@@ -91,7 +91,7 @@ export async function AppFooter() {
           <div className="label-small" style={{ fontWeight: 600, marginBottom: 6 }}>
             {t.footer.pages}
           </div>
-          <ul style={{ listStyle: "none", fontSize: "0.8rem", lineHeight: 2 }}>
+          <ul style={{ listStyle: "none", fontSize: "0.9375rem", lineHeight: 2 }}>
             <li>
               <Link href="/docs">{t.nav.docs}</Link>
             </li>

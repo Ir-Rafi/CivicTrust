@@ -26,7 +26,7 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
   const issue = Number.isInteger(issueId) ? await getIssue(issueId) : null;
 
   const back = (
-    <Link href="/citizen" className="text-link inline-flex items-center gap-1" style={{ fontSize: "0.9rem" }}>
+    <Link href="/citizen" className="text-link inline-flex items-center gap-1" style={{ fontSize: "1rem" }}>
       <ArrowLeft size={16} aria-hidden /> {t.issue.back.replace(/^←\s*/, "")}
     </Link>
   );
@@ -110,11 +110,11 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
               <div className="eyebrow" style={{ marginBottom: 6 }}>
                 {t.issue.reason}
               </div>
-              <p style={{ fontSize: "0.9rem" }}>{reasonPrimary}</p>
+              <p style={{ fontSize: "1rem" }}>{reasonPrimary}</p>
               {reasonSecondary && (
                 <p
                   className="body-medium"
-                  style={{ fontSize: "0.82rem", borderTop: "1px solid var(--md-surface-container-high)", paddingTop: 6, marginTop: 8 }}
+                  style={{ fontSize: "0.9375rem", borderTop: "1px solid var(--md-surface-container-high)", paddingTop: 6, marginTop: 8 }}
                 >
                   {reasonSecondary}
                 </p>
@@ -123,8 +123,8 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
           )}
 
           {analysis && (
-            <details className="panel" style={{ fontSize: "0.85rem" }}>
-              <summary className="title-medium" style={{ cursor: "pointer", fontSize: "0.9rem" }}>
+            <details className="panel" style={{ fontSize: "0.9375rem" }}>
+              <summary className="title-medium" style={{ cursor: "pointer", fontSize: "1rem" }}>
                 {t.issue.aiDetails}
               </summary>
               <dl className="stack" style={{ gap: 8, marginTop: 10 }}>
@@ -192,7 +192,7 @@ async function RepairEvidence({ issue, lang, canGiveFeedback }: { issue: IssueDe
         </div>
       )}
       {proof?.verdict_reason_en && (
-        <p className="body-medium" lang="en" style={{ fontSize: "0.85rem" }}>
+        <p className="body-medium" lang="en" style={{ fontSize: "0.9375rem" }}>
           {proof.verdict_reason_en}
         </p>
       )}

@@ -23,14 +23,10 @@ async function HomeView() {
     <>
       <section className="hero-banner" style={{ marginTop: 8 }}>
         <div>
-          <div className="hero-chip">
-            <span className="hero-chip-dot" />
-            <span>{t.home.chip}</span>
-          </div>
           <h1 className="display-large" style={{ marginBottom: 24 }}>
             {t.home.titleA} <span style={{ color: "var(--md-primary)" }}>{t.home.titleB}</span>
           </h1>
-          <p className="body-medium" style={{ fontSize: "1.2rem", lineHeight: 1.65, maxWidth: 560, marginBottom: 24 }}>
+          <p className="body-medium" style={{ fontSize: "1.25rem", lineHeight: 1.7, maxWidth: 580, marginBottom: 32, color: "var(--md-on-surface)" }}>
             {t.home.desc}
           </p>
           <div className="flex flex-wrap gap-4">
@@ -41,31 +37,29 @@ async function HomeView() {
               {t.home.ctaPublic}
             </RoleLink>
           </div>
+          <p className="hero-status">
+            <span className="hero-chip-dot" aria-hidden />
+            {t.home.chip}
+          </p>
         </div>
-        <div className="hero-shapes" aria-hidden>
-          <div className="shape-square-purple" />
-          <div className="shape-square-lavender" />
-          <div className="shape-circle-rose" />
-        </div>
+        <Suspense fallback={<CardSkeleton height={260} />}>
+          <PaymentGateCard lang={lang} />
+        </Suspense>
       </section>
 
-      <Suspense fallback={<div style={{ maxWidth: 560, marginBottom: 36 }}><CardSkeleton height={210} /></div>}>
-        <PaymentGateCard lang={lang} />
-      </Suspense>
-
-      <section>
-        <h2 className="label-small" style={{ fontWeight: 600, marginBottom: 12 }}>
+      <section style={{ marginTop: 56 }}>
+        <h2 className="headline-small" style={{ marginBottom: 20 }}>
           {t.chooseRole}
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {ROLES.map((r) => (
             <li key={r}>
               <RoleLink role={r} className="card card-low card-link block h-full w-full text-left">
-                <span className="title-medium" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span className="title-medium" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   {t.roles[r]}
-                  <ArrowRight size={16} aria-hidden style={{ color: "var(--md-primary)" }} />
+                  <ArrowRight size={18} aria-hidden style={{ color: "var(--md-primary)", flexShrink: 0 }} />
                 </span>
-                <span className="body-medium" style={{ display: "block", marginTop: 6 }}>
+                <span className="body-medium" style={{ display: "block", marginTop: 8 }}>
                   {t.roleBlurb[r]}
                 </span>
               </RoleLink>
@@ -81,12 +75,10 @@ async function PaymentGateCard({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const s = await cachedPaymentSummary();
   return (
-    <div className="hero-metric-card" style={{ maxWidth: 560, marginBottom: 36 }}>
-      <div className="label-small" style={{ textTransform: "uppercase" }}>
-        {t.home.gateLabel}
-      </div>
+    <div className="hero-metric-card">
+      <div className="title-medium">{t.home.gateLabel}</div>
       <div className="metric-value">{taka(s.withheld, lang)}</div>
-      <div className="body-medium" style={{ fontSize: "0.8rem" }}>
+      <div className="body-medium" style={{ fontSize: "1rem" }}>
         {t.home.gateNote}
       </div>
       <div className="stat-row">

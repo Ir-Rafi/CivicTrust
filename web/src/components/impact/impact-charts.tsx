@@ -84,7 +84,7 @@ export type ImpactChartsProps = {
 const SERIES = { primary: "var(--viz-1)", backup: "var(--viz-2)", failed: "var(--viz-3)" } as const;
 type SeriesKey = keyof typeof SERIES;
 
-const AXIS_TICK = { fill: "var(--viz-ink-2)", fontSize: 12 };
+const AXIS_TICK = { fill: "var(--viz-ink-2)", fontSize: 13 };
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 function subscribeMotion(onChange: () => void) {
   const mq = window.matchMedia(REDUCED_MOTION);
@@ -543,7 +543,7 @@ function TriageChart({
               tick={AXIS_TICK}
               axisLine={{ stroke: "var(--viz-axis)" }}
               tickLine={false}
-              label={{ value: copy.seconds, position: "insideBottomRight", offset: -2, fill: "var(--viz-ink-2)", fontSize: 11 }}
+              label={{ value: copy.seconds, position: "insideBottomRight", offset: -2, fill: "var(--viz-ink-2)", fontSize: 12.5 }}
             />
             <YAxis allowDecimals={false} tick={AXIS_TICK} axisLine={false} tickLine={false} width={32} />
             <Tooltip
@@ -590,7 +590,7 @@ function TriageChart({
                 x={medianMs / 1000}
                 stroke="var(--viz-ink)"
                 strokeWidth={1.5}
-                label={{ value: copy.median, position: "top", fill: "var(--viz-ink)", fontSize: 11 }}
+                label={{ value: copy.median, position: "top", fill: "var(--viz-ink)", fontSize: 12.5 }}
               />
             ) : null}
             {p90Ms !== null && p90Ms !== medianMs ? (
@@ -599,7 +599,7 @@ function TriageChart({
                 stroke="var(--viz-ink-2)"
                 strokeDasharray="4 3"
                 strokeWidth={1.5}
-                label={{ value: copy.p90, position: "top", fill: "var(--viz-ink-2)", fontSize: 11 }}
+                label={{ value: copy.p90, position: "top", fill: "var(--viz-ink-2)", fontSize: 12.5 }}
               />
             ) : null}
           </BarChart>

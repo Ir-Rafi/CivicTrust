@@ -13,7 +13,16 @@ import type { OrderFlag } from "@/lib/dashboard";
 import { statusTone } from "@/lib/format";
 import { HOTSPOT_MIN_REPORTS, HOTSPOT_RADIUS_M, hotspotDrawRadius, hotspotState, type Hotspot } from "@/lib/hotspot-rules";
 import { fill, num, type Dict, type Lang } from "@/lib/i18n";
-import { applyQueueFilters, FILTERS, officerQueueHref, readQueueSelection, type Filter, type QueueSelection } from "@/lib/officer-queue";
+import {
+  applyQueueFilters,
+  FILTERS,
+  officerQueueHref,
+  readQueueSelection,
+  withOfficerView,
+  type Filter,
+  type OfficerView,
+  type QueueSelection,
+} from "@/lib/officer-queue";
 
 type QueueDict = Pick<Dict, "officer" | "issueType" | "visualClass" | "common" | "status">;
 
@@ -40,6 +49,7 @@ const OfficerMapSection = memo(function OfficerMapSection({
   selectedId,
   hotspots,
   selection,
+  view,
   lang,
   t,
   onSelectIssue,
@@ -48,6 +58,7 @@ const OfficerMapSection = memo(function OfficerMapSection({
   selectedId: number | null;
   hotspots: Hotspot[];
   selection: QueueSelection;
+  view: OfficerView;
   lang: Lang;
   t: QueueDict;
   onSelectIssue: (id: number) => void;
@@ -84,7 +95,7 @@ const OfficerMapSection = memo(function OfficerMapSection({
   return (
     <section className="card card-low">
       <div className="card-head" style={{ flexWrap: "wrap", gap: 12 }}>
-        <h2 className="title-medium">{t.officer.mapTitle}</h2>
+        <h2 className="headline-small">{t.officer.mapTitle}</h2>
         <div className="map-layers" role="group" aria-label={t.officer.mapLayers}>
           {layerLabels.map(([key, label]) => (
             <button
@@ -118,8 +129,8 @@ const OfficerMapSection = memo(function OfficerMapSection({
         {t.officer.mapNote}
       </p>
 
-      <div style={{ marginTop: 20 }}>
-        <h3 className="title-medium">{t.officer.hotspotsTitle}</h3>
+      <div style={{ marginTop: 32 }}>
+        <h3 className="headline-small">{t.officer.hotspotsTitle}</h3>
         <p className="label-small" style={{ margin: "4px 0 8px", maxWidth: 620 }}>
           {fill(t.officer.hotspotsHelp, ruleValues)}
         </p>
@@ -147,7 +158,7 @@ const OfficerMapSection = memo(function OfficerMapSection({
                       {h.issueIds.map((id) => (
                         <Link
                           key={id}
-                          href={officerQueueHref(selection, { issue: id })}
+                          href={withOfficerView(officerQueueHref(selection, { issue: id }), view)}
                           scroll={false}
                           className="text-link"
                           onClick={() => onSelectIssue(id)}
@@ -173,8 +184,10 @@ const OfficerMapSection = memo(function OfficerMapSection({
   );
 });
 
-export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, lang, t, children }: {
+export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, lang, t, children }: {
   all: OfficerQueueSummaryItem[];
+  /** Which tab of the officer page is open: the ranked table, or the map and hotspots. */
+  view: Extract<OfficerView, "queue" | "map">;
   flagEntries: [number, OrderFlag][];
   hotspots: Hotspot[];
   panelIssueId: number | null;
@@ -223,7 +236,7 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, lang, t
     [items, t.issueType],
   );
 
-  const href = (next: Parameters<typeof officerQueueHref>[1]) => officerQueueHref({ filter, type, area, selectedId }, next);
+  const href = (next: Parameters<typeof officerQueueHref>[1]) => withOfficerView(officerQueueHref({ filter, type, area, selectedId }, next), view);
   const filterLabel: Record<Filter, string> = {
     open: t.officer.filterOpen,
     new: t.officer.filterNew,
@@ -235,17 +248,9 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, lang, t
   return (
     <div className="asymmetric-grid">
       <div className="stack" style={{ gap: 24 }}>
+        {view === "queue" && (
         <section className="card">
-          <div className="card-head" style={{ flexWrap: "wrap" }}>
-            <div>
-              <h1 className="headline-small">{t.officer.title}</h1>
-              <p className="label-small" style={{ maxWidth: 520 }}>
-                {t.officer.subtitle}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3" style={{ marginBottom: 16 }}>
+          <div className="stack" style={{ gap: 12, marginBottom: 20 }}>
             <nav className="filter-group" aria-label={t.officer.colStatus}>
               {FILTERS.map((f) => (
                 <FilterLink key={f} href={href({ f, issue: null })} onSelect={clearOptimistic} className="filter-link" aria-current={f === filter ? "true" : undefined}>
@@ -331,16 +336,20 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, lang, t
             </div>
           )}
         </section>
+        )}
 
-        <OfficerMapSection
-          points={points}
-          selectedId={activeSelectedId}
-          hotspots={hotspots}
-          selection={selection}
-          lang={lang}
-          t={t}
-          onSelectIssue={markSelecting}
-        />
+        {view === "map" && (
+          <OfficerMapSection
+            points={points}
+            selectedId={activeSelectedId}
+            hotspots={hotspots}
+            selection={selection}
+            view={view}
+            lang={lang}
+            t={t}
+            onSelectIssue={markSelecting}
+          />
+        )}
       </div>
 
       <aside className="card card-high">

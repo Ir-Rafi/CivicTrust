@@ -92,7 +92,7 @@ export function WorkOrderSummary({ order, lang, showProof = true }: { order: Wor
       {order.deadline_basis && (
         <div className="panel-outline" style={{ padding: 12 }}>
           <div className="eyebrow">{t.officer.policyCited}</div>
-          <p className="body-medium" style={{ fontSize: "0.82rem" }} lang="en">
+          <p className="body-medium" style={{ fontSize: "0.9375rem" }} lang="en">
             {order.deadline_basis.title} — {order.deadline_basis.band}, {num(order.deadline_basis.hours, lang)} h
             <span className="label-small" style={{ display: "block" }}>
               {order.deadline_basis.source}
@@ -109,7 +109,7 @@ export function WorkOrderSummary({ order, lang, showProof = true }: { order: Wor
             <span className={`tag ${statusTone(proof.verdict)}`}>{t.verdict[proof.verdict]}</span>
           </div>
           {proof.verdict_reason_en && (
-            <p className="body-medium" style={{ fontSize: "0.82rem", marginBottom: 6 }} lang="en">
+            <p className="body-medium" style={{ fontSize: "0.9375rem", marginBottom: 6 }} lang="en">
               {proof.verdict_reason_en}
             </p>
           )}

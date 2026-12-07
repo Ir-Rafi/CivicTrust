@@ -37,15 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               "(function(){try{var m=document.cookie.match(/(?:^|; )ct_theme=(light|dark)/);if(m)document.documentElement.setAttribute('data-theme',m[1]);}catch(e){}})();",
           }}
         />
-        <div className="ambient-bg" aria-hidden>
-          <div className="ambient-blob blob-1" />
-          <div className="ambient-blob blob-2" />
-          <div className="ambient-blob blob-3" />
-        </div>
         <Suspense fallback={<AppHeaderFallback />}>
           <AppHeader />
         </Suspense>
-        <main className="container flex-1" style={{ paddingTop: 32 }}>
+        <main className="container flex-1" style={{ paddingTop: 24 }}>
           {children}
         </main>
         <Suspense>

@@ -6,6 +6,7 @@ import { OfficerQueue } from "@/components/officer/officer-queue";
 import { AssignForm, OverrideForm, ReleaseButton, ReviewForm } from "@/components/officer/officer-forms";
 import { PrivacyReviewPanel } from "@/components/officer/privacy-review-panel";
 import { RoleGate } from "@/components/role-gate";
+import { PageHead, pickView, SectionTabs, type SectionTab } from "@/components/section-tabs";
 import { AsymmetricSkeleton, CardSkeleton, DetailPanelSkeleton } from "@/components/skeletons";
 import { PaymentLine, WorkOrderStepper, WorkOrderSummary } from "@/components/work-orders/work-order-card";
 import {
@@ -20,7 +21,7 @@ import { dateTime } from "@/lib/format";
 import { googleMapsUrl } from "@/lib/geo";
 import { dict, num, type Dict, type Lang } from "@/lib/i18n";
 import { getIssue } from "@/lib/issues";
-import { readQueueSelection } from "@/lib/officer-queue";
+import { OFFICER_VIEWS, readQueueSelection, type OfficerView } from "@/lib/officer-queue";
 import { getSession } from "@/lib/session";
 import { listIssueHistory, listOffers } from "@/lib/workflow";
 
@@ -40,28 +41,52 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
   if (role !== "officer") return <RoleGate role="officer" lang={lang} staff={staff} />;
   const t = dict(lang);
 
+  const view = pickView(query.view, OFFICER_VIEWS);
   const { selectedId } = readQueueSelection(new URLSearchParams(typeof query.issue === "string" ? { issue: query.issue } : {}));
+  const tabs: SectionTab<OfficerView>[] = [
+    { id: "queue", label: t.officer.tabQueue },
+    { id: "map", label: t.officer.tabMap },
+    { id: "privacy", label: t.officer.tabPrivacy },
+    { id: "assistant", label: t.officer.tabAssistant },
+  ];
+  // The selected issue stays open when moving between the queue and the map.
+  const keep = { issue: selectedId && (view === "queue" || view === "map") ? String(selectedId) : undefined };
+
+  return (
+    <>
+      <PageHead title={t.officer.title} intro={t.officer.subtitle} />
+      <SectionTabs tabs={tabs} current={view} base="/officer" keep={keep} label={t.officer.sections} />
+      {(view === "queue" || view === "map") && (
+        <Suspense fallback={<AsymmetricSkeleton />}>
+          <QueueView view={view} selectedId={selectedId} lang={lang} />
+        </Suspense>
+      )}
+      {view === "privacy" && (
+        <Suspense fallback={<CardSkeleton height={240} />}>
+          <PrivacyReviewSection lang={lang} />
+        </Suspense>
+      )}
+      {view === "assistant" && <AssistantPanel t={t.assistant} />}
+    </>
+  );
+}
+
+async function QueueView({ view, selectedId, lang }: { view: "queue" | "map"; selectedId: number | null; lang: Lang }) {
+  const t = dict(lang);
   const [all, flagEntries, hotspots] = await Promise.all([
     cachedOfficerQueueSummary(),
     cachedOrderFlagEntries(),
     cachedHotspots(),
   ]);
-
   return (
-    <div className="stack" style={{ gap: 24 }}>
-      <AssistantPanel t={t.assistant} />
-      <OfficerQueue all={all} flagEntries={flagEntries} hotspots={hotspots} panelIssueId={selectedId} lang={lang}
-        t={{ officer: t.officer, issueType: t.issueType, visualClass: t.visualClass, common: t.common, status: t.status }}>
-        {selectedId && (
-          <Suspense key={selectedId} fallback={<DetailPanelSkeleton />}>
-            <IssuePanel issueId={selectedId} lang={lang} />
-          </Suspense>
-        )}
-      </OfficerQueue>
-      <Suspense fallback={<CardSkeleton height={180} />}>
-        <PrivacyReviewSection lang={lang} />
-      </Suspense>
-    </div>
+    <OfficerQueue all={all} flagEntries={flagEntries} hotspots={hotspots} panelIssueId={selectedId} view={view} lang={lang}
+      t={{ officer: t.officer, issueType: t.issueType, visualClass: t.visualClass, common: t.common, status: t.status }}>
+      {selectedId && (
+        <Suspense key={selectedId} fallback={<DetailPanelSkeleton />}>
+          <IssuePanel issueId={selectedId} lang={lang} />
+        </Suspense>
+      )}
+    </OfficerQueue>
   );
 }
 
@@ -102,7 +127,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
               .filter(Boolean)
               .join(" · ")}
           </p>
-          <a href={googleMapsUrl(issue.lat, issue.lng)} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontSize: "0.85rem" }}>
+          <a href={googleMapsUrl(issue.lat, issue.lng)} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontSize: "0.9375rem" }}>
             {t.common.openInMaps} ↗
           </a>
           {stored.officer_score !== undefined && (
@@ -123,7 +148,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
           <div className="eyebrow" style={{ marginBottom: 4 }}>
             {t.issue.reason}
           </div>
-          <p style={{ fontSize: "0.88rem" }}>{reason}</p>
+          <p style={{ fontSize: "0.9375rem" }}>{reason}</p>
           <p className="label-small" style={{ marginTop: 6 }}>
             {t.officer.confidence}: {num(Math.round((issue.ai_confidence ?? 0) * 100), lang)}%
           </p>
@@ -144,7 +169,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
             {active.status === "submitted" && active.proofs[0] && (
               <div className="stack" style={{ gap: 10 }}>
                 <div className="title-medium">{t.officer.reviewTitle}</div>
-                <p className="body-medium" style={{ fontSize: "0.85rem" }}>
+                <p className="body-medium" style={{ fontSize: "0.9375rem" }}>
                   {t.officer.reviewHelp}
                 </p>
                 <div className="photo-pair">
@@ -183,7 +208,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
       {canAssign && offers.length > 0 && (
         <section className="panel">
           <div className="title-medium">{t.officer.offersTitle}</div>
-          <p className="body-medium" style={{ fontSize: "0.85rem", margin: "4px 0 8px" }}>
+          <p className="body-medium" style={{ fontSize: "0.9375rem", margin: "4px 0 8px" }}>
             {t.officer.offersHelp}
           </p>
           <ul className="factor-list">
@@ -207,7 +232,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
       {canAssign && (
         <section className="panel">
           <div className="title-medium">{t.officer.assignTitle}</div>
-          <p className="body-medium" style={{ fontSize: "0.85rem", margin: "4px 0 12px" }}>
+          <p className="body-medium" style={{ fontSize: "0.9375rem", margin: "4px 0 12px" }}>
             {t.officer.assignHelp}
           </p>
           <AssignForm issueId={issue.id} contractors={assignees.contractors} ngos={assignees.ngos} t={formT} />
@@ -219,7 +244,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
           <summary className="title-medium" style={{ cursor: "pointer" }}>
             {t.officer.overrideTitle}
           </summary>
-          <p className="body-medium" style={{ fontSize: "0.85rem", margin: "6px 0 12px" }}>
+          <p className="body-medium" style={{ fontSize: "0.9375rem", margin: "6px 0 12px" }}>
             {t.officer.overrideHelp}
           </p>
           <OverrideForm

@@ -63,7 +63,7 @@ export function DamageBoxPhoto({
             style={{
               background: CLASS_STYLE[b.class_name].stroke,
               color: "#fff",
-              fontSize: "0.72rem",
+              fontSize: "0.8125rem",
               fontWeight: 600,
               padding: "2px 6px",
               borderRadius: 6,

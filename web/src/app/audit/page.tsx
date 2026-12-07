@@ -85,7 +85,7 @@ async function Entries({ lang }: { lang: Lang }) {
         <p className="body-medium">{t.auditPage.empty}</p>
       ) : (
         <div className="table-wrap">
-          <table className="md-table" style={{ fontSize: "0.8rem" }}>
+          <table className="md-table" style={{ fontSize: "0.9375rem" }}>
             <thead>
               <tr>
                 <th>{t.auditPage.colId}</th>

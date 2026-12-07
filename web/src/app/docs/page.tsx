@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { Flow } from "@/components/doc-page";
 import { PrintButton } from "@/components/print-button";
+import { PageHead, pickView, SectionTabs, type SectionTab } from "@/components/section-tabs";
 import { PageSkeleton } from "@/components/skeletons";
 import { cachedKpis } from "@/lib/cached-reads";
 import { currentDocsAccess, type DocsAccess } from "@/lib/docs-access";
@@ -19,13 +20,16 @@ import changelog from "../../../data/docs/changelog.json";
 // Numbers come from the database and the deployment's settings when the page opens; claims that
 // need a pilot are labelled as plans. Visibility is set by DOCS_ENABLED / DOCS_FROM / DOCS_UNTIL.
 
-export default function DocsPage() {
+export default function DocsPage({ searchParams }: PageProps<"/docs">) {
   return (
     <Suspense fallback={<PageSkeleton cards={4} />}>
-      <Docs />
+      <Docs searchParams={searchParams} />
     </Suspense>
   );
 }
+
+const VIEWS = ["pitch", "technical", "results"] as const;
+type View = (typeof VIEWS)[number];
 
 type Tr = (en: string, bn: string) => string;
 
@@ -35,9 +39,10 @@ const SOURCES = {
   cpi: "https://ti-bangladesh.org/en/articles/commentary/7199",
 };
 
-async function Docs() {
+async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) {
   await connection();
-  const lang = await getLang();
+  const [lang, query] = await Promise.all([getLang(), searchParams]);
+  const view = pickView(query.view, VIEWS);
   const tr: Tr = (en, bn) => (lang === "en" ? en : bn);
   const access = currentDocsAccess();
   if (!access.open) return <NotAvailable access={access} lang={lang} tr={tr} />;
@@ -60,51 +65,56 @@ async function Docs() {
     { id: "data", title: tr("Data layer", "ডেটা স্তর"), body: <DataLayer tr={tr} /> },
     { id: "apis", title: tr("APIs", "API"), body: <Apis tr={tr} /> },
     { id: "security", title: tr("Security and privacy", "নিরাপত্তা ও গোপনীয়তা"), body: <Security tr={tr} /> },
+  ];
+  const results = [
     { id: "analytics", title: tr("Analytics (live KPIs)", "বিশ্লেষণ (লাইভ KPI)"), body: <Analytics live={live} lang={lang} tr={tr} /> },
     { id: "roadmap", title: tr("Roadmap", "পরিকল্পনা"), body: <Roadmap tr={tr} /> },
     { id: "changelog", title: tr("Changelog", "পরিবর্তনের ইতিহাস"), body: <Changelog lang={lang} /> },
   ];
+  const tabs: SectionTab<View>[] = [
+    { id: "pitch", label: tr("Pitch", "পিচ"), count: num(pitch.length, lang) },
+    { id: "technical", label: tr("How it works", "কীভাবে কাজ করে"), count: num(technical.length, lang) },
+    { id: "results", label: tr("Results and plans", "ফল ও পরিকল্পনা"), count: num(results.length, lang) },
+  ];
+  const items = view === "pitch" ? pitch : view === "technical" ? technical : results;
 
   return (
-    <div className="stack" style={{ gap: 24 }}>
-      <section className="hero-banner" style={{ marginTop: 8, marginBottom: 0, padding: "48px 48px", gridTemplateColumns: "1fr" }}>
-        <div>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>
-            {tr("Docs · pitch and technical documentation", "ডকস · পিচ ও কারিগরি ডকুমেন্টেশন")}
-          </div>
-          <h1 className="headline-medium">{tr("CivicTrust: no proof, no payment", "সিভিকট্রাস্ট: প্রমাণ ছাড়া পরিশোধ নয়")}</h1>
-          <p className="body-medium" style={{ maxWidth: 760, marginTop: 10, fontSize: "1rem" }}>
-            {tr(
-              "Citizens photograph broken roads and garbage, AI ranks them, the city assigns the repair, and AI checks the repair photo before the contractor can be paid. Everything on this page is either computed from the live system when it opens or clearly marked as a plan.",
-              "নাগরিক ভাঙা রাস্তা আর ময়লার ছবি তোলেন, এআই অগ্রাধিকার ঠিক করে, সিটি মেরামতের দায়িত্ব দেয়, আর ঠিকাদার টাকা পাওয়ার আগে এআই মেরামতের ছবি যাচাই করে। এই পেজের প্রতিটি সংখ্যা খোলার সময় লাইভ সিস্টেম থেকে হিসাব করা, নয়তো পরিকল্পনা হিসেবে স্পষ্ট লেখা।",
-            )}
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
+    <>
+      <PageHead
+        title={tr("CivicTrust: no proof, no payment", "সিভিকট্রাস্ট: প্রমাণ ছাড়া পরিশোধ নয়")}
+        intro={tr(
+          "Citizens photograph broken roads and garbage, AI ranks them, the city assigns the repair, and AI checks the repair photo before the contractor can be paid. Every figure here is computed from the live system when the page opens, or marked as a plan.",
+          "নাগরিক ভাঙা রাস্তা আর ময়লার ছবি তোলেন, এআই অগ্রাধিকার ঠিক করে, সিটি মেরামতের দায়িত্ব দেয়, আর ঠিকাদার টাকা পাওয়ার আগে এআই মেরামতের ছবি যাচাই করে। এখানের প্রতিটি সংখ্যা পেজ খোলার সময় লাইভ সিস্টেম থেকে হিসাব করা, নয়তো পরিকল্পনা হিসেবে লেখা।",
+        )}
+        actions={
+          <>
             <Link href="/" className="btn btn-filled btn-sm">
               {tr("Open the live demo", "লাইভ ডেমো খুলুন")}
             </Link>
             <PrintButton label={tr("Print or save as PDF", "প্রিন্ট বা PDF হিসেবে রাখুন")} />
-          </div>
-          {access.until && (
-            <p className="label-small" style={{ marginTop: 12 }}>
-              {tr(`Available until ${dateOnly(access.until.toISOString(), lang)}.`, `${dateOnly(access.until.toISOString(), lang)} পর্যন্ত দেখা যাবে।`)}
-            </p>
-          )}
-        </div>
-      </section>
+          </>
+        }
+      >
+        {access.until && (
+          <p className="label-small" style={{ marginTop: 8 }}>
+            {tr(`Available until ${dateOnly(access.until.toISOString(), lang)}.`, `${dateOnly(access.until.toISOString(), lang)} পর্যন্ত দেখা যাবে।`)}
+          </p>
+        )}
+      </PageHead>
 
       <LiveStrip live={live} lang={lang} tr={tr} />
 
-      <nav className="card" aria-label={tr("Sections", "অংশ")}>
-        <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))" }}>
-          <SectionLinks heading={tr("Pitch", "পিচ")} items={pitch} />
-          <SectionLinks heading={tr("Technical documentation", "কারিগরি ডকুমেন্টেশন")} items={technical} />
-        </div>
-      </nav>
+      <SectionTabs tabs={tabs} current={view} base="/docs" label={tr("Sections", "অংশ")} />
 
-      <Part heading={tr("Pitch", "পিচ")} items={pitch} />
-      <Part heading={tr("Technical documentation", "কারিগরি ডকুমেন্টেশন")} items={technical} />
-    </div>
+      <div className="doc-rows">
+        {items.map((s) => (
+          <section key={s.id} id={s.id} className="card doc-row prose-doc">
+            <h2>{s.title}</h2>
+            <div>{s.body}</div>
+          </section>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -151,50 +161,6 @@ function NotAvailable({ access, lang, tr }: { access: Exclude<DocsAccess, { open
   );
 }
 
-function SectionLinks({ heading, items }: { heading: string; items: { id: string; title: string }[] }) {
-  return (
-    <div>
-      <div className="label-small" style={{ fontWeight: 600, marginBottom: 6 }}>
-        {heading}
-      </div>
-      <ol style={{ paddingLeft: 18, fontSize: "0.85rem", lineHeight: 1.9 }}>
-        {items.map((s) => (
-          <li key={s.id}>
-            <a href={`#${s.id}`} className="text-link">
-              {s.title}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-function Part({ heading, items }: { heading: string; items: { id: string; title: string; body: ReactNode }[] }) {
-  return (
-    <div className="stack" style={{ gap: 16 }}>
-      <h2 className="headline-small">{heading}</h2>
-      <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))" }}>
-        {items.map((s) => (
-          <section key={s.id} id={s.id} className="card prose-doc" style={{ scrollMarginTop: 96 }}>
-            <h2>{s.title}</h2>
-            {s.body}
-          </section>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="panel">
-      <div className="stat-figure">{value}</div>
-      <div className="label-small">{label}</div>
-    </div>
-  );
-}
-
 const percent = (v: number | null, lang: Lang) => (v === null ? "—" : `${num(v, lang, 1)}%`);
 
 function statusLabel(n: number, tr: Tr) {
@@ -204,19 +170,29 @@ function statusLabel(n: number, tr: Tr) {
 
 function LiveStrip({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) {
   const k = live.kpis;
+  const figures = [
+    { label: tr("Database", "ডেটাবেস"), value: k ? tr("Online", "চালু") : tr("Unavailable", "পাওয়া যাচ্ছে না") },
+    { label: tr("Issues", "সমস্যা"), value: k ? num(k.counts.issues, lang) : "—" },
+    { label: tr("Reports", "রিপোর্ট"), value: k ? num(k.counts.reports, lang) : "—" },
+    { label: tr("Work orders", "কাজের আদেশ"), value: k ? num(k.counts.workOrders, lang) : "—" },
+    { label: tr("Repair photos", "মেরামতের ছবি"), value: k ? num(k.counts.repairProofs, lang) : "—" },
+    { label: tr("Vision models", "ভিশন মডেল"), value: num(live.models.visionChain.length, lang) },
+  ];
   return (
-    <section className="card" aria-label={tr("Live system", "লাইভ সিস্টেম")}>
-      <div className="label-small" style={{ fontWeight: 600, marginBottom: 10 }}>
-        {tr("Live system, read when this page opened", "লাইভ সিস্টেম, পেজ খোলার সময়ের তথ্য")}
+    <section aria-label={tr("Live system, read when this page opened", "লাইভ সিস্টেম, পেজ খোলার সময়ের তথ্য")}>
+      <div className="figure-strip" style={{ ["--cols" as string]: figures.length }}>
+        {figures.map((f) => (
+          <div key={f.label}>
+            <div className="figure-label">{f.label}</div>
+            <div className="figure-value" style={{ fontSize: "1.625rem" }}>
+              {f.value}
+            </div>
+          </div>
+        ))}
       </div>
-      <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
-        <Figure value={k ? tr("Online", "চালু") : tr("Unavailable", "পাওয়া যাচ্ছে না")} label={tr("Database", "ডেটাবেস")} />
-        <Figure value={k ? num(k.counts.issues, lang) : "—"} label={tr("Issues", "সমস্যা")} />
-        <Figure value={k ? num(k.counts.reports, lang) : "—"} label={tr("Reports", "রিপোর্ট")} />
-        <Figure value={k ? num(k.counts.workOrders, lang) : "—"} label={tr("Work orders", "কাজের আদেশ")} />
-        <Figure value={k ? num(k.counts.repairProofs, lang) : "—"} label={tr("Repair photos", "মেরামতের ছবি")} />
-        <Figure value={num(live.models.visionChain.length, lang)} label={tr("Vision models (main + backups)", "ভিশন মডেল (মূল + বিকল্প)")} />
-      </div>
+      <p className="label-small" style={{ marginBottom: 12 }}>
+        {tr("Live system, read when this page opened.", "লাইভ সিস্টেম, পেজ খোলার সময়ের তথ্য।")}
+      </p>
     </section>
   );
 }

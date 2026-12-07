@@ -274,7 +274,7 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
           <MapPin size={14} aria-hidden /> {t.citizen.location}
         </legend>
         {!useDemo && (
-          <p className="body-medium" style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: 6 }}>
+          <p className="body-medium" style={{ fontSize: "0.9375rem", display: "flex", alignItems: "center", gap: 6 }}>
             {(gps.state === "locating" || (gps.state === "gps" && gps.refining)) && (
               <Loader2 size={14} className="animate-spin" aria-hidden style={{ color: "var(--md-primary)" }} />
             )}
@@ -304,7 +304,7 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
               recenterLabel={t.citizen.recenter}
             />
             {manualOn && (
-              <p className="body-medium" style={{ fontSize: "0.85rem", marginTop: 8 }}>
+              <p className="body-medium" style={{ fontSize: "0.9375rem", marginTop: 8 }}>
                 {t.citizen.pickHint}
               </p>
             )}
@@ -319,7 +319,7 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
               <span>
                 <strong>{placeMain}</strong>
                 {placeArea && (
-                  <span className="body-medium" style={{ display: "block", fontSize: "0.85rem" }}>
+                  <span className="body-medium" style={{ display: "block", fontSize: "0.9375rem" }}>
                     {placeArea}
                   </span>
                 )}
@@ -338,7 +338,7 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-link"
-                  style={{ display: "inline-block", marginTop: 4, fontSize: "0.85rem" }}
+                  style={{ display: "inline-block", marginTop: 4, fontSize: "0.9375rem" }}
                 >
                   {t.citizen.checkOnMaps} ↗
                 </a>
@@ -357,7 +357,7 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
                   setPickError(null);
                 }}
                 className="text-link"
-                style={{ fontSize: "0.85rem", background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                style={{ fontSize: "0.9375rem", background: "none", border: "none", padding: 0, cursor: "pointer" }}
               >
                 {t.citizen.useGps}
               </button>
@@ -369,7 +369,7 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
           </div>
         )}
         {roughGps && gps.state === "gps" && (
-          <p className="notice warning" style={{ marginTop: 8, fontSize: "0.85rem" }}>
+          <p className="notice warning" style={{ marginTop: 8, fontSize: "0.9375rem" }}>
             <span>
               {fill(t.citizen.gpsRough, { m: num(Math.round(gps.accuracy), lang), r: num(DUPLICATE_RADIUS_M, lang) })}{" "}
               <button
@@ -394,12 +394,12 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
               requestGps();
             }}
             className="text-link"
-            style={{ fontSize: "0.85rem", background: "none", border: "none", padding: 0, cursor: "pointer" }}
+            style={{ fontSize: "0.9375rem", background: "none", border: "none", padding: 0, cursor: "pointer" }}
           >
             {t.citizen.retryGps}
           </button>
         )}
-        <label className="body-medium" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", marginTop: 8 }}>
+        <label className="body-medium" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.9375rem", marginTop: 8 }}>
           <input type="checkbox" checked={useDemo} onChange={(e) => setUseDemo(e.target.checked)} />
           {t.citizen.useDemo}
         </label>
