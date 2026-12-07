@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
 import { AddOrganisationForm, CreateStaffForm, OrganisationToggle, StaffEditor } from "@/components/admin/admin-forms";
-import { SignInPanel } from "@/components/auth/sign-in-panel";
+import { LoginUnavailable } from "@/components/auth/login-unavailable";
 import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { listOrganisations, listStaffAccounts, type Organisation } from "@/lib/admin";
 import { isAdmin } from "@/lib/auth/permissions";
-import { authConfigured, googleSignInEnabled } from "@/lib/env";
 import { dateOnly } from "@/lib/format";
 import { dict, fill, type Lang } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
@@ -37,15 +36,7 @@ async function AdminView() {
         </div>
       );
     }
-    return (
-      <SignInPanel
-        labels={t.auth}
-        heading={`${t.admin.roleNames.admin} · ${t.auth.title}`}
-        blurb={t.admin.subtitle}
-        enabled={authConfigured()}
-        google={googleSignInEnabled()}
-      />
-    );
+    return <LoginUnavailable lang={lang} title={t.admin.title} />;
   }
 
   return (

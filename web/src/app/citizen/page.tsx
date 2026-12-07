@@ -1,38 +1,29 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { CitizenSignIn } from "@/components/auth/citizen-sign-in";
+import { LoginUnavailable } from "@/components/auth/login-unavailable";
 import { ReportForm } from "@/components/citizen/report-form";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
 import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { dateTime, statusTone } from "@/lib/format";
 import { dict, type Lang } from "@/lib/i18n";
 import { listReportsBy } from "@/lib/issues";
-import { googleSignInEnabled } from "@/lib/env";
 import { getSession } from "@/lib/session";
 
 // The report action runs Gemini + Groq (~10 s); leave headroom on serverless platforms.
 export const maxDuration = 60;
 
-export default function CitizenPage({ searchParams }: PageProps<"/citizen">) {
+export default function CitizenPage() {
   return (
     <Suspense fallback={<AsymmetricSkeleton />}>
-      <CitizenHome searchParams={searchParams} />
+      <CitizenHome />
     </Suspense>
   );
 }
 
-async function CitizenHome({ searchParams }: Pick<PageProps<"/citizen">, "searchParams">) {
-  const [{ lang, account }, query] = await Promise.all([getSession(), searchParams]);
+async function CitizenHome() {
+  const { lang, account } = await getSession();
   const t = dict(lang);
-  if (!account) {
-    return (
-      <CitizenSignIn
-        labels={{ title: t.auth.citizenTitle, intro: t.auth.citizenIntro, google: t.auth.citizenGoogle, unavailable: t.auth.citizenUnavailable, errors: t.auth.errors }}
-        enabled={googleSignInEnabled()}
-        initialError={query.error === "google" ? "google" : null}
-      />
-    );
-  }
+  if (!account) return <LoginUnavailable lang={lang} title={t.roles.citizen} />;
   return (
     <div className="asymmetric-grid">
       <ReportForm t={{ citizen: t.citizen, errors: t.errors }} lang={lang} />

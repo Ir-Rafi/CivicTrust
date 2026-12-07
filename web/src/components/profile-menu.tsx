@@ -1,6 +1,5 @@
 "use client";
 
-import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/actions/auth";
@@ -9,17 +8,16 @@ type MenuLink = { href: string; label: string };
 
 /**
  * The account button in the header. Signed in: initials that open a card with the name, email,
- * role and organisation, the account's own pages and Sign out. Signed out: a Sign in button that
- * offers citizen and staff sign-in.
+ * role and organisation, the account's own pages and Sign out.
  */
 export function ProfileMenu({
   account,
   links,
   labels,
 }: {
-  account: { name: string; email: string | null; role: string; organisation: string | null } | null;
+  account: { name: string; email: string | null; role: string; organisation: string | null };
   links: MenuLink[];
-  labels: { menu: string; signIn: string; signOut: string; signedInAs: string };
+  labels: { menu: string; signOut: string; signedInAs: string };
 }) {
   const [open, setOpen] = useState(false);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -43,30 +41,16 @@ export function ProfileMenu({
 
   return (
     <div className="profile-shell" ref={shellRef}>
-      {account ? (
-        <button
-          type="button"
-          className="profile-avatar"
-          aria-label={`${labels.menu}: ${account.name}`}
-          aria-expanded={open}
-          aria-controls="profile-menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {initials(account.name)}
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="btn btn-tonal btn-sm profile-signin"
-          aria-label={labels.signIn}
-          aria-expanded={open}
-          aria-controls="profile-menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <LogIn size={16} aria-hidden />
-          <span className="profile-signin-text">{labels.signIn}</span>
-        </button>
-      )}
+      <button
+        type="button"
+        className="profile-avatar"
+        aria-label={`${labels.menu}: ${account.name}`}
+        aria-expanded={open}
+        aria-controls="profile-menu"
+        onClick={() => setOpen((v) => !v)}
+      >
+        {initials(account.name)}
+      </button>
       {open && (
         <div id="profile-menu" className="profile-card" role="menu">
           {account && (

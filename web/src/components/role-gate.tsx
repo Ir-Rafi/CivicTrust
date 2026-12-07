@@ -1,8 +1,7 @@
 import { signOut } from "@/app/actions/auth";
-import { SignInPanel } from "@/components/auth/sign-in-panel";
+import { LoginUnavailable } from "@/components/auth/login-unavailable";
 import { RoleLink } from "@/components/role-link";
 import { isStaffRole, type StaffAccount } from "@/lib/auth/permissions";
-import { authConfigured, googleSignInEnabled } from "@/lib/env";
 import { dict, fill, type Lang } from "@/lib/i18n";
 import type { Role } from "@/lib/roles";
 
@@ -41,13 +40,5 @@ export function RoleGate({ role, lang, staff = null }: { role: Role; lang: Lang;
     );
   }
 
-  return (
-    <SignInPanel
-      labels={t.auth}
-      heading={`${t.roles[role]} · ${t.auth.title}`}
-      blurb={`${t.roleBlurb[role]} ${t.auth.intro}`}
-      enabled={authConfigured()}
-      google={googleSignInEnabled()}
-    />
-  );
+  return <LoginUnavailable lang={lang} title={t.roles[role]} />;
 }
