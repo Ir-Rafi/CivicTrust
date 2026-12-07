@@ -27,8 +27,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="bn" className={`${bengali.variable} h-full`}>
-      <body className="flex min-h-full flex-col">
+    // suppressHydrationWarning: browser extensions (Grammarly and others) add attributes to <html> and
+    // <body> before React hydrates. It applies to these two elements' own attributes only.
+    <html lang="bn" className={`${bengali.variable} h-full`} suppressHydrationWarning>
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
         {/* Apply the saved theme before paint so there's no light flash. An explicit ct_theme cookie
             wins; otherwise the CSS prefers-color-scheme media query follows the OS. */}
         <script
