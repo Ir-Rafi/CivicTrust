@@ -3,7 +3,7 @@
 ## Citizen
 
 - [x] Sign in with Google; reports and confirmations linked to the account
-- [ ] Rate the contractor after a confirmed repair — **backend done** (Bayesian rating, Gemini preliminary score, migration, `rateContractor` / `getIssueRating` / `uiRateContractor` / updated scorecards in `web/BACKEND_CONTRACT.md`); **frontend needed** (citizen rating UI, predictive badge & scorecard display); **ML optional** (custom YOLOX/vision score via `recordAiPreliminaryScore`)
+- [x] Rate the contractor after a confirmed repair — rating card on the citizen issue page (1–5 stars, reason required for 1–2 stars, optional comment, phone GPS checked within 100 m, AI estimate vs citizen-backed label) and a rating column on the public contractor scorecards; backend: Bayesian blend, one rating per account per job, 14-day window, contractors refused. Shown live only after a real repair is approved and confirmed
 - [ ] Offline report queue — **backend done** (idempotent `syncQueuedReport` / `uiSyncQueuedReport`, offline freshness & 1-day cache TTL `isOfflineItemExpired` / `OFFLINE_QUEUE_TTL_MS`, migration `20261128140000_offline_report_queue.sql` in `web/BACKEND_CONTRACT.md`); **frontend needed** (IndexedDB queue, auto-prune cache after 1 day, offline capture UI & auto-sync on reconnect)
 
 ## Ward officer
@@ -14,7 +14,7 @@
 
 ## Contractor and NGO
 
-- [ ] "Work started" update
+- [x] "Work started" update — crew "Start work" button on `/contractor` and `/ngo`, new step in the work-order stepper (crew and officer), issue moves to "In progress", public log shows "Repair work started", audit entry `work_started`
 
 ## Public
 

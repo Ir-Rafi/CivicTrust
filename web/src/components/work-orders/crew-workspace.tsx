@@ -4,6 +4,7 @@ import { getMyWorkOrders } from "@/app/contractor/actions";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
 import { DetailPanelSkeleton } from "@/components/skeletons";
 import { RepairUpload } from "@/components/work-orders/repair-upload";
+import { StartWorkButton } from "@/components/work-orders/start-work-button";
 import { PaymentLine, ProofChecks, WorkOrderStepper, WorkOrderSummary } from "@/components/work-orders/work-order-card";
 import type { IssueType } from "@/lib/ai/schemas";
 import { assigneeOf, type StaffAccount } from "@/lib/auth/permissions";
@@ -161,6 +162,13 @@ async function WorkSitePanel({
       <div className="panel">
         <PaymentLine order={order} lang={lang} />
       </div>
+
+      {order.status === "open" && (
+        <div className="panel">
+          <StartWorkButton workOrderId={order.id} labels={{ startWork: t.repair.startWork, startWorkHint: t.repair.startWorkHint }} />
+        </div>
+      )}
+      {order.status === "in_progress" && <p className="notice">{t.repair.started}</p>}
 
       <div className="panel">
         {SUBMITTABLE.includes(order.status) ? (

@@ -2,17 +2,18 @@ import type { RepairProof, WorkOrderDetail } from "@/lib/dashboard";
 import { dateTime, statusTone, taka } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
 
-const STEP_KEYS = ["assigned", "proof", "verify", "citizen", "paid"] as const;
+const STEP_KEYS = ["assigned", "started", "proof", "verify", "citizen", "paid"] as const;
 
-/** Where the job is: assigned → repair photo → AI verification → citizen check → payment. */
+/** Where the job is: assigned → work started → repair photo → AI verification → citizen check → payment. */
 export function WorkOrderStepper({ order, citizenConfirmed, lang }: { order: WorkOrderDetail; citizenConfirmed?: boolean; lang: Lang }) {
   const t = dict(lang);
-  let current = 1;
+  // An open order waits for the crew to start; any later status means work has started.
+  let current = order.status === "open" ? 1 : 2;
   let problem: number | null = null;
-  if (order.status === "rejected") problem = 2;
-  if (order.status === "submitted") current = 2;
-  if (order.status === "approved") current = citizenConfirmed ? 4 : 3;
-  if (order.payment_status === "released") current = 5;
+  if (order.status === "rejected") problem = 3;
+  if (order.status === "submitted") current = 3;
+  if (order.status === "approved") current = citizenConfirmed ? 5 : 4;
+  if (order.payment_status === "released") current = 6;
   return (
     <ol className="stepper">
       {STEP_KEYS.map((k, i) => (

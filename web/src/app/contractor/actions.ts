@@ -5,7 +5,7 @@ import { assigneeOf, canSubmitRepairFor } from "@/lib/auth/permissions";
 import { requireStaff } from "@/lib/auth/server";
 import { expireTags, TAGS } from "@/lib/cache-tags";
 import { db } from "@/lib/supabase/server";
-import { listWorkOrdersForAssignee, submitRepairProof } from "@/lib/workflow";
+import { listWorkOrdersForAssignee, startWork, submitRepairProof } from "@/lib/workflow";
 
 const repairFieldsSchema = z.object({
   workOrderId: z.coerce.number().int().positive(),
@@ -40,6 +40,22 @@ export async function submitRepair(formData: FormData) {
   });
   expireTags(TAGS.issues, TAGS.workOrders, TAGS.repairProofs, TAGS.privacy, TAGS.ratings, TAGS.audit, TAGS.kpis);
   return proof;
+}
+
+/** The signed-in contractor or NGO marks one of its own open work orders as started. */
+export async function startWorkOrder(input: { workOrderId: number }) {
+  const crew = await requireStaff("contractor", "ngo");
+  const workOrderId = z.number().int().positive().parse(input.workOrderId);
+  const { data: order, error } = await db()
+    .from("work_orders")
+    .select("assignee_type, contractor_id, ngo_id")
+    .eq("id", workOrderId)
+    .maybeSingle();
+  if (error) throw new Error(`load work order: ${error.message}`);
+  if (!order || !canSubmitRepairFor(crew, order)) throw new Error("This work order is not assigned to your account.");
+  const res = await startWork({ workOrderId, actorRole: crew.role, actorName: crew.name });
+  expireTags(TAGS.issues, TAGS.workOrders, TAGS.audit, TAGS.kpis);
+  return res;
 }
 
 /** Work orders of the signed-in contractor or NGO; the organisation comes from the account. */

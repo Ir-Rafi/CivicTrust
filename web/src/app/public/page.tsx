@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { BayesianRatingResult } from "@/lib/rating-math";
 import { PageHead, pickView, SectionTabs, ViewIntro, type SectionTab } from "@/components/section-tabs";
 import { CardSkeleton, MetricStripSkeleton, PageSkeleton } from "@/components/skeletons";
 import {
@@ -25,6 +26,7 @@ type Scorecard = {
   rejected_count: number;
   disputed_count: number;
   on_time_rate: number | string | null;
+  rating?: BayesianRatingResult;
 };
 
 const VIEWS = ["problems", "updates", "gallery", "contractors", "areas"] as const;
@@ -119,6 +121,7 @@ async function Scorecards({ lang }: { lang: Lang }) {
                 <th className="num">{t.publicPortal.colRejected}</th>
                 <th className="num">{t.publicPortal.colDisputed}</th>
                 <th className="num">{t.publicPortal.colOnTime}</th>
+                <th className="num">{t.rating.colRating}</th>
               </tr>
             </thead>
             <tbody>
@@ -145,6 +148,18 @@ async function Scorecards({ lang }: { lang: Lang }) {
                       {num(r.disputed_count, lang)}
                     </td>
                     <td className="num">{onTime === null ? <span className="label-small">{t.publicPortal.notDue}</span> : `${num(onTime, lang, 1)}%`}</td>
+                    <td className="num">
+                      {r.rating?.score == null ? (
+                        <span className="label-small">{t.rating.notRated}</span>
+                      ) : (
+                        <>
+                          ★ {num(r.rating.score, lang, 1)}
+                          <span className="label-small" style={{ display: "block" }}>
+                            {lang === "bn" ? r.rating.labelBn : r.rating.labelEn}
+                          </span>
+                        </>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
@@ -283,6 +298,8 @@ function eventLabel(e: PublicEvent, t: Dict): string {
       return t.publicPortal.evReported;
     case "assigned":
       return t.publicPortal.evAssigned;
+    case "started":
+      return t.publicPortal.evStarted;
     case "fixed":
       return e.verified_by === "officer" ? t.publicPortal.evFixedOfficer : t.publicPortal.evFixedAi;
     case "not_accepted":
@@ -299,6 +316,7 @@ function eventLabel(e: PublicEvent, t: Dict): string {
 const EVENT_TONE: Record<PublicEvent["kind"], string> = {
   reported: "moderate",
   assigned: "primary",
+  started: "primary",
   fixed: "verified",
   not_accepted: "critical",
   overdue: "critical",

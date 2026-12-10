@@ -714,6 +714,48 @@ export async function listContractorScorecards(): Promise<ContractorScorecard[]>
   });
 }
 
+const startWorkSchema = z.object({
+  workOrderId: z.number().int().positive(),
+  actorRole: z.enum(["contractor", "ngo"]),
+  actorName: z.string().trim().min(1).max(120),
+});
+
+/**
+ * The assigned crew marks a work order as started, between assignment and the repair photo, so
+ * officers and the public can see progress. Only an open order can start, and only once; the
+ * caller has already checked that the order belongs to the crew's organisation.
+ */
+export async function startWork(input: z.input<typeof startWorkSchema>) {
+  const values = startWorkSchema.parse(input);
+  // Conditional update: two clicks, or a click after the photo was sent, change nothing.
+  const { data: started, error } = await db()
+    .from("work_orders")
+    .update({ status: "in_progress" })
+    .eq("id", values.workOrderId)
+    .eq("status", "open")
+    .select("id, issue_id")
+    .maybeSingle();
+  if (error) throw new Error(`start work: ${error.message}`);
+  if (!started) throw new Error("Work can be marked as started only once, while the job is open.");
+
+  const { error: issueError } = await db()
+    .from("issues")
+    .update({ status: "in_progress" })
+    .eq("id", started.issue_id)
+    .eq("status", "assigned");
+  if (issueError) throw new Error(`update issue: ${issueError.message}`);
+
+  await audit({
+    actorRole: values.actorRole,
+    actorName: values.actorName,
+    action: "work_started",
+    entity: "work_order",
+    entityId: started.id as number,
+    payload: { issue_id: started.issue_id },
+  });
+  return { workOrderId: started.id as number, issueId: started.issue_id as number };
+}
+
 export async function listWorkOrdersForAssignee(input: { contractorId?: number; ngoId?: number; status?: string }) {
   if (!input.contractorId && !input.ngoId) throw new Error("contractorId or ngoId is required");
   let query = db()

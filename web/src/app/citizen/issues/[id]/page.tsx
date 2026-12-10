@@ -1,7 +1,9 @@
 import { AlertTriangle, ArrowLeft, CheckCircle2, Info } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getIssueRating } from "@/app/citizen/actions";
 import { FeedbackForm } from "@/components/citizen/feedback-form";
+import { RatingCard } from "@/components/citizen/rating-card";
 import { SeverityBadge, SeverityBreakdown } from "@/components/issues/severity-breakdown";
 import { StatusTimeline } from "@/components/issues/status-timeline";
 import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
@@ -198,6 +200,33 @@ async function RepairEvidence({ issue, lang, canGiveFeedback }: { issue: IssueDe
       )}
       {issue.status === "fixed" && canGiveFeedback && <FeedbackForm issueId={issue.id} t={t.citizen} />}
       {issue.status === "confirmed" && <p className="notice success">{t.citizen.feedbackThanks}</p>}
+      <Suspense fallback={<CardSkeleton height={140} />}>
+        <RepairRating issueId={issue.id} lang={lang} />
+      </Suspense>
     </div>
+  );
+}
+
+/** The repair's rating (AI estimate blended with citizen stars) and the rating form when the viewer may rate. */
+async function RepairRating({ issueId, lang }: { issueId: number; lang: Lang }) {
+  const t = dict(lang);
+  const summary = await getIssueRating(issueId);
+  if (!summary) return null;
+  const r = summary.rating;
+  return (
+    <RatingCard
+      issueId={issueId}
+      lang={lang}
+      t={t.rating}
+      summary={{
+        score: r.score,
+        citizenCount: r.citizenCount,
+        isPredictive: r.isPredictive,
+        tier: r.tier,
+        label: lang === "bn" ? r.labelBn : r.labelEn,
+        message: lang === "bn" ? r.messageBn : r.messageEn,
+        viewer: summary.viewer,
+      }}
+    />
   );
 }

@@ -23,6 +23,10 @@ test("only approved repairs become 'fixed' events", () => {
   assert.deepEqual(publicEvent("repair_reviewed", { decision: "rejected" }), { kind: "not_accepted" });
 });
 
+test("a crew starting work is a public event", () => {
+  assert.deepEqual(publicEvent("work_started", { issue_id: 16 }), { kind: "started" });
+});
+
 test("internal actions never reach the public log", () => {
   for (const action of ["issue_assessed", "ai_override", "payment_released", "report_rejected", "report_merged", "work_order_cancelled"]) {
     assert.equal(publicEvent(action, {}), null, action);

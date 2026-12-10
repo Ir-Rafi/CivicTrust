@@ -1,7 +1,7 @@
 "use server";
 
 import { rateContractor, submitFeedback, syncQueuedReport, type SyncReportResult } from "@/app/citizen/actions";
-import { submitRepair } from "@/app/contractor/actions";
+import { startWorkOrder, submitRepair } from "@/app/contractor/actions";
 import { offerToHelp } from "@/app/ngo/actions";
 import {
   askAssistant,
@@ -109,4 +109,8 @@ export async function uiDecidePhotoPrivacy(input: Parameters<typeof decidePhotoP
 
 export async function uiRerunPrivacyBlur(input: Parameters<typeof rerunPrivacyBlur>[0]) {
   return attempt(() => rerunPrivacyBlur(input));
+}
+
+export async function uiStartWork(input: Parameters<typeof startWorkOrder>[0]) {
+  return attempt(() => startWorkOrder(input));
 }

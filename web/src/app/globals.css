@@ -1863,3 +1863,42 @@ ol.flow-steps {
     opacity: 0.5;
   }
 }
+
+/* Repair rating (rating-card.tsx): read-only stars and the 1–5 picker. */
+.rating-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--md-outline-variant);
+}
+.rating-stars .on {
+  color: #e8a317;
+  fill: #e8a317;
+}
+.rating-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.rating-picker button {
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--md-outline);
+  cursor: pointer;
+}
+.rating-picker button.on {
+  color: #e8a317;
+}
+.rating-picker button.on svg {
+  fill: #e8a317;
+}
+.rating-picker button:focus-visible {
+  outline: 3px solid var(--md-primary);
+  outline-offset: 2px;
+}
+.rating-picker .label-small {
+  margin-left: 6px;
+}

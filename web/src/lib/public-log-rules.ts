@@ -7,7 +7,7 @@ import type { LocationContext } from "@/lib/severity";
 
 export type PublicStage = "reported" | "assigned" | "fixed" | "confirmed" | "disputed";
 
-export type PublicEventKind = "reported" | "assigned" | "fixed" | "not_accepted" | "overdue" | "disputed" | "confirmed";
+export type PublicEventKind = "reported" | "assigned" | "started" | "fixed" | "not_accepted" | "overdue" | "disputed" | "confirmed";
 
 export type Landmark = { kind: "school" | "hospital"; name: string; distance_m: number };
 
@@ -15,6 +15,7 @@ export type Landmark = { kind: "school" | "hospital"; name: string; distance_m: 
 export const PUBLIC_AUDIT_ACTIONS = [
   "report_submitted",
   "work_order_created",
+  "work_started",
   "repair_proof_submitted",
   "repair_reviewed",
   "work_order_overdue",
@@ -47,6 +48,8 @@ export function publicEvent(action: string, payload: Record<string, unknown> | n
       return { kind: "reported" };
     case "work_order_created":
       return { kind: "assigned" };
+    case "work_started":
+      return { kind: "started" };
     case "repair_proof_submitted":
       // Only an approved photo is news; rejected or unsure attempts are crew/officer business.
       return payload?.verdict === "approved" ? { kind: "fixed", verifiedBy: "ai" } : null;
