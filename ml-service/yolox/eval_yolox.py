@@ -100,7 +100,7 @@ def main() -> None:
     parser.add_argument("--coco-json", type=Path, required=True)
     parser.add_argument("--images-root", type=Path, required=True)
     parser.add_argument("--dataset-name", type=str, required=True)
-    parser.add_argument("--conf", type=float, default=0.25)
+    parser.add_argument("--conf", type=float, default=0.001, help="Low cut-off so mAP covers the full precision-recall curve.")
     parser.add_argument("--nms", type=float, default=0.45)
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()

@@ -78,7 +78,7 @@ def postprocess_yolox(
     *,
     input_size: tuple[int, int] = (416, 416),
     decoded: bool = True,
-    conf_threshold: float = 0.25,
+    conf_threshold: float = 0.20,
     nms_threshold: float = 0.45,
 ) -> list[RoadDamageBox]:
     """Convert YOLOX ONNX output `[1, N, 5 + num_classes]` into normalized NMS-filtered boxes."""
@@ -159,7 +159,7 @@ class YoloxRoadDamageDetector:
         self.model_version: str = str(meta.get("model_version", f"yolox-nano-{self.model_path.stem}"))
         self.model_sha: str = sha256_short(self.model_path)
         self.decoded: bool = bool(meta.get("decode_in_inference", True)) if decoded is None else decoded
-        self.conf_threshold: float = float(meta.get("conf_threshold", 0.25)) if conf_threshold is None else conf_threshold
+        self.conf_threshold: float = float(meta.get("conf_threshold", 0.20)) if conf_threshold is None else conf_threshold
         self.nms_threshold: float = float(meta.get("nms_threshold", 0.45)) if nms_threshold is None else nms_threshold
 
         self._session = ort.InferenceSession(str(self.model_path), providers=["CPUExecutionProvider"])

@@ -12,6 +12,9 @@ import numpy as np
 import onnxruntime as ort
 import torch
 
+# The web app's residual-damage threshold; the service must return boxes down to it.
+RUNTIME_CONF_THRESHOLD = 0.20
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -66,13 +69,14 @@ def main() -> None:
     meta = {
         "model_version": args.version,
         "architecture": "YOLOX-Nano (Apache-2.0)",
-        "dataset": "RDD2022 (CC BY-SA 4.0, outside Bangladesh; Dhaka sample strictly held out)",
+        "dataset": "RDD2022 (licence to be confirmed from the official release before sharing weights; outside Bangladesh; Dhaka sample strictly held out)",
         "mapping_version": "rdd2022_v1",
         "classes": ["road_crack", "pothole"],
         "input_size": [h, w],
         "decode_in_inference": True,
         "preprocessing": {"color": "BGR", "letterbox_pad": 114.0, "scale_0_255": True},
-        "conf_threshold": exp.test_conf,
+        # Runtime cut-off = YOLOX_AFTER_RESIDUAL_CONF (web/src/lib/road-damage-rules.ts).
+        "conf_threshold": RUNTIME_CONF_THRESHOLD,
         "nms_threshold": exp.nmsthre,
         "onnx_sha256": digest,
         "export_parity_max_abs_diff": round(max_diff, 6),

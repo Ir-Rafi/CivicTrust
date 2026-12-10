@@ -197,16 +197,16 @@ async function ModelCard() {
           body: (
             <ul>
               <li>
-                <strong>{en ? "Training & held-out evaluation" : "প্রশিক্ষণ ও হেল্ড-আউট মূল্যায়ন"}:</strong>{" "}
+                <strong>{en ? "Status: not trained yet" : "অবস্থা: এখনো প্রশিক্ষণ হয়নি"}:</strong>{" "}
                 {en
-                  ? "YOLOX-Nano was fine-tuned on RDD2022 road images from outside Bangladesh and evaluated on a held-out Dhaka photo sample. The Dhaka sample was not used for training or threshold tuning."
-                  : "YOLOX-Nano বাংলাদেশের বাইরের RDD2022 রাস্তার ছবিতে ফাইন-টিউন করা হয়েছে এবং আলাদা রাখা ঢাকার ছবির নমুনায় মূল্যায়ন করা হয়েছে। ঢাকার নমুনা প্রশিক্ষণ বা থ্রেশহোল্ড ঠিক করতে ব্যবহার করা হয়নি।"}
+                  ? "The training and evaluation pipeline is built, but no model has been trained yet. The plan: fine-tune YOLOX-Nano on RDD2022 road images from outside Bangladesh, report mAP@0.5 on a held-out RDD2022 test split, then evaluate on a held-out sample of Dhaka photos that is never used for training or threshold tuning. Until a trained model is loaded, the detector stays off or in shadow mode, and no accuracy figures are claimed."
+                  : "প্রশিক্ষণ ও মূল্যায়নের ব্যবস্থা তৈরি, কিন্তু এখনো কোনো মডেল প্রশিক্ষণ দেওয়া হয়নি। পরিকল্পনা: বাংলাদেশের বাইরের RDD2022 রাস্তার ছবিতে YOLOX-Nano ফাইন-টিউন করা, আলাদা রাখা RDD2022 টেস্ট অংশে mAP@0.5 জানানো, তারপর ঢাকার আলাদা রাখা ছবির নমুনায় মূল্যায়ন করা, যা প্রশিক্ষণ বা থ্রেশহোল্ড ঠিক করতে কখনো ব্যবহার হয় না। প্রশিক্ষিত মডেল চালু না হওয়া পর্যন্ত শনাক্তকারী বন্ধ বা শ্যাডো মোডে থাকে, এবং কোনো নির্ভুলতার দাবি করা হয় না।"}
               </li>
               <li>
                 <strong>{en ? "Scope, mapping & licences" : "পরিধি, ম্যাপিং ও লাইসেন্স"}:</strong>{" "}
                 {en
-                  ? "Runs in the external ONNX inference service (no database write access) for potholes and road cracks only (RDD2022 D00/D10/D20 → road_crack, D40 → pothole; Gemini handles other civic types). Architecture: Megvii YOLOX-Nano (Apache-2.0). Dataset attribution: RDD2022 (IEEE BigData CRDDC 2022, CC BY-SA 4.0 — Japan, India, Czech, Norway, United States, China)."
-                  : "শুধু গর্ত ও রাস্তার ফাটলের জন্য বাইরের ONNX সার্ভিসে চলে (ডেটাবেস লেখার ক্ষমতা নেই; RDD2022 D00/D10/D20 → road_crack, D40 → pothole; অন্য ধরন জেমিনি দেখে)। আর্কিটেকচার: Megvii YOLOX-Nano (Apache-2.0)। ডেটাসেট: RDD2022 (CC BY-SA 4.0)।"}{" "}
+                  ? "Runs in the external ONNX inference service (no database write access) for potholes and road cracks only (RDD2022 D00/D10/D20 → road_crack, D40 → pothole; Gemini handles other civic types). Architecture: Megvii YOLOX-Nano (Apache-2.0). Dataset: RDD2022 (IEEE BigData CRDDC 2022 — Japan, India, Czech Republic, Norway, United States, China). Its official figshare record states no licence, so the terms are being confirmed with the dataset authors before any trained weights are shared."
+                  : "শুধু গর্ত ও রাস্তার ফাটলের জন্য বাইরের ONNX সার্ভিসে চলে (ডেটাবেস লেখার ক্ষমতা নেই; RDD2022 D00/D10/D20 → road_crack, D40 → pothole; অন্য ধরন জেমিনি দেখে)। আর্কিটেকচার: Megvii YOLOX-Nano (Apache-2.0)। ডেটাসেট: RDD2022 (IEEE BigData CRDDC 2022)। এর অফিশিয়াল figshare রেকর্ডে কোনো লাইসেন্স উল্লেখ নেই, তাই প্রশিক্ষিত মডেল শেয়ার করার আগে ডেটাসেটের লেখকদের কাছ থেকে শর্ত নিশ্চিত করা হচ্ছে।"}{" "}
                 <strong>{en ? "Current mode" : "বর্তমান মোড"}:</strong> <code>{rd.mode}</code>.
               </li>
               <li>

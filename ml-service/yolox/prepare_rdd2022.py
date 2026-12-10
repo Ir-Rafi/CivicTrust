@@ -282,7 +282,7 @@ def prepare_rdd2022(
     stats = {
         "mapping_version": MAPPING_VERSION,
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "dataset_licence": "CC BY-SA 4.0 (RDD2022 / IEEE BigData CRDDC 2022 — verify official Figshare 21431547 release)",
+        "dataset_licence": "To be confirmed: the official figshare record (10.6084/m9.figshare.21431547) states no licence",
         "split_rule": (
             f"gap-based connected components (max_frame_gap={max_frame_gap}) or contiguous chronological split "
             f"with boundary_guard={boundary_guard} per (country, prefix); "

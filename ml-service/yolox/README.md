@@ -2,7 +2,7 @@
 
 ## Dataset Attribution & Licence
 - **Training/Validation/Test Dataset**: **RDD2022** (Road Damage Dataset 2022, released through IEEE BigData CRDDC 2022 — Arya et al., *sekilab/RoadDamageDetector*, Figshare `21431547`).
-  - Licence: **CC BY-SA 4.0** (verify exact sub-release terms on the official Figshare record before redistributing weights or derived data).
+  - Licence: **to be confirmed.** The official figshare record (DOI 10.6084/m9.figshare.21431547) states no licence, and the authors' GitHub licence (MIT) covers their code, not the images. Confirm the terms with the dataset authors before sharing trained weights or derived data.
   - Source countries in full release: Japan, India, Czech, Norway, United States, China_MotorBike, China_Drone.
 - **Model Architecture**: **YOLOX-Nano** (`Megvii-BaseDetection/YOLOX`, **Apache-2.0** licence).
 - **Held-out Local Evaluation**: 30–60 consented Dhaka photos (Stream B). **Never** used for training, early stopping, or threshold tuning.
@@ -27,6 +27,7 @@ python yolox/prepare_rdd2022.py \
 This validates every XML annotation and bounding box, preserves source labels, splits by gap-based connected sequence components (or contiguous chronological blocks with a `±10`-frame boundary guard buffer for dense country numbering) so near-consecutive frames never leak across splits, materializes `train2017/`, `val2017/`, `test2017/` symlinks (pass `--copy-images` if symlinks are unsupported), and writes `annotations/instances_{train,val,test}.json` plus `split_manifest.json`.
 
 ### 2. Fine-Tune YOLOX-Nano (GPU / Colab / Cloud VM)
+Easiest: open `train_rdd2022_colab.ipynb` in Colab (T4 GPU). It runs steps 1–4 with checkpoints on Google Drive. The commands below are the same steps by hand.
 ```bash
 pip install -r yolox/requirements-train.txt
 git clone https://github.com/Megvii-BaseDetection/YOLOX.git /tmp/YOLOX

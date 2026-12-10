@@ -34,7 +34,9 @@ ROAD_DAMAGE_MODEL_PATH = Path(
 )
 FACE_SCORE_THRESHOLD = float(os.getenv("FACE_SCORE_THRESHOLD", "0.45"))
 PLATE_SCORE_THRESHOLD = float(os.getenv("PLATE_SCORE_THRESHOLD", "0.35"))
-ROAD_DAMAGE_CONF_THRESHOLD = float(os.getenv("ROAD_DAMAGE_CONF_THRESHOLD", "0.25"))
+# Must not exceed YOLOX_AFTER_RESIDUAL_CONF in web/src/lib/road-damage-rules.ts: the web app decides
+# "residual damage" from 0.20, so the service has to return boxes down to 0.20 (a web test checks this).
+ROAD_DAMAGE_CONF_THRESHOLD = float(os.getenv("ROAD_DAMAGE_CONF_THRESHOLD", "0.20"))
 ROAD_DAMAGE_NMS_THRESHOLD = float(os.getenv("ROAD_DAMAGE_NMS_THRESHOLD", "0.45"))
 BOX_PADDING_RATIO = float(os.getenv("BOX_PADDING_RATIO", "0.14"))
 ML_SERVICE_TOKEN = os.getenv("ML_SERVICE_TOKEN", "").strip()

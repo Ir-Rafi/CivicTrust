@@ -6,6 +6,8 @@ import {
   resolveDisplayedRoadDamage,
   shouldShowRoadDamageBoxes,
   type RoadDamageDetectionResult,
+  YOLOX_AFTER_RESIDUAL_CONF,
+  YOLOX_BEFORE_MIN_CONF,
 } from "@/lib/road-damage-rules";
 
 const okBox = (class_name: "pothole" | "road_crack", confidence: number): RoadDamageDetectionResult => ({
@@ -189,4 +191,18 @@ describe("resolveDisplayedRoadDamage", () => {
     assert.equal(res.boxes.length, 1);
     assert.equal(shouldShowRoadDamageBoxes(res.mode, res.boxes), true);
   });
+});
+
+it("the ML service returns detections down to the residual threshold this rule uses", async () => {
+  // The service drops boxes below its own cut-off. If that were above YOLOX_AFTER_RESIDUAL_CONF,
+  // faint leftover damage could never reach the rule and a road repair could be approved wrongly.
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const root = join(process.cwd(), "..", "ml-service");
+  const service = readFileSync(join(root, "app", "main.py"), "utf8");
+  const serviceDefault = Number(/ROAD_DAMAGE_CONF_THRESHOLD", "([\d.]+)"/.exec(service)?.[1]);
+  const exported = Number(/RUNTIME_CONF_THRESHOLD = ([\d.]+)/.exec(readFileSync(join(root, "yolox", "export_and_verify_onnx.py"), "utf8"))?.[1]);
+  assert.equal(serviceDefault, YOLOX_AFTER_RESIDUAL_CONF);
+  assert.equal(exported, YOLOX_AFTER_RESIDUAL_CONF);
+  assert.ok(YOLOX_AFTER_RESIDUAL_CONF < YOLOX_BEFORE_MIN_CONF);
 });

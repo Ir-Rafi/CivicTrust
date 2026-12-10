@@ -200,3 +200,17 @@ def test_compute_ap50_perfect_and_fp() -> None:
     assert res["ap50"] == 1.0
     assert res["precision"] == 1.0
     assert res["recall"] == 1.0
+
+
+def test_runtime_threshold_reaches_the_web_residual_threshold():
+    """The web rule treats after-photo boxes from 0.20 as residual damage, so 0.20 boxes must come back."""
+    import inspect
+
+    from app import main as service
+
+    assert service.ROAD_DAMAGE_CONF_THRESHOLD <= 0.20
+    assert inspect.signature(postprocess_yolox).parameters["conf_threshold"].default <= 0.20
+    raw = np.array([[[208.0, 156.0, 100.0, 80.0, 0.5, 0.0, 0.42]]], dtype=np.float32)  # pothole conf = 0.21
+    _, ratio = preprocess_yolox(np.zeros((480, 640, 3), dtype=np.uint8))
+    boxes = postprocess_yolox(raw, orig_shape=(480, 640), ratio=ratio, decoded=True)
+    assert len(boxes) == 1 and boxes[0].class_name == "pothole"

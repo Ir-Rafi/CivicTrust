@@ -36,9 +36,11 @@ class Exp(BaseExp):
         self.warmup_epochs = 5
         self.no_aug_epochs = 10
         self.eval_interval = 5
-        self.test_conf = 0.25
+        # Low cut-off for mAP during training evaluation; the runtime cut-off is set at export (0.20).
+        self.test_conf = 0.01
         self.nmsthre = 0.45
         self.exp_name = "yolox_rdd2022_exp"
+        self.output_dir = os.environ.get("YOLOX_OUTPUT_DIR", "./YOLOX_outputs")
 
     def get_model(self):
         import torch.nn as nn
