@@ -4,7 +4,7 @@
 
 - [x] Sign in with Google; reports and confirmations linked to the account
 - [x] Rate the contractor after a confirmed repair — rating card on the citizen issue page (1–5 stars, reason required for 1–2 stars, optional comment, phone GPS checked within 100 m, AI estimate vs citizen-backed label) and a rating column on the public contractor scorecards; backend: Bayesian blend, one rating per account per job, 14-day window, contractors refused. Shown live only after a real repair is approved and confirmed
-- [ ] Offline report queue — **backend done** (idempotent `syncQueuedReport` / `uiSyncQueuedReport`, offline freshness & 1-day cache TTL `isOfflineItemExpired` / `OFFLINE_QUEUE_TTL_MS`, migration `20261128140000_offline_report_queue.sql` in `web/BACKEND_CONTRACT.md`); **frontend needed** (IndexedDB queue, auto-prune cache after 1 day, offline capture UI & auto-sync on reconnect)
+- [x] Offline report queue — with no connection, the report form saves the report on the phone (IndexedDB, tied to the signed-in account, only while the photo is under 30 minutes old); a "Waiting to send" panel on `/citizen` lists saved reports, sends them automatically when the connection returns and once a minute while any wait, and removes them when sent, finally refused (with the reason) or older than 24 hours. Backend: idempotent `syncQueuedReport` (no duplicates). Tested in a browser (offline save, reconnect, 24-hour cleanup). Limit: without a service worker the app must already be open; it cannot start with no connection
 
 ## Ward officer
 

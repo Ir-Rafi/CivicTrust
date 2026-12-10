@@ -8,6 +8,8 @@ import {
   checkReportFreshness,
   isOfflineItemExpired,
   isRetryableSyncError,
+  canQueueReport,
+  queueActionFor,
 } from "./offline-report-rules";
 
 const now = new Date("2026-11-28T15:00:00Z").getTime();
@@ -91,4 +93,21 @@ test("isRetryableSyncError marks transient failures retryable and permanent reje
   for (const code of ["too_old", "bad_file", "not_civic", "outside_area", "sign_in"] as const) {
     assert.equal(isRetryableSyncError(code), false, code);
   }
+});
+
+test("queueActionFor: keep on temporary failures, remove when sent or finally refused", () => {
+  assert.equal(queueActionFor({ ok: true }), "sent");
+  assert.equal(queueActionFor("network_error"), "retry");
+  assert.equal(queueActionFor({ ok: false, retryable: true, error: "ai_busy" }), "retry");
+  assert.equal(queueActionFor({ ok: false, retryable: false, error: "sign_in" }), "retry");
+  assert.equal(queueActionFor({ ok: false, retryable: false, error: "too_old" }), "drop");
+  assert.equal(queueActionFor({ ok: false, retryable: false, error: "not_civic" }), "drop");
+  assert.equal(queueActionFor({ ok: false, retryable: false, error: "outside_area" }), "drop");
+});
+
+test("canQueueReport: only photos still within 30 minutes (demo locations always)", () => {
+  const now = Date.parse("2026-12-11T10:00:00Z");
+  assert.equal(canQueueReport({ capturedAt: now - 10 * 60_000, locationSource: "gps", nowMs: now }), true);
+  assert.equal(canQueueReport({ capturedAt: now - 31 * 60_000, locationSource: "gps", nowMs: now }), false);
+  assert.equal(canQueueReport({ capturedAt: now - 31 * 60_000, locationSource: "demo", nowMs: now }), true);
 });

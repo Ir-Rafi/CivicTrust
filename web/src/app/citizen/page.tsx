@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoginUnavailable } from "@/components/auth/login-unavailable";
+import { OfflineQueuePanel } from "@/components/citizen/offline-queue-panel";
 import { ReportForm } from "@/components/citizen/report-form";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
 import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
@@ -26,7 +27,7 @@ async function CitizenHome() {
   if (!account) return <LoginUnavailable lang={lang} title={t.roles.citizen} />;
   return (
     <div className="asymmetric-grid">
-      <ReportForm t={{ citizen: t.citizen, errors: t.errors }} lang={lang} />
+      <ReportForm t={{ citizen: t.citizen, errors: t.errors }} lang={lang} accountId={account.userId} />
       <section className="card card-high">
         <div className="eyebrow" style={{ marginBottom: 4 }}>
           {t.citizen.myReports}
@@ -34,6 +35,7 @@ async function CitizenHome() {
         <p className="label-small" style={{ marginBottom: 12 }}>
           {t.auth.signedInAs}: {account.name}
         </p>
+        <OfflineQueuePanel accountId={account.userId} lang={lang} t={{ citizen: t.citizen, errors: t.errors }} />
         <Suspense fallback={<CardSkeleton height={180} />}>
           <MyReports lang={lang} userId={account.userId} />
         </Suspense>

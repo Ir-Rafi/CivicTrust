@@ -7,6 +7,8 @@ import { AnalysisProgress } from "@/components/citizen/analysis-progress";
 import { LocationMapLazy } from "@/components/citizen/location-map-lazy";
 import { DUPLICATE_RADIUS_M, GPS_REFINE_MS, GPS_TARGET_ACCURACY_M, googleMapsUrl, gpsQuality, insidePilot } from "@/lib/geo";
 import { prepareImage } from "@/lib/image";
+import { offlineQueueSupported, queueReport, type QueuedFields } from "@/lib/offline-queue";
+import { canQueueReport } from "@/lib/offline-report-rules";
 import { fill, num, type Dict, type Lang } from "@/lib/i18n";
 import type { PlaceDescription } from "@/lib/location";
 import { placeLines } from "@/lib/place-name";
@@ -29,13 +31,15 @@ type Location =
 
 const noopSubscribe = () => () => {};
 
-export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; lang: Lang }) {
+/** `accountId` lets a report be saved on the phone (for that account only) when there is no connection. */
+export function ReportForm({ t, lang, accountId }: { t: Pick<Dict, "citizen" | "errors">; lang: Lang; accountId?: string }) {
   const [state, formAction, pending] = useActionState<ReportFormState, FormData>(submitReport, null);
   const [photo, setPhoto] = useState<{ blob: Blob; preview: string; capturedAt: number } | null>(null);
   const [location, setLocation] = useState<Location>({ state: "locating" });
   const [useDemo, setUseDemo] = useState(false);
   const [demoSpot, setDemoSpot] = useState<string>(DEMO_SPOTS[0].id);
   const [clientError, setClientError] = useState<string | null>(null);
+  const [offlineSaved, setOfflineSaved] = useState(false);
   const [place, setPlace] = useState<{ key: string; value: PlaceDescription | null } | null>(null);
   // Manual selection: the alternative to GPS when the fix isn't exact (indoors, laptop).
   const [manual, setManual] = useState(false);
@@ -204,6 +208,29 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
       fd.set("gpsAccuracy", String(gps.accuracy));
     }
     setClientError(null);
+    setOfflineSaved(false);
+    // No connection: keep the report on this phone; it is sent when the connection returns.
+    if (!navigator.onLine && accountId && offlineQueueSupported()) {
+      const source = coords.source as QueuedFields["locationSource"];
+      if (!canQueueReport({ capturedAt: photo.capturedAt, locationSource: source })) return setClientError(t.errors.tooOld);
+      const fields: QueuedFields = {
+        lat: String(coords.lat),
+        lng: String(coords.lng),
+        accuracy: coords.accuracy,
+        capturedAt: new Date(photo.capturedAt).toISOString(),
+        locationSource: source,
+        ...(coords.source === "pin" && gps.state === "gps"
+          ? { gpsLat: String(gps.lat), gpsLng: String(gps.lng), gpsAccuracy: String(gps.accuracy) }
+          : {}),
+      };
+      queueReport({ clientReportId: crypto.randomUUID(), accountId, queuedAt: new Date().toISOString(), photo: photo.blob, fields })
+        .then(() => {
+          setOfflineSaved(true);
+          setPhoto(null);
+        })
+        .catch(() => setClientError(t.errors.generic));
+      return;
+    }
     startTransition(() => formAction(fd));
   }
 
@@ -419,6 +446,11 @@ export function ReportForm({ t, lang }: { t: Pick<Dict, "citizen" | "errors">; l
         )}
       </fieldset>
 
+      {offlineSaved && (
+        <p role="status" className="notice success" style={{ marginBottom: 16 }}>
+          {t.citizen.offlineSaved}
+        </p>
+      )}
       {error && (
         <p role="alert" className="notice error" style={{ marginBottom: 16 }}>
           <span>

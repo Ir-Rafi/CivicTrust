@@ -74,3 +74,25 @@ export function isOfflineItemExpired(queuedAt: Date | string | number, nowMs = D
 export function isRetryableSyncError(code: SyncErrorCode): boolean {
   return code === "ai_busy" || code === "generic";
 }
+
+/** What the phone does with a queued report after one send attempt. */
+export type QueueAction = "sent" | "retry" | "drop";
+
+/**
+ * Sent (or already sent): remove it. A temporary failure, no connection or a signed-out session:
+ * keep it for the next try. A final answer from the server (too old, not a civic problem, outside
+ * the pilot area, unreadable photo): remove it and tell the citizen why.
+ */
+export function queueActionFor(result: { ok: true } | { ok: false; retryable: boolean; error: SyncErrorCode } | "network_error"): QueueAction {
+  if (result === "network_error") return "retry";
+  if (result.ok) return "sent";
+  if (result.error === "sign_in") return "retry";
+  return result.retryable ? "retry" : "drop";
+}
+
+/** A report can be saved for later only while its photo is still fresh enough to send (30 min). */
+export function canQueueReport(input: { capturedAt: number; locationSource: "gps" | "demo" | "pin"; nowMs?: number }): boolean {
+  if (input.locationSource === "demo") return true;
+  const ageMs = (input.nowMs ?? Date.now()) - input.capturedAt;
+  return ageMs <= MAX_PHOTO_AGE_MINUTES * 60_000 && ageMs >= -CLOCK_SKEW_MS;
+}
