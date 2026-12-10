@@ -4,17 +4,23 @@ import { Agent } from "@mastra/core/agent";
 import { groqEnv, groqKeys } from "@/lib/env";
 import {
   ASK_TIMEOUT_MS,
+  banglaShare,
+  enforceCitations,
+  idsFromToolResults,
   isMalformedToolCall,
   isRateLimit,
   MAX_MALFORMED_RETRIES,
   MAX_PROVIDER_RETRIES,
   MAX_RATE_LIMIT_WAIT_MS,
   MAX_STEPS,
+  MIN_BANGLA_SHARE,
   plainAnswer,
   replyLanguage,
   retryDelayMs,
   shouldTryNextKey,
+  toBanglaAnswer,
   toolsUsed,
+  UNVERIFIED_ANSWER,
 } from "./rules";
 import { assistantTools } from "./tools";
 
@@ -42,6 +48,13 @@ const LANGUAGE = {
   bn: "বাংলায় উত্তর দিন: চলিত ভাষা, বাংলা অঙ্ক। আইডি (#CT-16, WO-17) আর নাম যেমন আছে তেমন রাখুন।",
 };
 
+// Used once when a Bangla answer came back mostly in English.
+const STRICT_BANGLA =
+  "আগের উত্তরে ইংরেজি মিশে ছিল। পুরো উত্তর বাংলায় লিখুন: অবস্থা, হার ও ব্যাখ্যাও বাংলায়। শুধু আইডি (#CT-16, WO-17) আর রাস্তা বা প্রতিষ্ঠানের নাম যেমন আছে তেমন রাখুন।";
+
+/** Time a second, stricter Bangla attempt needs; without it the first answer is kept. */
+const LANGUAGE_RETRY_MIN_MS = 15_000;
+
 let cursor = 0;
 
 /**
@@ -57,11 +70,11 @@ const groqFetch: typeof fetch = async (input, init) => {
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 };
 
-function agentFor(apiKey: string, lang: "bn" | "en") {
+function agentFor(apiKey: string, lang: "bn" | "en", strictBangla = false) {
   return new Agent({
     id: "civictrust-officer-assistant",
     name: "Ask CivicTrust",
-    instructions: `${INSTRUCTIONS}\n${LANGUAGE[lang]}`,
+    instructions: `${INSTRUCTIONS}\n${LANGUAGE[lang]}${strictBangla ? `\n${STRICT_BANGLA}` : ""}`,
     model: createGroq({ apiKey, fetch: groqFetch })(groqEnv().GROQ_TEXT_MODEL),
     tools: assistantTools,
     // Mastra's default error processors retry a failed call on the same key with fixed waits
@@ -70,7 +83,17 @@ function agentFor(apiKey: string, lang: "bn" | "en") {
   });
 }
 
-export type AssistantAnswer = { answer: string; tools: string[]; ms: number; model: string; lang: "bn" | "en" };
+export type AssistantAnswer = {
+  answer: string;
+  tools: string[];
+  ms: number;
+  model: string;
+  lang: "bn" | "en";
+  /** Issue and work-order numbers the model cited but the tools never returned; their lines were removed. */
+  removedIds: string[];
+  /** Share of Bangla letters in a Bangla answer (1 for English answers). */
+  banglaShare: number;
+};
 
 /**
  * Answer one officer question. A tool call with a missing field is asked again (nothing ran).
@@ -87,18 +110,40 @@ export async function askCivicTrust(question: string): Promise<AssistantAnswer> 
   let keyTries = 0;
   let serverRetries = 0;
   let malformedRetries = 0;
+  let strictBangla = false;
   let lastError: unknown;
   for (;;) {
     const key = keys[(first + keyTries) % keys.length];
     try {
-      const result = await agentFor(key, lang).generate(question, {
+      const result = await agentFor(key, lang, strictBangla).generate(question, {
         maxSteps: MAX_STEPS,
         abortSignal: signal,
         modelSettings: { maxRetries: 0 },
       });
-      const answer = plainAnswer(result.text);
-      if (!answer) throw new Error("The assistant returned no answer.");
-      return { answer, tools: toolsUsed(result.steps ?? []), ms: Date.now() - started, model: groqEnv().GROQ_TEXT_MODEL, lang };
+      const raw = plainAnswer(result.text);
+      if (!raw) throw new Error("The assistant returned no answer.");
+      const steps = result.steps ?? [];
+      // Every cited #CT-/WO- number must be one the tools returned in this answer.
+      const cited = enforceCitations(raw, idsFromToolResults(steps));
+      let answer = cited.answer || UNVERIFIED_ANSWER[lang];
+      let share = 1;
+      if (lang === "bn") {
+        answer = toBanglaAnswer(answer);
+        share = banglaShare(answer);
+        if (share < MIN_BANGLA_SHARE && !strictBangla && ASK_TIMEOUT_MS - (Date.now() - started) > LANGUAGE_RETRY_MIN_MS) {
+          strictBangla = true;
+          continue;
+        }
+      }
+      return {
+        answer,
+        tools: toolsUsed(steps),
+        ms: Date.now() - started,
+        model: groqEnv().GROQ_TEXT_MODEL,
+        lang,
+        removedIds: cited.removed,
+        banglaShare: Math.round(share * 100) / 100,
+      };
     } catch (e) {
       lastError = e;
       if (signal.aborted) break;

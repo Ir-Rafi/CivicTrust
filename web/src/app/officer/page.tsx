@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { DamageBoxPhoto } from "@/components/issues/damage-box-photo";
 import { SeverityBadge, SeverityBreakdown } from "@/components/issues/severity-breakdown";
+import { AccountabilityView } from "@/components/officer/accountability-view";
+import { requestTime } from "@/lib/accountability";
 import { AssistantPanel } from "@/components/officer/assistant-panel";
 import { OfficerQueue } from "@/components/officer/officer-queue";
 import { AssignForm, OverrideForm, ReleaseButton, ReviewForm } from "@/components/officer/officer-forms";
@@ -14,6 +16,7 @@ import {
   cachedHotspots,
   cachedOfficerQueueSummary,
   cachedOrderFlagEntries,
+  cachedAccountabilityData,
   cachedPrivacyReviewQueue,
 } from "@/lib/cached-reads";
 import { listIssueWorkOrders } from "@/lib/dashboard";
@@ -46,6 +49,7 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
   const tabs: SectionTab<OfficerView>[] = [
     { id: "queue", label: t.officer.tabQueue },
     { id: "map", label: t.officer.tabMap },
+    { id: "accountability", label: t.officer.tabAccountability },
     { id: "privacy", label: t.officer.tabPrivacy },
     { id: "assistant", label: t.officer.tabAssistant },
   ];
@@ -64,6 +68,11 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
       {view === "privacy" && (
         <Suspense fallback={<CardSkeleton height={240} />}>
           <PrivacyReviewSection lang={lang} />
+        </Suspense>
+      )}
+      {view === "accountability" && (
+        <Suspense fallback={<CardSkeleton height={320} />}>
+          <AccountabilitySection lang={lang} />
         </Suspense>
       )}
       {view === "assistant" && <AssistantPanel t={t.assistant} />}
@@ -88,6 +97,11 @@ async function QueueView({ view, selectedId, lang }: { view: "queue" | "map"; se
       )}
     </OfficerQueue>
   );
+}
+
+async function AccountabilitySection({ lang }: { lang: Lang }) {
+  const [data, nowMs] = await Promise.all([cachedAccountabilityData(), requestTime()]);
+  return <AccountabilityView data={data} nowMs={nowMs} lang={lang} t={dict(lang)} />;
 }
 
 async function PrivacyReviewSection({ lang }: { lang: Lang }) {

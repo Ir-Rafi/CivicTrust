@@ -4,6 +4,7 @@ import { PageHead, pickView, SectionTabs, ViewIntro, type SectionTab } from "@/c
 import { CardSkeleton, MetricStripSkeleton, PageSkeleton } from "@/components/skeletons";
 import {
   cachedContractorScorecards,
+  cachedFlagCounts,
   cachedIssueTotals,
   cachedPaymentSummary,
   cachedPublicIssues,
@@ -104,7 +105,7 @@ async function Headline({ lang }: { lang: Lang }) {
 
 async function Scorecards({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const rows = (await cachedContractorScorecards()) as Scorecard[];
+  const [rows, flagCounts] = (await Promise.all([cachedContractorScorecards(), cachedFlagCounts()])) as [Scorecard[], Record<string, number>];
   return (
     <section>
       <ViewIntro title={t.publicPortal.scorecards} note={t.publicPortal.scorecardsNote} />
@@ -122,6 +123,7 @@ async function Scorecards({ lang }: { lang: Lang }) {
                 <th className="num">{t.publicPortal.colDisputed}</th>
                 <th className="num">{t.publicPortal.colOnTime}</th>
                 <th className="num">{t.rating.colRating}</th>
+                <th className="num">{t.accountability.publicFlags}</th>
               </tr>
             </thead>
             <tbody>
@@ -159,6 +161,9 @@ async function Scorecards({ lang }: { lang: Lang }) {
                           </span>
                         </>
                       )}
+                    </td>
+                    <td className="num" style={{ color: flagCounts[`contractor:${r.contractor_id}`] ? "var(--md-error)" : undefined }}>
+                      {num(flagCounts[`contractor:${r.contractor_id}`] ?? 0, lang)}
                     </td>
                   </tr>
                 );

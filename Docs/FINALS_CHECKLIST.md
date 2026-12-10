@@ -9,8 +9,8 @@
 ## Ward officer
 
 - [x] Map clustering and hotspot heatmap
-- [ ] Accountability graph with repeat-failure flags
-- [ ] Assistant: issue and work-order numbers checked against tool results; fully Bangla answers
+- [x] Accountability graph with repeat-failure flags — officer tab "Accountability": layered graph (area → issue → work order with payment status → contractor/NGO, flagged parts in red, issues open on click) and the four published rules from the team minutes, with evidence and links: repeat failure (new report within 100 m on the same road within 90 days of an approved repair), high rejection (2× pilot-area average, 5+ jobs), paid then disputed, often late (30%+ of 5+ due jobs). Public contractor scorecards show the open flag count. Rules unit-tested (`src/lib/accountability-rules.test.ts`); no flags yet with 3 work orders
+- [x] Assistant: issue and work-order numbers checked against tool results; fully Bangla answers — checked in code (`src/lib/agent/rules.ts`): any line citing a #CT-/WO- number the tools did not return is removed; Bangla answers get Bangla statuses and digits, with one stricter retry if still mostly English; fixed test set `pnpm eval:assistant` (14 Bangla/English questions incl. unknown ID, write and private-data requests): 14 of 14 passed on 10 Dec, 1–6 s per answer
 
 ## Contractor and NGO
 

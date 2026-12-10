@@ -106,7 +106,15 @@ export async function askAssistant(input: { question: string }) {
     actorName: officer.name,
     action: "assistant_question",
     entity: "assistant",
-    payload: { question: checked.question, tools: result.tools, ms: result.ms, model: result.model, lang: result.lang },
+    payload: {
+      question: checked.question,
+      tools: result.tools,
+      ms: result.ms,
+      model: result.model,
+      lang: result.lang,
+      removed_ids: result.removedIds,
+      bangla_share: result.banglaShare,
+    },
   });
   return result;
 }

@@ -94,3 +94,130 @@ export function retryDelayMs(e: unknown): number | undefined {
   const m = /try again in (?:(\d+)m)?(\d+(?:\.\d+)?)s/i.exec(message);
   return m ? Math.ceil((Number(m[1] ?? 0) * 60 + Number(m[2])) * 1000) : undefined;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Answer checks done in code, not left to the model: every cited issue (#CT-n) and work order
+// (WO-n) must be one the tools returned, and a Bangla question gets a fully Bangla answer.
+
+export type AllowedIds = { issues: Set<number>; workOrders: Set<number> };
+type ToolResultStep = { toolResults?: { payload?: { toolName?: string; result?: unknown } }[] };
+
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+const toAsciiDigits = (s: string) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
+const toBanglaDigits = (s: string) => s.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+
+/** Issue and work-order numbers the tools returned in this answer's steps. */
+export function idsFromToolResults(steps: ToolResultStep[]): AllowedIds {
+  const allowed: AllowedIds = { issues: new Set(), workOrders: new Set() };
+  const addInt = (set: Set<number>, v: unknown) => {
+    if (typeof v === "number" && Number.isInteger(v) && v > 0) set.add(v);
+  };
+  const walk = (value: unknown, parentKey: string | null) => {
+    if (Array.isArray(value)) return value.forEach((v) => walk(v, parentKey));
+    if (!value || typeof value !== "object") return;
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (k === "issue_id") addInt(allowed.issues, v);
+      else if (k === "work_order_id") addInt(allowed.workOrders, v);
+      // list_issues returns { issues: [{ id, ... }] }: there `id` is an issue number.
+      else if (k === "id" && parentKey === "issues") addInt(allowed.issues, v);
+      else walk(v, k);
+    }
+  };
+  for (const step of steps) for (const r of step.toolResults ?? []) walk(r.payload?.result, null);
+  return allowed;
+}
+
+const ID_PATTERN = /#?(CT|WO)[-‑]([0-9০-৯]+)/g;
+
+function unsupportedIn(text: string, allowed: AllowedIds): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(ID_PATTERN)) {
+    const n = Number(toAsciiDigits(m[2]));
+    const ok = m[1] === "CT" ? allowed.issues.has(n) : allowed.workOrders.has(n);
+    if (!ok) out.push(`${m[1] === "CT" ? "#CT" : "WO"}-${n}`);
+  }
+  return out;
+}
+
+/**
+ * Drop every list line, or prose sentence, that cites an issue or work order the tools did not
+ * return, so a removed number never leaves its claim behind. Returns what was removed.
+ */
+export function enforceCitations(answer: string, allowed: AllowedIds): { answer: string; removed: string[] } {
+  const removed: string[] = [];
+  const lines: string[] = [];
+  for (const line of answer.split("\n")) {
+    const bad = unsupportedIn(line, allowed);
+    if (bad.length === 0) {
+      lines.push(line);
+      continue;
+    }
+    if (/^\s*-\s/.test(line)) {
+      removed.push(...bad);
+      continue;
+    }
+    const kept = line.split(/(?<=[.!?।])\s+/).filter((sentence) => {
+      const b = unsupportedIn(sentence, allowed);
+      removed.push(...b);
+      return b.length === 0;
+    });
+    if (kept.length) lines.push(kept.join(" "));
+  }
+  const cleaned = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return { answer: /[\p{L}\p{N}]/u.test(cleaned) ? cleaned : "", removed: [...new Set(removed)] };
+}
+
+/** Shown when nothing in an answer could be checked against the records. */
+export const UNVERIFIED_ANSWER = {
+  en: "I couldn't check the record numbers in that answer against CivicTrust's data, so I won't show it. Please ask again or look in the officer queue.",
+  bn: "ওই উত্তরের রেকর্ড নম্বরগুলো সিভিকট্রাস্টের তথ্যের সঙ্গে মেলানো যায়নি, তাই দেখানো হলো না। আবার জিজ্ঞেস করুন বা কর্মকর্তার তালিকা দেখুন।",
+};
+
+/** Status values the tools return, with the Bangla words the app itself shows for them. */
+const STATUS_BN: Record<string, string> = {
+  in_progress: "কাজ চলছে",
+  needs_review: "কর্মকর্তার পর্যালোচনায়",
+  reported: "রিপোর্ট হয়েছে",
+  verified: "যাচাই হয়েছে",
+  assigned: "নিয়োগ হয়েছে",
+  fixed: "মেরামত হয়েছে",
+  confirmed: "নিশ্চিত",
+  disputed: "আপত্তি",
+  rejected: "বাতিল",
+  submitted: "পর্যালোচনার অপেক্ষায়",
+  approved: "অনুমোদিত",
+  cancelled: "বাতিলকৃত",
+  overdue: "সময় পেরিয়েছে",
+  valid: "অক্ষত",
+  broken: "ভাঙা",
+};
+const STATUS_WORD = new RegExp(`\\b(${Object.keys(STATUS_BN).join("|")})\\b`, "gi");
+/** Field words the model tends to leave in English inside Bangla answers. */
+const GLOSSARY_BN: [RegExp, string][] = [
+  [/\bon[-‑ ]?time\b/gi, "সময়মতো"],
+  [/\bstatus\b/gi, "অবস্থা"],
+];
+
+/** A Bangla answer in Bangla throughout: status words in Bangla and Bangla digits, IDs kept as they are. */
+export function toBanglaAnswer(text: string): string {
+  return text
+    .split(/(#?(?:CT|WO)[-‑][0-9০-৯]+)/)
+    .map((part, i) => {
+      if (i % 2 === 1) return part;
+      let out = part;
+      for (const [pattern, bn] of GLOSSARY_BN) out = out.replace(pattern, bn);
+      return toBanglaDigits(out.replace(STATUS_WORD, (w) => STATUS_BN[w.toLowerCase()] ?? w));
+    })
+    .join("");
+}
+
+/** Share of letters that are Bangla, ignoring record IDs; names may stay in English. */
+export function banglaShare(text: string): number {
+  const stripped = text.replace(ID_PATTERN, " ");
+  const bn = stripped.match(/[ঀ-৿]/g)?.length ?? 0;
+  const latin = stripped.match(/[A-Za-z]/g)?.length ?? 0;
+  return bn + latin === 0 ? 1 : bn / (bn + latin);
+}
+
+/** Below this, a Bangla answer is asked for again once (names and places may stay in English). */
+export const MIN_BANGLA_SHARE = 0.6;

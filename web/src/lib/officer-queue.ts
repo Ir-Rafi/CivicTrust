@@ -71,7 +71,7 @@ export function officerQueueHref(
   return query ? `/officer?${query}` : "/officer";
 }
 
-export const OFFICER_VIEWS = ["queue", "map", "privacy", "assistant"] as const;
+export const OFFICER_VIEWS = ["queue", "map", "accountability", "privacy", "assistant"] as const;
 export type OfficerView = (typeof OFFICER_VIEWS)[number];
 
 /** Keep the officer page's tab in a queue URL ("queue" is the default and is left out). */

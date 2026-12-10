@@ -10,6 +10,7 @@ import {
   listVolunteerCandidates,
   type OrderFlag,
 } from "@/lib/dashboard";
+import { flagCountsByAssignee, loadAccountabilityData } from "@/lib/accountability";
 import { listHotspots } from "@/lib/hotspots";
 import { computeKpis } from "@/lib/kpi";
 import { listPrivacyReviewQueue, listPublicRepairGallery } from "@/lib/privacy";
@@ -165,4 +166,18 @@ export async function cachedVolunteerCandidates(ngoId: number) {
   cacheLife(SHORT_LIVE);
   cacheTag(TAGS.issues, TAGS.ngoOffers);
   return listVolunteerCandidates(ngoId);
+}
+
+export async function cachedAccountabilityData() {
+  "use cache";
+  cacheLife(SHORT_LIVE);
+  cacheTag(TAGS.issues, TAGS.workOrders, TAGS.repairProofs, TAGS.assignees);
+  return loadAccountabilityData();
+}
+
+export async function cachedFlagCounts() {
+  "use cache";
+  cacheLife(SHORT_LIVE);
+  cacheTag(TAGS.issues, TAGS.workOrders, TAGS.repairProofs, TAGS.assignees);
+  return flagCountsByAssignee();
 }
