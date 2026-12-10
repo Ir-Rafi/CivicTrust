@@ -1,12 +1,23 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Camera, CheckCircle2, Droplets, MapPin, Trash2, Waves, Construction, type LucideIcon } from "lucide-react";
 import { Suspense } from "react";
+import { DensityMapLazy } from "@/components/home/density-map-lazy";
 import { RoleLink } from "@/components/role-link";
 import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
-import { cachedPaymentSummary } from "@/lib/cached-reads";
+import type { IssueType } from "@/lib/ai/schemas";
+import { cachedDensityCells, cachedIssueTotals, cachedLatestReport, cachedPaymentSummary } from "@/lib/cached-reads";
 import { taka } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
 import { ROLES } from "@/lib/roles";
 import { getLang } from "@/lib/session";
+
+const ISSUE_ICON: Record<IssueType, LucideIcon> = {
+  pothole: Construction,
+  road_crack: Construction,
+  garbage: Trash2,
+  open_drain: Waves,
+  waterlogging: Droplets,
+  other: MapPin,
+};
 
 export default function Home() {
   return (
@@ -20,46 +31,80 @@ async function HomeView() {
   const lang = await getLang();
   const t = dict(lang);
   return (
-    <>
-      <section className="hero-banner" style={{ marginTop: 8 }}>
-        <div>
-          <h1 className="display-large" style={{ marginBottom: 24 }}>
-            {t.home.titleA} <span style={{ color: "var(--md-primary)" }}>{t.home.titleB}</span>
-          </h1>
-          <p className="body-medium" style={{ fontSize: "1.25rem", lineHeight: 1.7, maxWidth: 580, marginBottom: 32, color: "var(--md-on-surface)" }}>
-            {t.home.desc}
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <RoleLink role="citizen" className="btn btn-filled">
-              {t.home.ctaReport} <ArrowRight size={18} aria-hidden />
-            </RoleLink>
-            <RoleLink role="public" className="btn btn-outlined">
-              {t.home.ctaPublic}
-            </RoleLink>
-          </div>
-          <p className="hero-status">
+    <div className="home">
+      <section className="home-hero">
+        <div className="home-hero-copy">
+          <p className="home-chip rise">
             <span className="hero-chip-dot" aria-hidden />
             {t.home.chip}
           </p>
+          <h1 className="display-large rise rise-1">
+            {t.home.heroA} <span className="home-accent">{t.home.heroB}</span>
+          </h1>
+          <p className="home-sub rise rise-2">{t.home.heroSub}</p>
+          <div className="flex flex-wrap gap-3 rise rise-3">
+            <RoleLink role="citizen" className="btn btn-filled">
+              <Camera size={19} aria-hidden /> {t.home.ctaReport}
+            </RoleLink>
+            <RoleLink role="public" className="btn btn-tonal">
+              {t.home.ctaTrack} <ArrowRight size={18} aria-hidden />
+            </RoleLink>
+          </div>
         </div>
-        <Suspense fallback={<CardSkeleton height={260} />}>
-          <PaymentGateCard lang={lang} />
+        <Suspense fallback={<div className="home-phone" aria-hidden />}>
+          <LatestReportPhone lang={lang} />
         </Suspense>
       </section>
 
-      <section style={{ marginTop: 56 }}>
-        <h2 className="headline-small" style={{ marginBottom: 20 }}>
+      <Suspense fallback={<CardSkeleton height={120} />}>
+        <LiveTiles lang={lang} />
+      </Suspense>
+
+      <section className="home-map card rise rise-2">
+        <div className="home-map-head">
+          <div>
+            <h2 className="headline-small">{t.home.mapTitle}</h2>
+            <p className="label-small" style={{ maxWidth: 560 }}>{t.home.mapNote}</p>
+          </div>
+          <div className="home-legend label-small" aria-label={t.home.mapLegend}>
+            <span><i style={{ background: "#f25f4c" }} /> 8–10</span>
+            <span><i style={{ background: "#f2a93b" }} /> 5–7</span>
+            <span><i style={{ background: "#1f9d55" }} /> 1–4</span>
+          </div>
+        </div>
+        <div className="home-map-frame">
+          <Suspense fallback={<div className="skeleton" style={{ height: "100%" }} />}>
+            <MapCells lang={lang} reportsLabel={t.home.mapReports} />
+          </Suspense>
+        </div>
+      </section>
+
+      <section className="home-steps">
+        <h2 className="headline-small">{t.home.stepsTitle}</h2>
+        <ol>
+          {t.home.steps.map(([title, sub], i) => (
+            <li key={title} className={`rise rise-${Math.min(i + 1, 4)}`}>
+              <span className="home-step-n display-font">{num(i + 1, lang)}</span>
+              <strong>{title}</strong>
+              <span className="label-small">{sub}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section>
+        <h2 className="headline-small" style={{ marginBottom: 16 }}>
           {t.chooseRole}
         </h2>
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="home-roles">
           {ROLES.map((r) => (
             <li key={r}>
-              <RoleLink role={r} className="card card-low card-link block h-full w-full text-left">
+              <RoleLink role={r} className="card card-link block h-full w-full text-left">
                 <span className="title-medium" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   {t.roles[r]}
                   <ArrowRight size={18} aria-hidden style={{ color: "var(--md-primary)", flexShrink: 0 }} />
                 </span>
-                <span className="body-medium" style={{ display: "block", marginTop: 8 }}>
+                <span className="body-medium" style={{ display: "block", marginTop: 6 }}>
                   {t.roleBlurb[r]}
                 </span>
               </RoleLink>
@@ -67,38 +112,66 @@ async function HomeView() {
           ))}
         </ul>
       </section>
-    </>
+    </div>
   );
 }
 
-async function PaymentGateCard({ lang }: { lang: Lang }) {
+/** The newest real report, shown on a phone: what a citizen sees after sending one. */
+async function LatestReportPhone({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const s = await cachedPaymentSummary();
+  const r = await cachedLatestReport();
+  if (!r) return null;
+  const Icon = ISSUE_ICON[r.issue_type] ?? MapPin;
+  const tone = r.severity >= 8 ? "hot" : r.severity >= 5 ? "warm" : "calm";
+  const reason = lang === "bn" ? (r.ai_reason_bn ?? r.ai_reason_en) : r.ai_reason_en;
+  const area = lang === "bn" ? (r.area_bn ?? r.area_en) : r.area_en;
   return (
-    <div className="hero-metric-card">
-      <div className="title-medium">{t.home.gateLabel}</div>
-      <div className="metric-value">{taka(s.withheld, lang)}</div>
-      <div className="body-medium" style={{ fontSize: "1rem" }}>
-        {t.home.gateNote}
-      </div>
-      <div className="stat-row">
-        <div>
-          <div className="stat-figure" style={{ color: "var(--md-success)" }}>
-            {num(s.verified, lang)}
-          </div>
-          <div className="label-small">{t.home.verified}</div>
+    <div className="home-phone rise rise-2" aria-label={t.home.latest}>
+      <div className="home-phone-screen">
+        <div className="eyebrow">{t.home.latest} · #CT-{r.id}</div>
+        <div className={`home-phone-photo ${tone}`}>
+          <Icon size={44} aria-hidden />
+          <span className="home-phone-score display-font">
+            {num(r.severity, lang)}/{num(10, lang)}
+          </span>
         </div>
-        <div>
-          <div className="stat-figure" style={{ color: "var(--md-error)" }}>
-            {num(s.rejectedProofs, lang)}
-          </div>
-          <div className="label-small">{t.home.rejected}</div>
+        <div className="title-medium" style={{ lineHeight: 1.25 }}>
+          {t.issueType[r.issue_type]}
+          <span className="label-small" style={{ display: "block", fontWeight: 400 }}>
+            {[r.road_name, area].filter(Boolean).join(" · ")}
+          </span>
         </div>
-        <div>
-          <div className="stat-figure">{taka(s.released, lang)}</div>
-          <div className="label-small">{t.home.released}</div>
+        {reason && <p className="home-phone-reason">{reason}</p>}
+        <div className="home-phone-ok">
+          <CheckCircle2 size={16} aria-hidden /> {t.home.sent}
         </div>
       </div>
     </div>
   );
+}
+
+async function LiveTiles({ lang }: { lang: Lang }) {
+  const t = dict(lang);
+  const [s, totals] = await Promise.all([cachedPaymentSummary(), cachedIssueTotals()]);
+  const tiles: [string, string, string][] = [
+    ["mint", num(totals.total, lang), t.home.tileReported],
+    ["sun", taka(s.withheld, lang), t.home.tileHeld],
+    ["coral", num(s.rejectedProofs, lang), t.home.tileCaught],
+    ["plain", num(s.verified, lang), t.home.tileVerified],
+  ];
+  return (
+    <section className="home-tiles" aria-label={t.home.gateLabel}>
+      {tiles.map(([tone, value, label], i) => (
+        <div key={label} className={`home-tile ${tone} rise rise-${i + 1}`}>
+          <b className="display-font">{value}</b>
+          <span>{label}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+async function MapCells({ lang, reportsLabel }: { lang: Lang; reportsLabel: string }) {
+  const cells = await cachedDensityCells();
+  return <DensityMapLazy cells={cells} reportsLabel={reportsLabel} lang={lang} />;
 }

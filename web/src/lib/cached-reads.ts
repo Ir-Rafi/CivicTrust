@@ -12,6 +12,7 @@ import {
 } from "@/lib/dashboard";
 import { flagCountsByAssignee, loadAccountabilityData } from "@/lib/accountability";
 import { listHotspots } from "@/lib/hotspots";
+import { densityCells } from "@/lib/public-density";
 import { computeKpis } from "@/lib/kpi";
 import { listPrivacyReviewQueue, listPublicRepairGallery } from "@/lib/privacy";
 import { listPublicIssues, listPublicLog } from "@/lib/public-log";
@@ -180,4 +181,38 @@ export async function cachedFlagCounts() {
   cacheLife(SHORT_LIVE);
   cacheTag(TAGS.issues, TAGS.workOrders, TAGS.repairProofs, TAGS.assignees);
   return flagCountsByAssignee();
+}
+
+/** Public home map: issue counts per ~450 m grid cell (never an issue's own position). */
+export async function cachedDensityCells() {
+  "use cache";
+  cacheLife(SHORT_LIVE);
+  cacheTag(TAGS.issues);
+  return densityCells(await cachedOfficerQueueSummary());
+}
+
+/** The newest civic report, as the public portal may show it: type, road, area, urgency and the AI's reason. */
+export async function cachedLatestReport() {
+  "use cache";
+  cacheLife(SHORT_LIVE);
+  cacheTag(TAGS.issues);
+  const { data, error } = await db()
+    .from("issues")
+    .select("id, issue_type, severity, road_name, area_en, area_bn, ai_reason_en, ai_reason_bn, created_at")
+    .neq("status", "rejected")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`latest report: ${error.message}`);
+  return data as {
+    id: number;
+    issue_type: IssueType;
+    severity: number;
+    road_name: string | null;
+    area_en: string | null;
+    area_bn: string | null;
+    ai_reason_en: string | null;
+    ai_reason_bn: string | null;
+    created_at: string;
+  } | null;
 }

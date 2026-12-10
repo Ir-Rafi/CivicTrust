@@ -13,8 +13,8 @@ const TONE_COLOR: Record<Tone, string> = {
   good: "#1e6c41",
   fair: "#c27c0e",
   poor: "#b3261e",
-  demo: "#6750a4",
-  pin: "#6750a4",
+  demo: "#17804a",
+  pin: "#17804a",
 };
 
 const STREET_ZOOM = 17;
@@ -81,7 +81,7 @@ export default function LocationMap({ point, accuracyM, quality, pinned, onPick,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     // Where pins may be placed.
-    L.rectangle(PILOT_LATLNG_BOUNDS, { color: "#6750a4", weight: 1.5, dashArray: "6 6", fill: false, interactive: false }).addTo(map);
+    L.rectangle(PILOT_LATLNG_BOUNDS, { color: "#17804a", weight: 1.5, dashArray: "6 6", fill: false, interactive: false }).addTo(map);
     map.on("click", (e: L.LeafletMouseEvent) => onPickRef.current?.(e.latlng.lat, e.latlng.lng));
     mapRef.current = map;
     layerRef.current = L.layerGroup().addTo(map);
