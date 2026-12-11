@@ -1675,6 +1675,60 @@ textarea.input-filled {
   list-style: decimal;
 }
 /* Documentation workflow cards. */
+.workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 16px;
+}
+.workflow-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: min(1680px, calc(100% - 24px));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(12px, 2.5vw, 32px);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius-l);
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-lowest);
+  container-type: inline-size;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.workflow-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+body:has(.workflow-dialog[open]) {
+  overflow: hidden;
+}
+.workflow-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 24px;
+}
+.workflow-dialog .workflow-dialog-header h2 {
+  margin: 0;
+}
+.workflow-dialog .flow-step-title {
+  font-size: 1.125rem;
+}
+.workflow-dialog .flow-step-detail,
+.workflow-dialog .flow-step-branch p {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+@media print {
+  .workflow-actions,
+  .workflow-dialog {
+    display: none;
+  }
+}
+
 .prose-doc ol.flow-steps,
 ol.flow-steps {
   display: grid;

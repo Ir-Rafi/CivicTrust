@@ -83,6 +83,7 @@
 | [`Docs/FINALS_CHECKLIST.md`](Docs/FINALS_CHECKLIST.md) | Finals features and their status |
 | [`Docs/MEETING_DECISIONS_FINAL.md`](Docs/MEETING_DECISIONS_FINAL.md) | Team decisions for the finals: repair checks, contractor rating, accountability flags |
 | [`Docs/CivicTrust-UI-Design.pdf`](Docs/CivicTrust-UI-Design.pdf) | Interface design (15 pages): principles, colour, type, components and every screen in Bangla, English and dark mode |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Issue-to-repair workflow, system components and integration boundaries |
 | [`web/README.md`](web/README.md) | Developer setup and code layout |
 | [`Docs/KPI_SUMMARY.md`](Docs/KPI_SUMMARY.md) | Expected outcomes, KPIs and how they are measured |
 | [`Docs/MCP_GUIDE.md`](Docs/MCP_GUIDE.md) | Six read-only MCP tools, client setup and the verification record |
@@ -128,6 +129,10 @@ CivicTrust **verifies the outcome**. Automatic approval requires a fresh after-p
 The score is computed in code; text models explain its inputs. AI calls have timeouts. If every explanation provider fails, factual observations remain available; an unavailable repair verifier requires officer review.
 
 ## Architecture
+
+[![CivicTrust workflow from citizen report to verified repair and publication](Docs/Diagrams/civictrust-architecture-en.png)](Docs/Diagrams/civictrust-architecture-en.png)
+
+Open the image for the full-size diagram. See the [Bangla diagram](Docs/Diagrams/civictrust-architecture-bn.png) or the [architecture guide](ARCHITECTURE.md) for the workflow and system details.
 
 ```mermaid
 flowchart TB

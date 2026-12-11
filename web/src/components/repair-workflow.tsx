@@ -1,5 +1,6 @@
 import { Camera, ScanSearch, ListOrdered, ClipboardList, ShieldCheck, Globe } from "lucide-react";
 import { Flow } from "@/components/doc-page";
+import { ExpandableWorkflow } from "@/components/expandable-workflow";
 import { DUPLICATE_RADIUS_M, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { num, type Lang } from "@/lib/i18n";
 
@@ -59,5 +60,9 @@ export function RepairWorkflow({ lang }: { lang: Lang }) {
       detail: en ? "Approval makes payment eligible. The reporter can confirm or dispute the repair, and progress appears in the public tracker." : "অনুমোদনের পর পরিশোধের যোগ্যতা তৈরি হয়। রিপোর্টকারী মেরামত নিশ্চিত করতে বা আপত্তি জানাতে পারেন। অগ্রগতি পাবলিক ট্র্যাকারে দেখা যায়।",
     },
   ];
-  return <Flow steps={steps} connected />;
+  return (
+    <ExpandableWorkflow lang={lang}>
+      <Flow steps={steps} connected />
+    </ExpandableWorkflow>
+  );
 }

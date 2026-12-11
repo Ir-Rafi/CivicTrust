@@ -28,16 +28,7 @@ async function Architecture() {
       sections={[
         {
           heading: en ? "Issue-to-repair workflow" : "রিপোর্ট থেকে মেরামত",
-          body: (
-            <>
-              <RepairWorkflow lang={lang} />
-              <p>
-                <a href={`/diagrams/civictrust-architecture-${lang}.png`} download>
-                  {en ? "Download diagram (PNG)" : "ডায়াগ্রাম ডাউনলোড করুন (PNG)"}
-                </a>
-              </p>
-            </>
-          ),
+          body: <RepairWorkflow lang={lang} />,
           fullWidth: true,
         },
         {
