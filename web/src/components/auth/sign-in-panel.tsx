@@ -60,6 +60,7 @@ export function SignInPanel({
       eyebrow={eyebrow}
       title={heading ?? labels.title}
       intro={blurb ?? labels.intro}
+      introOnPhone={false}
       labels={labels}
       below={
         <>

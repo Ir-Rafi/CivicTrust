@@ -2376,7 +2376,18 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   margin: 0;
   background: var(--md-surface-container-high);
 }
-.signin-photo img { object-fit: cover; }
+.signin-photo > img { object-fit: cover; }
+.signin-photo-brand { display: none; }
+.signin-form .input-filled {
+  border: 1px solid var(--md-outline-variant);
+  border-bottom: 2px solid var(--md-outline);
+  border-radius: 12px;
+  background: var(--md-surface-container);
+}
+.signin-form .input-filled:focus {
+  border-color: var(--md-primary);
+  background: var(--md-surface-container-low);
+}
 .signin-photo figcaption {
   position: absolute;
   inset: auto 0 0 0;
@@ -2468,13 +2479,34 @@ main > *:nth-child(3) { animation-delay: 100ms; }
 }
 
 @media (max-width: 760px) {
-  .signin-wrap { padding: 16px 0 20px; background: none; }
-  .signin-card { grid-template-columns: 1fr; }
-  .signin-photo { order: -1; min-height: 190px; }
-  .signin-photo img { object-position: center 60%; }
+  /* Edge to edge on phones: no card frame, the photo strip starts right under the header. */
+  .signin-wrap { margin: -24px -24px 0; padding: 0 0 20px; background: none; border-radius: 0; }
+  .signin-card { grid-template-columns: 1fr; border: none; border-radius: 0; box-shadow: none; background: none; }
+  .signin-intro-wide { display: none; }
+  .signin-photo { order: -1; min-height: 200px; }
+  .signin-photo > img { object-position: center 60%; }
+  .signin-photo-brand {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 6px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 253, 247, 0.92);
+    color: #1f2a24;
+    font-family: var(--font-display), var(--font-bengali), system-ui, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
   .signin-photo figcaption { padding: 40px 16px 12px; }
   .signin-photo-headline,
   .signin-steps { display: none; }
   .signin-form { padding: 20px 18px 22px; }
   .signin-title { font-size: 1.5rem; }
+}
+@media (max-width: 600px) {
+  .signin-wrap { margin: -24px -16px 0; }
 }

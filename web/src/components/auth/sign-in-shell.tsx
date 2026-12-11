@@ -7,6 +7,7 @@ export type ShellLabels = {
   photoHeadline: string;
   photoSteps: string[];
   photoCaption: string;
+  brand: string;
 };
 
 /**
@@ -19,6 +20,7 @@ export function SignInShell({
   eyebrow,
   title,
   intro,
+  introOnPhone = true,
   labels,
   children,
   below,
@@ -27,6 +29,8 @@ export function SignInShell({
   eyebrow?: string;
   title: string;
   intro: string;
+  /** Staff sign-in hides its intro on phones so the whole form fits on the first screen. */
+  introOnPhone?: boolean;
   labels: ShellLabels;
   children: ReactNode;
   below?: ReactNode;
@@ -42,11 +46,15 @@ export function SignInShell({
             </div>
             <LanguageSegment lang={lang} />
           </div>
-          <p className="body-medium signin-intro">{intro}</p>
+          <p className={introOnPhone ? "body-medium signin-intro" : "body-medium signin-intro signin-intro-wide"}>{intro}</p>
           {children}
         </div>
         <figure className="signin-photo">
           <Image src="/sign-in/road16.jpg" alt="" fill sizes="(max-width: 760px) 100vw, 440px" priority />
+          <span className="signin-photo-brand" aria-hidden>
+            <Image src="/brand/civictrust-mark.png" alt="" width={22} height={22} />
+            {labels.brand}
+          </span>
           <figcaption>
             <p className="signin-photo-headline">{labels.photoHeadline}</p>
             <ol className="signin-steps">

@@ -58,7 +58,8 @@ const en = {
     browsePublic: "Browse the public portal without signing in",
     photoHeadline: "Repairs are checked by the people who reported them.",
     photoSteps: ["Citizen reports", "Crew fixes", "Citizens confirm"],
-    photoCaption: "Road 16 · CivicTrust pilot photo · faces and number plates blurred",
+    photoCaption: "Road 16 · pilot photo · faces and number plates blurred",
+    brand: "CivicTrust",
     wrongRole: "You are signed in as {name} ({role}). Sign out to use a {wanted} account.",
     errors: {
       invalid: "Wrong email or password.",
@@ -683,7 +684,8 @@ const bn: Dict = {
     browsePublic: "সাইন-ইন ছাড়াই পাবলিক পোর্টাল দেখুন",
     photoHeadline: "মেরামত যাচাই করেন যাঁরা সমস্যাটি জানিয়েছিলেন।",
     photoSteps: ["নাগরিক জানান", "কর্মীরা মেরামত করেন", "নাগরিকরা নিশ্চিত করেন"],
-    photoCaption: "রোড ১৬ · সিভিকট্রাস্ট পাইলট ছবি · মুখ ও নম্বরপ্লেট ঝাপসা",
+    photoCaption: "রোড ১৬ · পাইলট ছবি · মুখ ও নম্বরপ্লেট ঝাপসা",
+    brand: "সিভিকট্রাস্ট",
     wrongRole: "আপনি {name} ({role}) হিসেবে সাইন-ইন করা আছেন। {wanted} অ্যাকাউন্ট ব্যবহার করতে সাইন-আউট করুন।",
     errors: {
       invalid: "ইমেইল বা পাসওয়ার্ড ভুল।",
