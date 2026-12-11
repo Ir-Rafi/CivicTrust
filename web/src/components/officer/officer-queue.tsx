@@ -246,10 +246,13 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
   };
 
   return (
-    <div className="asymmetric-grid">
+    <div className={activeSelectedId ? "officer-queue officer-queue-with-detail" : "officer-queue"}>
       <div className="stack" style={{ gap: 24 }}>
         {view === "queue" && (
         <section className="card">
+          {activeSelectedId === null && (
+            <p className="label-small officer-queue-hint">{t.officer.selectHint}</p>
+          )}
           <div className="stack" style={{ gap: 12, marginBottom: 20 }}>
             <nav className="filter-group" aria-label={t.officer.colStatus}>
               {FILTERS.map((f) => (
@@ -302,7 +305,7 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
                     return (
                       <tr key={i.id} className={i.id === activeSelectedId ? "is-selected" : undefined}>
                         <td>
-                          <Link href={href({ issue: i.id })} scroll={false} className="row-link" onClick={() => markSelecting(i.id)}>
+                          <Link href={href({ issue: i.id })} scroll={false} className="row-link officer-ticket" onClick={() => markSelecting(i.id)}>
                             <strong>#CT-{i.id}</strong>
                           </Link>
                         </td>
@@ -352,13 +355,11 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
         )}
       </div>
 
-      <aside className="card card-high">
-        {activeSelectedId ? (
-          activeSelectedId === panelIssueId ? children : <DetailPanelSkeleton />
-        ) : (
-          <p className="body-medium">{t.officer.selectHint}</p>
-        )}
-      </aside>
+      {activeSelectedId !== null && (
+        <aside className="card card-high">
+          {activeSelectedId === panelIssueId ? children : <DetailPanelSkeleton />}
+        </aside>
+      )}
     </div>
   );
 }
