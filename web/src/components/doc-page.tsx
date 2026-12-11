@@ -6,11 +6,12 @@ export type DocSection = { heading: string; body: ReactNode; fullWidth?: boolean
 
 /** Layout for the static system pages (/architecture, /data, /security): one row per section,
  *  the heading on the left and its content beside it. */
-export function DocPage({ title, intro, sections }: { eyebrow?: string; title: string; intro: string; sections: DocSection[] }) {
+export function DocPage({ title, intro, navigation, sections, columns = false }: { title: string; intro: string; navigation: ReactNode; sections: DocSection[]; columns?: boolean }) {
   return (
     <>
+      {navigation}
       <PageHead title={title} intro={intro} />
-      <div className="doc-rows">
+      <div className={columns ? "doc-rows doc-rows-columns" : "doc-rows"}>
         {sections.map((s) => (
           <section key={s.heading} className={s.fullWidth ? "card doc-row doc-row-wide prose-doc" : "card doc-row prose-doc"}>
             <h2>{s.heading}</h2>

@@ -2,14 +2,16 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Flow } from "@/components/doc-page";
+import { RepairWorkflow } from "@/components/repair-workflow";
 import { PrintButton } from "@/components/print-button";
+import { ProjectDocNav } from "@/components/project-doc-nav";
 import { PageHead, pickView, SectionTabs, type SectionTab } from "@/components/section-tabs";
 import { PageSkeleton } from "@/components/skeletons";
 import { cachedKpis } from "@/lib/cached-reads";
 import { currentDocsAccess, type DocsAccess } from "@/lib/docs-access";
 import { envStatus, geminiKeys, groqKeys, modelNames } from "@/lib/env";
 import { dateOnly } from "@/lib/format";
-import { DUPLICATE_RADIUS_M, MAX_PHOTO_AGE_MINUTES, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
+import { MAX_PHOTO_AGE_MINUTES, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { num, type Lang } from "@/lib/i18n";
 import type { Kpis } from "@/lib/kpi";
 import { KPI_MIN_SAMPLE, sampleStatus } from "@/lib/kpi-math";
@@ -50,7 +52,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
 
   const pitch = [
     { id: "problem", title: tr("Problem", "সমস্যা"), body: <Problem tr={tr} /> },
-    { id: "solution", title: tr("Solution", "সমাধান"), body: <Solution lang={lang} tr={tr} /> },
+    { id: "solution", title: tr("Solution", "সমাধান"), body: <RepairWorkflow lang={lang} /> },
     { id: "why-now", title: tr("Why now", "কেন এখন"), body: <WhyNow tr={tr} /> },
     { id: "demo", title: tr("Product demo", "প্রোডাক্ট ডেমো"), body: <Demo tr={tr} /> },
     { id: "advantage", title: tr("What makes it different", "কোথায় আলাদা"), body: <Advantage lang={lang} tr={tr} /> },
@@ -80,6 +82,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
 
   return (
     <>
+      <ProjectDocNav current="/docs" lang={lang} />
       <PageHead
         title={tr("CivicTrust: no proof, no payment", "সিভিকট্রাস্ট: প্রমাণ ছাড়া পরিশোধ নয়")}
         intro={tr(
@@ -108,7 +111,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
 
       <div className="doc-rows">
         {items.map((s) => (
-          <section key={s.id} id={s.id} className="card doc-row prose-doc">
+          <section key={s.id} id={s.id} className={s.id === "solution" ? "card doc-row doc-row-wide prose-doc" : "card doc-row prose-doc"}>
             <h2>{s.title}</h2>
             <div>{s.body}</div>
           </section>
@@ -149,15 +152,18 @@ function NotAvailable({ access, lang, tr }: { access: Exclude<DocsAccess, { open
         ? tr(`It was available until ${when(access.until)}.`, `এটি ${when(access.until)} পর্যন্ত খোলা ছিল।`)
         : tr("The team has switched it off for now.", "টিম আপাতত এটি বন্ধ রেখেছে।");
   return (
-    <section className="card prose-doc" style={{ marginTop: 8 }}>
-      <h1 className="headline-small">{tr("Docs are not available right now", "ডকস এখন দেখা যাচ্ছে না")}</h1>
-      <p>{detail}</p>
-      <p>
-        <Link href="/" className="text-link">
-          {tr("Go to the live demo", "লাইভ ডেমোতে যান")}
-        </Link>
-      </p>
-    </section>
+    <>
+      <ProjectDocNav current="/docs" lang={lang} />
+      <section className="card prose-doc" style={{ marginTop: 8 }}>
+        <h1 className="headline-small">{tr("Docs are not available right now", "ডকস এখন দেখা যাচ্ছে না")}</h1>
+        <p>{detail}</p>
+        <p>
+          <Link href="/" className="text-link">
+            {tr("Go to the live demo", "লাইভ ডেমোতে যান")}
+          </Link>
+        </p>
+      </section>
+    </>
   );
 }
 
@@ -234,31 +240,6 @@ function Problem({ tr }: { tr: Tr }) {
         )}
       </p>
     </>
-  );
-}
-
-function Solution({ lang, tr }: { lang: Lang; tr: Tr }) {
-  const m = (n: number) => num(n, lang);
-  return (
-    <Flow
-      steps={[
-        { title: tr("Report", "রিপোর্ট"), detail: tr("Citizen photographs the problem, with GPS or a pin on the map.", "নাগরিক সমস্যার ছবি তোলেন, জিপিএস বা ম্যাপে পিন দিয়ে।") },
-        { title: tr("Analyse", "বিশ্লেষণ"), detail: tr("Gemini reads the photo: type, severity, hazards. Non-civic photos are rejected.", "জেমিনি ছবি দেখে ধরন, গুরুত্ব ও ঝুঁকি বলে। নাগরিক সমস্যা না হলে বাতিল।") },
-        {
-          title: tr("Rank", "অগ্রাধিকার"),
-          detail: tr(`Transparent 1–10 score; reports within ${m(DUPLICATE_RADIUS_M)} m of the same problem are merged.`, `স্বচ্ছ ১–১০ স্কোর; ${m(DUPLICATE_RADIUS_M)} মিটারের মধ্যে একই সমস্যার রিপোর্ট একসাথে।`),
-        },
-        { title: tr("Assign", "নিয়োগ"), detail: tr("Officer assigns a contractor or NGO; the deadline follows the pilot service policy.", "কর্মকর্তা ঠিকাদার বা এনজিওকে কাজ দেন; সময়সীমা পাইলট নীতিমালা অনুযায়ী।") },
-        {
-          title: tr("Verify", "যাচাই"),
-          detail: tr(
-            `After-photo must be fresh, within ${m(REPAIR_MAX_DISTANCE_M)} m and confirmed by Gemini; unsure cases go to an officer.`,
-            `পরের ছবি নতুন হতে হবে, ${m(REPAIR_MAX_DISTANCE_M)} মিটারের মধ্যে, আর জেমিনির নিশ্চিতকরণ লাগবে; অনিশ্চিত হলে কর্মকর্তার কাছে।`,
-          ),
-        },
-        { title: tr("Pay and publish", "পরিশোধ ও প্রকাশ"), detail: tr("Payment only after approval; the citizen confirms or disputes; public scorecards.", "অনুমোদনের পরেই পরিশোধ; নাগরিক নিশ্চিত বা আপত্তি করেন; পাবলিক স্কোরকার্ড।") },
-      ]}
-    />
   );
 }
 

@@ -1,9 +1,8 @@
-import { Camera, ScanSearch, ListOrdered, ClipboardList, ShieldCheck, Globe } from "lucide-react";
 import { Suspense } from "react";
-import { DocPage, Flow } from "@/components/doc-page";
+import { DocPage } from "@/components/doc-page";
+import { ProjectDocNav } from "@/components/project-doc-nav";
+import { RepairWorkflow } from "@/components/repair-workflow";
 import { PageSkeleton } from "@/components/skeletons";
-import { num } from "@/lib/i18n";
-import { REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { getLang } from "@/lib/session";
 
 export default function Page() {
@@ -17,60 +16,9 @@ export default function Page() {
 async function Architecture() {
   const lang = await getLang();
   const en = lang === "en";
-  const distance = num(REPAIR_MAX_DISTANCE_M, lang);
-  const steps: Parameters<typeof Flow>[0]["steps"] = [
-    {
-      icon: Camera,
-      tone: "blue",
-      title: en ? "Report" : "রিপোর্ট",
-      detail: en ? "Citizens submit a photo, location and capture time." : "নাগরিকেরা ছবি, অবস্থান ও ছবি তোলার সময় জমা দেন।",
-    },
-    {
-      icon: ScanSearch,
-      tone: "violet",
-      title: en ? "Analyse" : "বিশ্লেষণ",
-      detail: en ? "Gemini identifies the issue type, visible damage and hazards." : "জেমিনি সমস্যার ধরন, দৃশ্যমান ক্ষতি ও ঝুঁকি শনাক্ত করে।",
-      branch: {
-        title: en ? "Outside scope" : "আওতার বাইরে",
-        detail: en ? "Reports unrelated to civic issues are rejected." : "নাগরিক সমস্যার সঙ্গে সম্পর্কহীন রিপোর্ট বাতিল হয়।",
-      },
-    },
-    {
-      icon: ListOrdered,
-      tone: "amber",
-      title: en ? "Prioritise" : "অগ্রাধিকার",
-      detail: en ? "Road and facility data inform the 1–10 urgency score." : "রাস্তা ও আশপাশের স্থাপনার তথ্য থেকে জরুরিতার স্কোর ১–১০ নির্ধারণ হয়।",
-      branch: {
-        title: en ? "Duplicate report" : "একই সমস্যার রিপোর্ট",
-        detail: en ? "The report is linked to the existing issue." : "রিপোর্টটি আগের সমস্যার সঙ্গে যুক্ত হয়।",
-      },
-    },
-    {
-      icon: ClipboardList,
-      tone: "violet",
-      title: en ? "Assign" : "দায়িত্ব দেওয়া",
-      detail: en ? "An officer assigns a crew. The pilot policy sets the deadline by severity." : "কর্মকর্তা মেরামতের দায়িত্ব দেন। গুরুত্ব অনুযায়ী পাইলট নীতিমালা সময়সীমা ঠিক করে।",
-    },
-    {
-      icon: ShieldCheck,
-      tone: "green",
-      title: en ? "Verify" : "যাচাই",
-      detail: en ? `The app checks photo freshness, GPS within ${distance} m and before-and-after evidence.` : `অ্যাপ নতুন ছবি, ${distance} মিটারের মধ্যে অবস্থান এবং মেরামতের আগে-পরে তোলা ছবি যাচাই করে।`,
-      branch: {
-        title: en ? "Uncertain evidence" : "প্রমাণ অনিশ্চিত",
-        detail: en ? "An officer reviews the repair before approval." : "অনুমোদনের আগে কর্মকর্তা মেরামত পর্যালোচনা করেন।",
-      },
-    },
-    {
-      icon: Globe,
-      tone: "green",
-      title: en ? "Publish" : "প্রকাশ",
-      detail: en ? "Approval unlocks payment eligibility. The public tracker shows progress and contractor scorecards." : "অনুমোদনের পর পরিশোধের যোগ্যতা তৈরি হয়। পাবলিক ট্র্যাকারে অগ্রগতি ও ঠিকাদারের স্কোরকার্ড দেখা যায়।",
-    },
-  ];
   return (
     <DocPage
-      eyebrow={en ? "System design" : "সিস্টেম ডিজাইন"}
+      navigation={<ProjectDocNav current="/architecture" lang={lang} />}
       title={en ? "Architecture" : "আর্কিটেকচার"}
       intro={
         en
@@ -78,7 +26,20 @@ async function Architecture() {
           : "সিভিকট্রাস্ট নাগরিকের রিপোর্ট, কর্মকর্তার সিদ্ধান্ত ও মেরামতের প্রমাণ একসঙ্গে যুক্ত করে। কাজের প্রতিটি পরিবর্তন হ্যাশ-শৃঙ্খলিত অডিট লগে লেখা হয়।"
       }
       sections={[
-        { heading: en ? "Issue-to-repair workflow" : "রিপোর্ট থেকে মেরামত", body: <Flow steps={steps} connected />, fullWidth: true },
+        {
+          heading: en ? "Issue-to-repair workflow" : "রিপোর্ট থেকে মেরামত",
+          body: (
+            <>
+              <RepairWorkflow lang={lang} />
+              <p>
+                <a href={`/diagrams/civictrust-architecture-${lang}.png`} download>
+                  {en ? "Download diagram (PNG)" : "ডায়াগ্রাম ডাউনলোড করুন (PNG)"}
+                </a>
+              </p>
+            </>
+          ),
+          fullWidth: true,
+        },
         {
           heading: en ? "Layers" : "স্তর",
           body: (

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { type ImpactChartsProps } from "@/components/impact/impact-charts";
 import { ImpactChartsLazy } from "@/components/impact/impact-charts-lazy";
-import { PageHead, pickView, SectionTabs, ViewIntro, type SectionTab } from "@/components/section-tabs";
+import { PageHead, pickView, SectionTabs, ViewIntro, viewHref, type SectionTab } from "@/components/section-tabs";
+import { ProjectDocNav } from "@/components/project-doc-nav";
 import { PageSkeleton } from "@/components/skeletons";
 import { cachedKpis } from "@/lib/cached-reads";
 import type { Kpis } from "@/lib/kpi";
@@ -29,7 +31,7 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
   const [lang, query] = await Promise.all([getLang(), searchParams]);
   const tr: Tr = (en, bn) => (lang === "en" ? en : bn);
   const sinceParam = typeof query.since === "string" ? query.since : undefined;
-  const since = parseSince(sinceParam) ?? parseSince(process.env.KPI_SINCE);
+  const since = sinceParam === "all" ? null : parseSince(sinceParam) ?? parseSince(process.env.KPI_SINCE);
   const k = await cachedKpis(since);
 
   const view = pickView(query.view, VIEWS);
@@ -42,8 +44,9 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
 
   return (
     <>
+      <ProjectDocNav current="/impact" lang={lang} />
       <PageHead
-        title={tr("Expected outcomes, and what we have measured so far", "প্রত্যাশিত ফল, আর এ পর্যন্ত যা মাপা হয়েছে")}
+        title={tr("Impact and prototype results", "প্রভাব ও প্রোটোটাইপের ফল")}
         intro={tr(
           `Figures come from the prototype database and may include team testing. Samples below ${KPI_MIN_SAMPLE} records are marked as early data.`,
           `পরিসংখ্যান প্রোটোটাইপের ডেটাবেস থেকে আসে এবং তাতে দলের পরীক্ষার রেকর্ডও থাকতে পারে। ${num(KPI_MIN_SAMPLE, lang)}টির কম রেকর্ডের নমুনাকে প্রাথমিক ডেটা হিসেবে দেখানো হয়।`,
@@ -55,6 +58,16 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
             : tr("All records so far.", "এ পর্যন্ত সব রেকর্ড।")}
         </p>
       </PageHead>
+
+      <form action="/impact" method="get" className="impact-period">
+        {view !== VIEWS[0] && <input type="hidden" name="view" value={view} />}
+        <div>
+          <label htmlFor="impact-since">{tr("Include records from", "যে তারিখ থেকে রেকর্ড দেখাবেন")}</label>
+          <input id="impact-since" className="input-filled" type="date" name="since" defaultValue={since ?? ""} required />
+        </div>
+        <button className="btn btn-tonal" type="submit">{tr("Apply", "প্রয়োগ করুন")}</button>
+        {since && <Link className="text-link" href={viewHref("/impact", view, VIEWS[0], { since: "all" })}>{tr("Show all records", "সব রেকর্ড দেখুন")}</Link>}
+      </form>
 
       <div className="figure-strip">
         {[
@@ -77,7 +90,7 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
         <div className="stack" style={{ gap: 28 }}>
           <Outcomes k={k} lang={lang} tr={tr} />
           <section className="card card-low prose-doc">
-            <h2>{tr("Not measured on this page", "এই পেজে যা মাপা হয় না")}</h2>
+            <h2>{tr("Measurements for the city pilot", "শহরের পাইলটে যা মাপা হবে")}</h2>
             <ul>
               <li>
                 {tr(
@@ -274,7 +287,7 @@ function Outcomes({ k, lang, tr }: { k: Kpis; lang: Lang; tr: Tr }) {
   return (
     <Card
       title={tr("Expected outcomes and their KPIs", "প্রত্যাশিত ফল আর তার মাপকাঠি")}
-      note={tr("What each feature should change, and the live figure that shows it.", "প্রতিটি ফিচার কী বদলাবে, আর সেটা দেখানো সরাসরি সংখ্যা।")}
+      note={tr("Expected changes and the prototype records available to assess them.", "প্রত্যাশিত পরিবর্তন ও তা মূল্যায়নের জন্য প্রোটোটাইপের রেকর্ড।")}
     >
       <table className="md-table">
         <thead>

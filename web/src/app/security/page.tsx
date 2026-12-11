@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { DocPage } from "@/components/doc-page";
+import { ProjectDocNav } from "@/components/project-doc-nav";
 import { PageSkeleton } from "@/components/skeletons";
 import { getLang } from "@/lib/session";
 
@@ -16,12 +17,13 @@ async function SecurityPage() {
   const en = lang === "en";
   return (
     <DocPage
-      eyebrow={en ? "Responsible AI" : "দায়িত্বশীল এআই"}
+      navigation={<ProjectDocNav current="/security" lang={lang} />}
+      columns
       title={en ? "Security and responsible AI" : "নিরাপত্তা ও দায়িত্বশীল এআই"}
       intro={
         en
-          ? "The safeguards built into the prototype, and what is still on the roadmap. Every AI result in the app is computed live on real input."
-          : "প্রোটোটাইপে থাকা সুরক্ষা, এবং যা এখনো পরিকল্পনায় আছে। অ্যাপের প্রতিটি এআই ফল আসল ইনপুটে সরাসরি হিসাব করা।"
+          ? "How CivicTrust controls access, protects original photos and records decisions about repairs and payment eligibility."
+          : "সিভিকট্রাস্ট কীভাবে প্রবেশাধিকার নিয়ন্ত্রণ করে, মূল ছবি সুরক্ষিত রাখে এবং মেরামত ও পরিশোধের যোগ্যতার সিদ্ধান্ত রেকর্ড করে।"
       }
       sections={[
         {
@@ -58,13 +60,13 @@ async function SecurityPage() {
               </li>
               <li>
                 {en
-                  ? "Unsure repair verdicts go to an officer; the AI never auto-rejects a citizen's report on low confidence."
-                  : "অনিশ্চিত মেরামতের রায় কর্মকর্তার কাছে যায়; কম নিশ্চয়তায় এআই কখনো নাগরিকের রিপোর্ট বাতিল করে না।"}
+                  ? "Uncertain repair evidence goes to an officer. Civic reports below the automatic verification threshold stay marked as reported."
+                  : "মেরামতের প্রমাণ নিয়ে সন্দেহ থাকলে কর্মকর্তা পর্যালোচনা করেন। স্বয়ংক্রিয় যাচাইয়ের সীমার নিচে থাকা নাগরিক সমস্যাগুলো রিপোর্ট অবস্থায় থাকে।"}
               </li>
               <li>
                 {en
-                  ? "Citizens can dispute a repair; a dispute reopens the job and withholds payment."
-                  : "নাগরিক মেরামত নিয়ে আপত্তি করতে পারেন; আপত্তি কাজটি আবার খোলে এবং পরিশোধ আটকে রাখে।"}
+                  ? "The original reporter can dispute a fixed issue. If payment has yet to be released, the dispute reopens the work order and withholds payment."
+                  : "মূল রিপোর্টকারী মেরামত হওয়া সমস্যায় আপত্তি জানাতে পারেন। অর্থ ছাড়ের আগে আপত্তি জানানো হলে কাজটি আবার পর্যালোচনায় যায় ও অর্থ আটকে থাকে।"}
               </li>
               <li>
                 {en
@@ -100,8 +102,8 @@ async function SecurityPage() {
             <ul>
               <li>
                 {en
-                  ? "The citizen-report bonus in the severity score is capped at +1, so better-connected areas cannot out-vote quieter ones."
-                  : "গুরুত্ব স্কোরে নাগরিক রিপোর্টের বোনাস সর্বোচ্চ +১, যাতে বেশি সংযুক্ত এলাকা কম সরব এলাকাকে ছাপিয়ে যেতে না পারে।"}
+                  ? "The citizen-report bonus is capped at +1 to limit the effect of report volume on priority."
+                  : "রিপোর্টের সংখ্যা যেন অগ্রাধিকার অতিরিক্ত প্রভাবিত না করে, তাই গুরুত্ব স্কোরে রিপোর্টের বোনাস সর্বোচ্চ +১।"}
               </li>
               <li>
                 {en
@@ -110,8 +112,8 @@ async function SecurityPage() {
               </li>
               <li>
                 {en
-                  ? "When configured, the privacy service creates separate copies with faces and number plates blurred. Public pages show those copies only after officer approval. If the service is unavailable, publication stays blocked."
-                  : "গোপনীয়তা সেবা চালু থাকলে মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি হয়। কর্মকর্তার অনুমোদনের পরেই সেই কপি পাবলিক পেজে দেখা যায়। সেবা চালু না থাকলে ছবি প্রকাশ বন্ধ থাকে।"}
+                  ? "When configured, the privacy service creates separate copies with faces and number plates blurred. Public pages show only copies that pass privacy checks and receive officer approval."
+                  : "গোপনীয়তা সেবা চালু থাকলে মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি হয়। গোপনীয়তার যাচাই ও কর্মকর্তার অনুমোদনের পরেই সেই কপি পাবলিক পেজে দেখা যায়।"}
               </li>
             </ul>
           ),

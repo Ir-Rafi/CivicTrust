@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { DocPage } from "@/components/doc-page";
+import { ProjectDocNav } from "@/components/project-doc-nav";
 import { PageSkeleton } from "@/components/skeletons";
 import { getLang } from "@/lib/session";
 
@@ -16,12 +17,13 @@ async function DataPage() {
   const en = lang === "en";
   return (
     <DocPage
-      eyebrow={en ? "Data and sovereignty" : "ডেটা ও সার্বভৌমত্ব"}
+      navigation={<ProjectDocNav current="/data" lang={lang} />}
+      columns
       title={en ? "Data sources and lineage" : "ডেটার উৎস ও গতিপথ"}
       intro={
         en
-          ? "Where every piece of data comes from, where it is stored, and which outside services see it."
-          : "প্রতিটি ডেটা কোথা থেকে আসে, কোথায় রাখা হয়, এবং কোন বাইরের সেবা তা দেখে।"
+          ? "The sources CivicTrust uses, where it stores reports, and what it shares with the public and external services."
+          : "সিভিকট্রাস্ট কোন উৎস থেকে তথ্য নেয়, রিপোর্ট কোথায় রাখে এবং জনসাধারণ ও বাইরের সেবাকে কী তথ্য দেয়।"
       }
       sections={[
         {
@@ -47,8 +49,8 @@ async function DataPage() {
               <li>
                 <strong>{en ? "Ward boundaries" : "ওয়ার্ড সীমানা"}</strong> —{" "}
                 {en
-                  ? "pending a licensed source. Until then the public portal groups the pilot area as one zone and says so."
-                  : "লাইসেন্সকৃত উৎসের অপেক্ষায়। ততদিন পাবলিক পোর্টাল পাইলট এলাকাকে একটি অঞ্চল হিসেবে দেখায় এবং তা উল্লেখ করে।"}
+                  ? "The public portal uses OpenStreetMap area names while official ward boundaries are pending."
+                  : "অফিশিয়াল ওয়ার্ড সীমানা পাওয়ার আগ পর্যন্ত পাবলিক পোর্টাল OpenStreetMap-এর এলাকার নাম ব্যবহার করে।"}
               </li>
             </ul>
           ),
@@ -69,8 +71,8 @@ async function DataPage() {
               </li>
               <li>
                 {en
-                  ? "Photos are re-encoded in the browser before upload, which drops EXIF metadata (including the phone's GPS tags)."
-                  : "আপলোডের আগে ব্রাউজারে ছবি নতুন করে এনকোড হয়, ফলে EXIF মেটাডেটা (ফোনের জিপিএস ট্যাগসহ) মুছে যায়।"}
+                  ? "The browser re-encodes photos before upload to remove EXIF metadata. The app records the report location separately for workflow checks."
+                  : "আপলোডের আগে ব্রাউজার ছবি নতুন করে এনকোড করে EXIF মেটাডেটা মুছে দেয়। কাজের ধাপ যাচাইয়ের জন্য অ্যাপ রিপোর্টের অবস্থান আলাদাভাবে রাখে।"}
               </li>
             </ul>
           ),
@@ -87,8 +89,14 @@ async function DataPage() {
                 <strong>Groq</strong> ({en ? "GLM as fallback" : "বিকল্প GLM"}) —{" "}
                 {en ? "receives text facts only (score components, place names), never photos." : "শুধু টেক্সট তথ্য পায় (স্কোরের উপাদান, স্থানের নাম), কখনো ছবি নয়।"}{" "}
                 {en
-                  ? "Groq also runs the officer assistant: it receives the officer's question and the read-only tool results, with no coordinates, photos or names."
-                  : "Groq কর্মকর্তার সহকারীও চালায়: কর্মকর্তার প্রশ্ন আর শুধু-পড়ার টুলের ফল পায়, অবস্থান, ছবি বা নাম ছাড়া।"}
+                  ? "Groq also receives the officer's question and filtered results from the assistant's read-only tools."
+                  : "Groq কর্মকর্তার প্রশ্ন এবং সহকারীর শুধু-পড়ার টুলের ফিল্টার করা ফলও পায়।"}
+              </li>
+              <li>
+                <strong>{en ? "Privacy service" : "গোপনীয়তা সেবা"}</strong> —{" "}
+                {en
+                  ? "When configured, the inference service receives images to blur faces and number plates before an officer reviews them for publication."
+                  : "সেবা সেট করা থাকলে ছবি প্রকাশের জন্য কর্মকর্তার পর্যালোচনার আগে মুখ ও নম্বর প্লেট ঝাপসা করতে ইনফারেন্স সেবায় ছবি পাঠানো হয়।"}
               </li>
               <li>
                 <strong>{en ? "Local model (Ollama, optional)" : "লোকাল মডেল (Ollama, ঐচ্ছিক)"}</strong> —{" "}

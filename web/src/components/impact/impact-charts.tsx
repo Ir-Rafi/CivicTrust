@@ -258,7 +258,7 @@ function usePlotWidth() {
 function rowLayout(compact: boolean, rows: number, rowHeight = 48) {
   return compact
     ? { height: 28 + rows * (rowHeight + 14), labelWidth: 1, valueWidth: 64, gap: 24, top: 18 }
-    : { height: 36 + rows * rowHeight, labelWidth: 176, valueWidth: 84, gap: 14, top: 4 };
+    : { height: 36 + rows * rowHeight, labelWidth: 220, valueWidth: 84, gap: 14, top: 4 };
 }
 
 /** Click an entry to outline it; click it again to clear. Shared by all four charts. The click is
