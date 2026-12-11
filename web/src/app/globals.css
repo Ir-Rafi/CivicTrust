@@ -426,6 +426,11 @@ body {
   line-height: 1.35;
   margin: 0;
 }
+.doc-row.doc-row-wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  container-type: inline-size;
+}
 @media (max-width: 900px) {
   .doc-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1523,7 +1528,7 @@ textarea.input-filled {
 .prose-doc ol {
   list-style: decimal;
 }
-/* The pipeline steps (doc-page.tsx Flow): a wrapping row of panels, not a prose list. */
+/* Documentation workflow cards. */
 .prose-doc ol.flow-steps,
 ol.flow-steps {
   display: grid;
@@ -1532,8 +1537,157 @@ ol.flow-steps {
   padding: 0;
   list-style: none;
 }
-.flow-steps > li {
-  max-width: none;
+.flow-step {
+  min-width: 0;
+}
+.flow-step-card {
+  height: 100%;
+}
+.flow-step-title {
+  color: var(--md-primary);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.flow-step-detail {
+  margin-top: 6px;
+  color: var(--md-on-surface-variant);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.prose-doc ol.flow-steps-connected {
+  --flow-gap: 30px;
+  --flow-line: var(--md-on-surface-variant);
+  --flow-branch: var(--md-outline);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--flow-gap);
+}
+.flow-steps-connected .flow-step {
+  display: grid;
+  align-content: start;
+  position: relative;
+}
+.flow-steps-connected .flow-step-card {
+  --flow-tint: #68a68b;
+  height: auto;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--flow-tint) 48%, var(--md-outline));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--flow-tint) 26%, var(--md-surface-container-lowest));
+}
+.flow-step-card[data-tone="blue"] {
+  --flow-tint: #7ea9d1;
+}
+.flow-step-card[data-tone="violet"] {
+  --flow-tint: #ad98cb;
+}
+.flow-step-card[data-tone="amber"] {
+  --flow-tint: #e7bb67;
+}
+.flow-steps-connected .flow-step-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--md-on-surface);
+}
+.flow-step-title svg {
+  flex: none;
+}
+.flow-steps-connected .flow-step-detail,
+.flow-step-branch {
+  overflow-wrap: anywhere;
+}
+.flow-step-branch {
+  position: relative;
+  margin-block-start: 22px;
+  margin-inline-start: 24px;
+  border: 1px dashed var(--flow-branch);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--md-surface-container-lowest);
+  font-size: 0.875rem;
+}
+.flow-step-branch::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 18px;
+  inset-block-end: 100%;
+  block-size: 22px;
+  border-inline-start: 1px dashed var(--flow-branch);
+}
+.flow-step-branch p {
+  margin-top: 4px;
+}
+.flow-step-branch::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: -13px;
+  inset-block: -23px -1px;
+  border-inline-start: 1px solid var(--flow-line);
+}
+.flow-step-arrow {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  color: var(--flow-line);
+  inline-size: 16px;
+  block-size: var(--flow-gap);
+  inset-block-start: 100%;
+  inset-inline-start: 12px;
+  translate: -50% 0;
+}
+.flow-step-arrow::before {
+  content: "";
+  position: absolute;
+  inset-block: 0 5px;
+  inset-inline-start: 50%;
+  border-inline-start: 1px solid currentColor;
+}
+.flow-step-arrow svg {
+  rotate: 90deg;
+}
+@container (min-width: 1050px) {
+  .prose-doc ol.flow-steps-connected {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    row-gap: 0;
+  }
+  .flow-steps-connected .flow-step {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    align-content: stretch;
+  }
+  .flow-step-branch {
+    align-self: start;
+    margin-block-start: 30px;
+    margin-inline-start: 0;
+  }
+  .flow-step-branch::before {
+    inset-inline-start: 50%;
+    block-size: 30px;
+  }
+  .flow-step-branch::after {
+    display: none;
+  }
+  .flow-step-arrow {
+    align-self: center;
+    grid-row: 1 / 2;
+    inset: auto;
+    inset-inline-start: 100%;
+    inline-size: var(--flow-gap);
+    block-size: 16px;
+    justify-items: end;
+    translate: none;
+  }
+  .flow-step-arrow::before {
+    inset-block: 50% auto;
+    inset-inline: 0 5px;
+    border: 0;
+    border-block-start: 1px solid currentColor;
+  }
+  .flow-step-arrow svg {
+    rotate: none;
+  }
 }
 .prose-doc strong {
   color: var(--md-on-surface);

@@ -1,7 +1,9 @@
+import { Camera, ScanSearch, ListOrdered, ClipboardList, ShieldCheck, Globe } from "lucide-react";
 import { Suspense } from "react";
 import { DocPage, Flow } from "@/components/doc-page";
 import { PageSkeleton } from "@/components/skeletons";
-import type { Lang } from "@/lib/i18n";
+import { num } from "@/lib/i18n";
+import { REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { getLang } from "@/lib/session";
 
 export default function Page() {
@@ -12,39 +14,71 @@ export default function Page() {
   );
 }
 
-const FLOW = {
-  en: [
-    { title: "Report", detail: "Camera photo, GPS and capture time from the citizen's phone." },
-    { title: "Analyse", detail: "Gemini vision: issue type, visual severity, confidence, hazards." },
-    { title: "Prioritise", detail: "Transparent 1–10 formula using OpenStreetMap roads, schools and hospitals." },
-    { title: "Assign", detail: "Deadline from severity, with the policy clause found by RAG." },
-    { title: "Verify", detail: "GPS ±15 m, fresh capture, and Gemini before/after comparison." },
-    { title: "Publish", detail: "Payment gate, citizen confirmation, public scorecards." },
-  ],
-  bn: [
-    { title: "রিপোর্ট", detail: "নাগরিকের ফোন থেকে ক্যামেরার ছবি, জিপিএস ও তোলার সময়।" },
-    { title: "বিশ্লেষণ", detail: "জেমিনি ভিশন: সমস্যার ধরন, ছবিতে গুরুত্ব, নিশ্চয়তা, ঝুঁকি।" },
-    { title: "অগ্রাধিকার", detail: "OpenStreetMap-এর রাস্তা, স্কুল ও হাসপাতাল দিয়ে স্বচ্ছ ১–১০ সূত্র।" },
-    { title: "নিয়োগ", detail: "গুরুত্ব অনুযায়ী সময়সীমা, RAG দিয়ে খুঁজে পাওয়া নীতির ধারাসহ।" },
-    { title: "যাচাই", detail: "জিপিএস ±১৫ মিটার, নতুন ছবি, এবং জেমিনি দিয়ে আগে/পরে তুলনা।" },
-    { title: "প্রকাশ", detail: "পরিশোধের শর্ত, নাগরিকের নিশ্চিতকরণ, পাবলিক স্কোরকার্ড।" },
-  ],
-};
-
 async function Architecture() {
   const lang = await getLang();
   const en = lang === "en";
+  const distance = num(REPAIR_MAX_DISTANCE_M, lang);
+  const steps: Parameters<typeof Flow>[0]["steps"] = [
+    {
+      icon: Camera,
+      tone: "blue",
+      title: en ? "Report" : "রিপোর্ট",
+      detail: en ? "Citizens submit a photo, location and capture time." : "নাগরিকেরা ছবি, অবস্থান ও ছবি তোলার সময় জমা দেন।",
+    },
+    {
+      icon: ScanSearch,
+      tone: "violet",
+      title: en ? "Analyse" : "বিশ্লেষণ",
+      detail: en ? "Gemini identifies the issue type, visible damage and hazards." : "জেমিনি সমস্যার ধরন, দৃশ্যমান ক্ষতি ও ঝুঁকি শনাক্ত করে।",
+      branch: {
+        title: en ? "Outside scope" : "আওতার বাইরে",
+        detail: en ? "Reports unrelated to civic issues are rejected." : "নাগরিক সমস্যার সঙ্গে সম্পর্কহীন রিপোর্ট বাতিল হয়।",
+      },
+    },
+    {
+      icon: ListOrdered,
+      tone: "amber",
+      title: en ? "Prioritise" : "অগ্রাধিকার",
+      detail: en ? "Road and facility data inform the 1–10 urgency score." : "রাস্তা ও আশপাশের স্থাপনার তথ্য থেকে জরুরিতার স্কোর ১–১০ নির্ধারণ হয়।",
+      branch: {
+        title: en ? "Duplicate report" : "একই সমস্যার রিপোর্ট",
+        detail: en ? "The report is linked to the existing issue." : "রিপোর্টটি আগের সমস্যার সঙ্গে যুক্ত হয়।",
+      },
+    },
+    {
+      icon: ClipboardList,
+      tone: "violet",
+      title: en ? "Assign" : "দায়িত্ব দেওয়া",
+      detail: en ? "An officer assigns a crew. The pilot policy sets the deadline by severity." : "কর্মকর্তা মেরামতের দায়িত্ব দেন। গুরুত্ব অনুযায়ী পাইলট নীতিমালা সময়সীমা ঠিক করে।",
+    },
+    {
+      icon: ShieldCheck,
+      tone: "green",
+      title: en ? "Verify" : "যাচাই",
+      detail: en ? `The app checks photo freshness, GPS within ${distance} m and before-and-after evidence.` : `অ্যাপ নতুন ছবি, ${distance} মিটারের মধ্যে অবস্থান এবং মেরামতের আগে-পরে তোলা ছবি যাচাই করে।`,
+      branch: {
+        title: en ? "Uncertain evidence" : "প্রমাণ অনিশ্চিত",
+        detail: en ? "An officer reviews the repair before approval." : "অনুমোদনের আগে কর্মকর্তা মেরামত পর্যালোচনা করেন।",
+      },
+    },
+    {
+      icon: Globe,
+      tone: "green",
+      title: en ? "Publish" : "প্রকাশ",
+      detail: en ? "Approval unlocks payment eligibility. The public tracker shows progress and contractor scorecards." : "অনুমোদনের পর পরিশোধের যোগ্যতা তৈরি হয়। পাবলিক ট্র্যাকারে অগ্রগতি ও ঠিকাদারের স্কোরকার্ড দেখা যায়।",
+    },
+  ];
   return (
     <DocPage
       eyebrow={en ? "System design" : "সিস্টেম ডিজাইন"}
       title={en ? "Architecture" : "আর্কিটেকচার"}
       intro={
         en
-          ? "One core loop: Report → Analyse → Prioritise → Assign → Verify → Publish. AI reads each photo, spots duplicates and compares repair photos; urgency comes from a published formula, and a job closes only when the code's checks pass or an officer approves it. Officers can override every AI result, and every step is written to a hash-chained audit log."
-          : "একটি মূল প্রবাহ: রিপোর্ট → বিশ্লেষণ → অগ্রাধিকার → নিয়োগ → যাচাই → প্রকাশ। এআই প্রতিটি ছবি পড়ে, ডুপ্লিকেট খোঁজে আর মেরামতের ছবি মেলায়; জরুরিতা আসে একটি প্রকাশিত সূত্র থেকে, আর কাজ বন্ধ হয় শুধু কোডের যাচাই পার হলে বা কর্মকর্তা অনুমোদন দিলে। কর্মকর্তা যেকোনো এআই ফল বদলাতে পারেন, এবং প্রতিটি ধাপ হ্যাশ-শৃঙ্খলিত অডিট লগে লেখা হয়।"
+          ? "CivicTrust connects citizen reports, officer decisions and repair evidence. A hash-chained audit log records workflow changes."
+          : "সিভিকট্রাস্ট নাগরিকের রিপোর্ট, কর্মকর্তার সিদ্ধান্ত ও মেরামতের প্রমাণ একসঙ্গে যুক্ত করে। কাজের প্রতিটি পরিবর্তন হ্যাশ-শৃঙ্খলিত অডিট লগে লেখা হয়।"
       }
       sections={[
-        { heading: en ? "Pipeline" : "প্রবাহ", body: <Flow steps={FLOW[lang as Lang]} /> },
+        { heading: en ? "Issue-to-repair workflow" : "রিপোর্ট থেকে মেরামত", body: <Flow steps={steps} connected />, fullWidth: true },
         {
           heading: en ? "Layers" : "স্তর",
           body: (

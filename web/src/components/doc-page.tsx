@@ -1,7 +1,8 @@
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { PageHead } from "@/components/section-tabs";
 
-export type DocSection = { heading: string; body: ReactNode };
+export type DocSection = { heading: string; body: ReactNode; fullWidth?: boolean };
 
 /** Layout for the static system pages (/architecture, /data, /security): one row per section,
  *  the heading on the left and its content beside it. */
@@ -11,7 +12,7 @@ export function DocPage({ title, intro, sections }: { eyebrow?: string; title: s
       <PageHead title={title} intro={intro} />
       <div className="doc-rows">
         {sections.map((s) => (
-          <section key={s.heading} className="card doc-row prose-doc">
+          <section key={s.heading} className={s.fullWidth ? "card doc-row doc-row-wide prose-doc" : "card doc-row prose-doc"}>
             <h2>{s.heading}</h2>
             <div>{s.body}</div>
           </section>
@@ -21,14 +22,35 @@ export function DocPage({ title, intro, sections }: { eyebrow?: string; title: s
   );
 }
 
-/** A left-to-right pipeline; wraps on small screens. */
-export function Flow({ steps }: { steps: { title: string; detail: string }[] }) {
+type FlowStep = {
+  title: string;
+  detail: string;
+  icon?: LucideIcon;
+  tone?: "blue" | "violet" | "amber" | "green";
+  branch?: { title: string; detail: string };
+};
+
+export function Flow({ steps, connected = false }: { steps: FlowStep[]; connected?: boolean }) {
   return (
-    <ol className="flow-steps">
-      {steps.map((s) => (
-        <li key={s.title} className="panel">
-          <div style={{ color: "var(--md-primary)", fontWeight: 600, fontSize: "1rem" }}>{s.title}</div>
-          <p style={{ fontSize: "0.9375rem", lineHeight: 1.6, marginTop: 6, color: "var(--md-on-surface-variant)" }}>{s.detail}</p>
+    <ol className={connected ? "flow-steps flow-steps-connected" : "flow-steps"} role="list">
+      {steps.map(({ title, detail, icon: Icon, tone, branch }, index) => (
+        <li key={title} className="flow-step">
+          <div className="panel flow-step-card" data-tone={tone}>
+            <h3 className="flow-step-title">
+              {Icon && <Icon size={18} aria-hidden="true" />}
+              {title}
+            </h3>
+            <p className="flow-step-detail">{detail}</p>
+          </div>
+          {branch && (
+            <div className="flow-step-branch">
+              <strong>{branch.title}</strong>
+              <p>{branch.detail}</p>
+            </div>
+          )}
+          {connected && index < steps.length - 1 && (
+            <span className="flow-step-arrow" aria-hidden="true"><ChevronRight size={16} /></span>
+          )}
         </li>
       ))}
     </ol>
