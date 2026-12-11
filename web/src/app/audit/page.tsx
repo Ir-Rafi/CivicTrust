@@ -4,7 +4,7 @@ import { RecheckAuditButton } from "@/components/audit/recheck-button";
 import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
 import { isOfficer } from "@/lib/auth/permissions";
 import { getStaff } from "@/lib/auth/server";
-import { cachedAuditChainStatus, cachedAuditEntries } from "@/lib/cached-reads";
+import { cachedAuditChainStatus, cachedAuditEntries, cachedPublicAuditActivity } from "@/lib/cached-reads";
 import { dateTime } from "@/lib/format";
 import { dict, fill, num, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/session";
@@ -62,9 +62,9 @@ async function ChainStatus({ lang }: { lang: Lang }) {
           )}
           <div>
             <div className="headline-small" style={{ color: intact ? "var(--md-on-primary-container)" : "var(--md-on-error-container)" }}>
-              {intact ? t.auditPage.intact : fill(t.auditPage.broken, { id: String(status.first_broken_id) })}
+              {intact ? t.auditPage.intact : t.auditPage.broken}
             </div>
-            <div className="label-small">{fill(intact ? t.auditPage.intactNote : t.auditPage.records, { n: num(Number(status.total), lang) })}</div>
+            <div className="label-small">{fill(t.auditPage.records, { n: num(Number(status.total), lang) })}</div>
           </div>
         </div>
         <RecheckAuditButton label={t.auditPage.recheck} />
@@ -76,53 +76,73 @@ async function ChainStatus({ lang }: { lang: Lang }) {
 async function Entries({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const staff = await getStaff();
-  // Hash values are for officers and technical checks; the public sees the verified status above.
-  const showHash = isOfficer(staff);
-  const entries = await cachedAuditEntries(!showHash, 100);
+  if (!isOfficer(staff)) return <PublicActivity lang={lang} />;
+  const entries = await cachedAuditEntries(false, 100);
   return (
-    <section className="card">
-      {entries.length === 0 ? (
-        <p className="body-medium">{t.auditPage.empty}</p>
-      ) : (
-        <div className="table-wrap">
-          <table className="md-table" style={{ fontSize: "0.9375rem" }}>
-            <thead>
-              <tr>
-                <th>{t.auditPage.colId}</th>
-                <th>{t.auditPage.colTime}</th>
-                <th>{t.auditPage.colActor}</th>
-                <th>{t.auditPage.colAction}</th>
-                <th>{t.auditPage.colTarget}</th>
-                {showHash && <th>{t.auditPage.colHash}</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((e) => (
-                <tr key={e.id}>
-                  <td className="mono">#{String(e.id).padStart(4, "0")}</td>
-                  <td style={{ whiteSpace: "nowrap" }}>{dateTime(e.created_at, lang)}</td>
-                  <td>
-                    <span className={`tag ${ROLE_TONE[e.actor_role] ?? ""}`}>{e.actor_name}</span>
-                  </td>
-                  <td title={e.action}>{t.auditActions[e.action] ?? e.action}</td>
-                  <td className="mono">
-                    {e.entity}
-                    {e.entity_id ? `-${e.entity_id}` : ""}
-                  </td>
-                  {showHash && (
+    <>
+      <PublicActivity lang={lang} />
+      <details className="card">
+        <summary className="headline-small cursor-pointer">{t.auditPage.technical}</summary>
+        {entries.length === 0 ? (
+          <p className="body-medium">{t.auditPage.empty}</p>
+        ) : (
+          <div className="table-wrap mt-4">
+            <table className="md-table" style={{ fontSize: "0.9375rem" }}>
+              <thead>
+                <tr>
+                  <th>{t.auditPage.colId}</th>
+                  <th>{t.auditPage.colTime}</th>
+                  <th>{t.auditPage.colActor}</th>
+                  <th>{t.auditPage.colAction}</th>
+                  <th>{t.auditPage.colTarget}</th>
+                  <th>{t.auditPage.colHash}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {entries.map((e) => (
+                  <tr key={e.id}>
+                    <td className="mono">#{String(e.id).padStart(4, "0")}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{dateTime(e.created_at, lang)}</td>
+                    <td>
+                      <span className={`tag ${ROLE_TONE[e.actor_role] ?? ""}`}>{e.actor_name}</span>
+                    </td>
+                    <td title={e.action}>{t.auditActions[e.action] ?? e.action}</td>
+                    <td className="mono">
+                      {e.entity}
+                      {e.entity_id ? `-${e.entity_id}` : ""}
+                    </td>
                     <td className="mono" title={e.hash}>
                       {e.hash.slice(0, 10)}…
                     </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
+    </>
+  );
+}
+
+async function PublicActivity({ lang }: { lang: Lang }) {
+  const t = dict(lang);
+  const entries = await cachedPublicAuditActivity();
+  return (
+    <section className="card">
+      <h2 className="headline-small">{t.auditPage.recent}</h2>
+      {entries.length === 0 ? (
+        <p className="body-medium mt-3">{t.auditPage.empty}</p>
+      ) : (
+        <ol className="mt-3 divide-y divide-[var(--md-outline-variant)]">
+          {entries.map((entry) => (
+            <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
+              <span className="body-medium">{t.auditActions[entry.action]}</span>
+              <time className="label-small" dateTime={entry.created_at}>{dateTime(entry.created_at, lang)}</time>
+            </li>
+          ))}
+        </ol>
       )}
-      <p className="label-small" style={{ marginTop: 10 }}>
-        {t.auditPage.redacted}
-      </p>
     </section>
   );
 }

@@ -156,6 +156,22 @@ export async function cachedAuditEntries(redact: boolean, limit = 100) {
   return listAuditEntries({ limit, redact });
 }
 
+export async function cachedPublicAuditActivity() {
+  "use cache";
+  cacheLife(SHORT_LIVE);
+  cacheTag(TAGS.audit);
+  const entries = await listAuditEntries({
+    redact: true,
+    limit: 30,
+    actions: [
+      "report_submitted", "report_merged", "ai_override", "work_order_created", "work_started",
+      "work_order_cancelled", "work_order_overdue", "repair_proof_submitted", "repair_reviewed",
+      "repair_confirmed", "repair_disputed", "payment_released",
+    ],
+  });
+  return entries.map(({ id, action, created_at }) => ({ id, action, created_at }));
+}
+
 export async function cachedKpis(since: string | null) {
   "use cache";
   cacheLife(MEDIUM_LIVE);

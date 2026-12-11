@@ -815,7 +815,7 @@ type AuditEntry = {
  * `redact` hides citizen identities and free-text comments for anyone but officers (FR-10).
  * Hashes are untouched, so the chain can still be checked from the full rows server-side.
  */
-export async function listAuditEntries(input: { entity?: string; entityId?: number; limit?: number; redact?: boolean } = {}) {
+export async function listAuditEntries(input: { entity?: string; entityId?: number; limit?: number; redact?: boolean; actions?: readonly string[] } = {}) {
   let query = db()
     .from("audit_log")
     .select("id, created_at, actor_role, actor_name, action, entity, entity_id, payload, prev_hash, hash")
@@ -823,6 +823,7 @@ export async function listAuditEntries(input: { entity?: string; entityId?: numb
     .limit(input.limit ?? 100);
   if (input.entity) query = query.eq("entity", input.entity);
   if (input.entityId) query = query.eq("entity_id", input.entityId);
+  if (input.actions) query = query.in("action", input.actions);
   const { data, error } = await query;
   if (error) throw new Error(`list audit entries: ${error.message}`);
   const rows = (data ?? []) as AuditEntry[];
