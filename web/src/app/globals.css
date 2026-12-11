@@ -2186,7 +2186,7 @@ ol.flow-steps {
   width: 72px;
   height: 72px;
   overflow: hidden;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-m);
 }
 .analysis-thumb img {
   width: 100%;
@@ -2504,7 +2504,7 @@ main > *:nth-child(3) { animation-delay: 100ms; }
 .home-latest-photo {
   position: relative;
   height: 150px;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-m);
   display: grid;
   place-items: center;
   color: color-mix(in srgb, var(--md-on-surface) 55%, transparent);
@@ -2686,6 +2686,7 @@ main > *:nth-child(3) { animation-delay: 100ms; }
 .home-example-image {
   aspect-ratio: 1.45;
   overflow: hidden;
+  border-radius: var(--radius-m);
   background: var(--md-surface-container);
 }
 .home-example-image img {
