@@ -869,21 +869,17 @@ body {
   .nav-menu-toggle {
     display: inline-flex;
   }
-  /* Hamburger moves to the far left, before the logo; the brand then pushes the
-     language/theme actions to the right edge. */
   .nav-shell {
     position: relative;
-    order: -1;
+    order: 1;
   }
   .brand-group {
-    margin-right: auto;
+    margin-inline-end: auto;
   }
-  /* The tabs drop out of the header row and open as a card under the hamburger (now left-aligned). */
   .nav-pill-group {
     position: absolute;
     top: calc(100% + 12px);
-    left: 0;
-    right: auto;
+    inset-inline-end: 0;
     display: none;
     flex-direction: column;
     align-items: stretch;
@@ -2765,6 +2761,20 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   font-size: 0.875rem;
   color: var(--md-on-surface-variant);
   text-align: center;
+  padding-inline: 16px;
+}
+.signin-citizen-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  margin-block-start: 4px;
+  padding-inline: 8px;
+}
+.signin-citizen-link svg {
+  flex-shrink: 0;
 }
 .signin-photo {
   position: relative;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signIn, signInWithGoogle } from "@/app/actions/auth";
@@ -64,7 +64,12 @@ export function SignInPanel({
       labels={labels}
       below={
         <>
-          {labels.citizenPrompt} <Link href="/citizen">{labels.citizenCta} →</Link>
+          <p>{labels.citizenPrompt}</p>
+          <Link href="/citizen" className="signin-citizen-link">
+            <GoogleMark />
+            <span>{labels.citizenCta}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </>
       }
     >
