@@ -134,53 +134,6 @@ The score is computed in code; text models explain its inputs. AI calls have tim
 
 Open the image for the full-size diagram. See the [Bangla diagram](Docs/Diagrams/civictrust-architecture-bn.png) or the [architecture guide](ARCHITECTURE.md) for the workflow and system details.
 
-```mermaid
-flowchart TB
-    subgraph Client["Browser · Bangla / English"]
-        UI["Citizen · Officer · Contractor · NGO · Admin · Public"]
-        Local["Camera, GPS or manual report pin<br/>Offline report queue · Leaflet map and local officer filters"]
-        UI --- Local
-    end
-
-    subgraph Server["Next.js 16 server"]
-        Actions["Server actions<br/>Signed-in account and staff-role checks · input validation"]
-        Workflow["Report and duplicate processing · severity formula<br/>Assignment and policy deadlines · repair review<br/>Payment gate · citizen feedback · public views"]
-        Actions --> Workflow
-        MCP["MCP endpoint /api/mcp<br/>Bearer authentication · validated read-only tools"] --> Workflow
-    end
-
-    subgraph AI["AI providers"]
-        Gemini["Gemini<br/>Issue, duplicate and repair vision<br/>Policy embeddings"]
-        Text["Groq primary → GLM fallback<br/>Bangla and English explanations"]
-        ML["ML service (FastAPI + ONNX)<br/>Face and plate blur · road damage (shadow)"]
-    end
-
-    subgraph Data["Supabase · server-only access"]
-        Auth["Supabase Auth<br/>Google for citizens · email or Google for staff"]
-        DB[("Postgres + PostGIS + pgvector<br/>Issues, work orders, ratings, staff accounts, policy chunks<br/>Hash-chained audit records")]
-        Photos["Private photo storage<br/>Original kept private · blurred display copy · signed URLs"]
-    end
-
-    OSM["OpenStreetMap<br/>Roads, schools, hospitals and area names"]
-    Policy["Team-authored pilot service policy"]
-
-    UI <-->|"Server requests and results"| Actions
-    Assistant["MCP client / AI assistant"] <-->|"Streamable HTTP"| MCP
-    Workflow <--> Gemini
-    Workflow <--> Text
-    Workflow <--> ML
-    Actions <--> Auth
-    Workflow <--> DB
-    Workflow <--> Photos
-    OSM -->|"Reference-data seeding"| DB
-    OSM -->|"Cached area lookup"| Workflow
-    Policy -->|"Embedding and seed script"| DB
-```
-
-The server owns workflow decisions and database writes. The officer page loads the authorized pilot queue in pages, then filters the table and map in the browser; each filter selection avoids a new database request. Opening issue details uses server data, and successful workflow actions refresh the queue.
-
-Road and facility data come from OpenStreetMap. Public figures use official wards when boundaries are loaded, and recorded OpenStreetMap areas until then. Policy retrieval uses Gemini embeddings and pgvector, with severity-based deadline rules available if retrieval fails.
-
 ## Safeguards
 
 - Signed-in accounts: every server action checks the account, staff role and organisation on the server; roles and ids sent by the browser are never trusted
