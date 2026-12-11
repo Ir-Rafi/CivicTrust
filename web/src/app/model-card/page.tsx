@@ -50,7 +50,7 @@ async function ModelCard() {
             <strong>{en ? "Input → output" : "ইনপুট → আউটপুট"}:</strong>{" "}
             {en
               ? "one citizen photo → is it a civic problem, issue type (pothole, road crack, garbage, open drain, waterlogging, other), visual severity (minor, moderate, severe), confidence, visible hazards, and whether faces or number plates are readable."
-              : "নাগরিকের একটি ছবি → এটি নাগরিক সমস্যা কিনা, ধরন (গর্ত, ফাটল, ময়লা, খোলা ড্রেন, জলাবদ্ধতা, অন্যান্য), ছবিতে গুরুত্ব (সামান্য, মাঝারি, গুরুতর), নিশ্চয়তা, দৃশ্যমান ঝুঁকি, আর মুখ বা নম্বর প্লেট পড়া যায় কিনা।"}
+              : "নাগরিকের একটি ছবি → এটি নাগরিক সমস্যা কিনা, ধরন (গর্ত, ফাটল, ময়লা, খোলা ড্রেন, জলাবদ্ধতা, অন্যান্য), ছবিতে সমস্যার তীব্রতা (সামান্য, মাঝারি, গুরুতর), নিশ্চয়তা, দৃশ্যমান ঝুঁকি, আর মুখ বা নম্বর প্লেট পড়া যায় কিনা।"}
           </li>
           <li>
             <strong>{en ? "How it is used" : "কীভাবে ব্যবহার হয়"}:</strong>{" "}
@@ -74,13 +74,13 @@ async function ModelCard() {
       ),
     },
     severity: {
-      heading: en ? "Severity score" : "জরুরিতার স্কোর",
+      heading: en ? "Severity score" : "জরুরির মাত্রা",
       body: (
         <ul>
           <li>
             {en
               ? "Not a machine-learning model: a published formula, so every point can be checked. Inputs: the photo's visual severity, the road type, distance to the nearest school or hospital"
-              : "এটি মেশিন-লার্নিং মডেল নয়: একটি প্রকাশিত সূত্র, যাতে প্রতিটি পয়েন্ট যাচাই করা যায়। ইনপুট: ছবিতে গুরুত্ব, রাস্তার ধরন, কাছের স্কুল বা হাসপাতালের দূরত্ব"}{" "}
+              : "এটি মেশিন-লার্নিং মডেল নয়: একটি প্রকাশিত সূত্র, যাতে প্রতিটি পয়েন্ট যাচাই করা যায়। ইনপুট: ছবিতে সমস্যার তীব্রতা, রাস্তার ধরন, কাছের স্কুল বা হাসপাতালের দূরত্ব"}{" "}
             ({en ? "up to" : "সর্বোচ্চ"} {n(NEARBY_FACILITY_M)} {en ? "m" : "মিটার"}),{" "}
             {en ? "number of reports and days open." : "রিপোর্টের সংখ্যা আর কত দিন খোলা।"}
           </li>
@@ -104,7 +104,7 @@ async function ModelCard() {
           <li>
             {en
               ? `Open issues of the same type within ${n(DUPLICATE_RADIUS_M)} m are compared with the new photo by Gemini; at ${pct(MERGE_CONFIDENCE, lang)} confidence that it is the same problem, the report is added to that issue.`
-              : `একই ধরনের ${n(DUPLICATE_RADIUS_M)} মিটারের মধ্যের খোলা সমস্যার সঙ্গে জেমিনি নতুন ছবি তুলনা করে; একই সমস্যা বলে ${pct(MERGE_CONFIDENCE, lang)} নিশ্চয়তা হলে রিপোর্টটি সেই সমস্যায় যোগ হয়।`}
+              : `একই ধরনের ${n(DUPLICATE_RADIUS_M)} মিটারের মধ্যের অমীমাংসিত সমস্যার সঙ্গে জেমিনি নতুন ছবি তুলনা করে; একই সমস্যা বলে ${pct(MERGE_CONFIDENCE, lang)} নিশ্চয়তা হলে রিপোর্টটি সেই সমস্যায় যোগ হয়।`}
           </li>
           <li>
             {en
@@ -174,7 +174,7 @@ async function ModelCard() {
             <code>{m.text}</code>
             {en
               ? " answers officers' questions by choosing and combining 7 read-only tools: issues, timelines, policy search, contractor scorecards, KPIs, audit check and overdue repairs. The same privacy filters as the MCP server apply."
-              : "-এ চলে; কর্মকর্তার প্রশ্নের উত্তর দিতে ৭টি শুধু-পড়ার টুল বেছে নেয় আর মেলায়: সমস্যা, ইতিহাস, নীতিমালা খোঁজা, ঠিকাদার স্কোরকার্ড, KPI, অডিট যাচাই আর সময় পেরোনো মেরামত। MCP সার্ভারের মতো একই গোপনীয়তা-ফিল্টার প্রযোজ্য।"}
+              : "-এ চলে; কর্মকর্তার প্রশ্নের উত্তর দিতে ৭টি শুধু-পড়ার টুল বেছে নেয় আর মেলায়: সমস্যা, ইতিহাস, নীতিমালা খোঁজা, ঠিকাদারদের কাজের হিসাব, KPI, অডিট যাচাই আর সময় পেরোনো মেরামত। MCP সার্ভারের মতো একই গোপনীয়তা-ফিল্টার প্রযোজ্য।"}
           </li>
           <li>
             {en
@@ -198,7 +198,7 @@ async function ModelCard() {
             <strong>{en ? "Scope, mapping & licences" : "পরিধি, ম্যাপিং ও লাইসেন্স"}:</strong>{" "}
             {en
               ? "Runs in the external ONNX inference service (no database write access) for potholes and road cracks only (RDD2022 D00/D10/D20 → road_crack, D40 → pothole; Gemini handles other civic types). Architecture: Megvii YOLOX-Nano (Apache-2.0). Dataset: RDD2022 (IEEE BigData CRDDC 2022 — Japan, India, Czech Republic, Norway, United States, China). Its official figshare record states no licence, so the terms are being confirmed with the dataset authors before any trained weights are shared."
-              : "শুধু গর্ত ও রাস্তার ফাটলের জন্য বাইরের ONNX সার্ভিসে চলে (ডেটাবেস লেখার ক্ষমতা নেই; RDD2022 D00/D10/D20 → road_crack, D40 → pothole; অন্য ধরন জেমিনি দেখে)। আর্কিটেকচার: Megvii YOLOX-Nano (Apache-2.0)। ডেটাসেট: RDD2022 (IEEE BigData CRDDC 2022)। এর অফিশিয়াল figshare রেকর্ডে কোনো লাইসেন্স উল্লেখ নেই, তাই প্রশিক্ষিত মডেল শেয়ার করার আগে ডেটাসেটের লেখকদের কাছ থেকে শর্ত নিশ্চিত করা হচ্ছে।"}{" "}
+              : "শুধু গর্ত ও রাস্তার ফাটলের জন্য বাইরের ONNX সার্ভিসে চলে (ডেটাবেস লেখার ক্ষমতা নেই; RDD2022 D00/D10/D20 → road_crack, D40 → pothole; অন্য ধরন জেমিনি দেখে)। সিস্টেমের কাঠামো: Megvii YOLOX-Nano (Apache-2.0)। ডেটাসেট: RDD2022 (IEEE BigData CRDDC 2022)। এর অফিশিয়াল figshare রেকর্ডে কোনো লাইসেন্স উল্লেখ নেই, তাই প্রশিক্ষিত মডেল শেয়ার করার আগে ডেটাসেটের লেখকদের কাছ থেকে শর্ত নিশ্চিত করা হচ্ছে।"}{" "}
             <strong>{en ? "Current mode" : "বর্তমান মোড"}:</strong> <code>{rd.mode}</code>.
           </li>
           <li>
@@ -267,7 +267,7 @@ async function ModelCard() {
     { id: "evaluation", title: en ? "Evaluation and safeguards" : "মূল্যায়ন ও সুরক্ষা", sections: [sections.evaluation, sections.privacy] },
   ];
   const overview = [
-    { label: en ? "Photo assessment" : "ছবি মূল্যায়ন", value: m.vision, detail: en ? "Gemini vision model" : "জেমিনি ভিশন মডেল" },
+    { label: en ? "Photo assessment" : "ছবি মূল্যায়ন", value: m.vision, detail: en ? "Gemini vision model" : "জেমিনির ছবি বিশ্লেষণকারী মডেল" },
     { label: en ? "YOLOX road damage" : "YOLOX রাস্তার ক্ষতি", value: en ? "Training pending" : "প্রশিক্ষণ বাকি", detail: en ? `Configured mode: ${rd.mode}` : `সেট করা মোড: ${rd.mode}` },
     { label: en ? "Photo blurring" : "ছবি ঝাপসা করা", value: privacyConfigured() ? (en ? "Configured" : "সেট করা আছে") : (en ? "Unconfigured" : "সেট করা নেই"), detail: en ? "Faces and number plates" : "মুখ ও নম্বর প্লেট" },
   ];

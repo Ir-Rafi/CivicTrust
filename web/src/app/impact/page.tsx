@@ -101,7 +101,7 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
               <li>
                 {tr(
                   "Real fix times, citizen confirmation rates and how well people understand the public tracker: these need a pilot with the city.",
-                  "আসল মেরামতের সময়, নাগরিকদের নিশ্চিত করার হার, আর পাবলিক ট্র্যাকার মানুষ কতটা বোঝে: এর জন্য সিটি কর্পোরেশনের সঙ্গে পাইলট লাগবে।",
+                  "আসল মেরামতের সময়, নাগরিকদের নিশ্চিত করার হার, আর সমস্যার অগ্রগতি পাতা মানুষ কতটা বোঝে: এর জন্য সিটি কর্পোরেশনের সঙ্গে পাইলট লাগবে।",
                 )}
               </li>
             </ul>
@@ -139,7 +139,7 @@ function chartProps(k: Kpis, lang: Lang, tr: Tr): ImpactChartsProps {
       reliabilityNote: tr("Share of runs handled by the main AI, by a backup or a person, or that failed.", "কত ভাগ কাজ মূল এআই করেছে, কত ভাগে বিকল্প বা মানুষ লেগেছে, আর কত ভাগ ব্যর্থ।"),
       triageTitle: tr("Photo to ranked issue", "ছবি থেকে ক্রম পাওয়া সমস্যা"),
       triageNote: tr("How long each report took from upload to a scored, ranked issue.", "আপলোড থেকে স্কোরসহ ক্রমে ওঠা পর্যন্ত প্রতিটি রিপোর্টে কত সময় লেগেছে।"),
-      auditTitle: tr("Audit coverage", "অডিট কভারেজ"),
+      auditTitle: tr("Audit coverage", "অডিটে রেকর্ড অন্তর্ভুক্তির হার"),
       auditNote: tr("Stored records with their entry in the tamper-evident log, by type.", "ধরন অনুযায়ী, যেসব রেকর্ডের এন্ট্রি পরিবর্তন-ধরা-পড়া লগে আছে।"),
       legendPrimary: tr("Main AI", "মূল এআই"),
       legendBackup: tr("Backup or person", "বিকল্প বা মানুষ"),
@@ -277,7 +277,7 @@ function Outcomes({ k, lang, tr }: { k: Kpis; lang: Lang; tr: Tr }) {
     },
     {
       outcome: tr("Visible progress for citizens", "নাগরিকের চোখে অগ্রগতি"),
-      how: tr("Public tracker, update log and per-area figures", "পাবলিক ট্র্যাকার, আপডেট লগ আর এলাকাভিত্তিক হিসাব"),
+      how: tr("Public tracker, update log and per-area figures", "সমস্যার অগ্রগতি পাতা, আপডেট লগ আর এলাকাভিত্তিক হিসাব"),
       kpi: tr("Citizens who can find their issue's status (user study)", "যারা নিজের সমস্যার অবস্থা খুঁজে পান (ব্যবহারকারী জরিপ)"),
       result: tr("Not measured (needs a pilot)", "মাপা হয়নি (পাইলট লাগবে)"),
       n: null,

@@ -61,7 +61,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
     { id: "vision", title: tr("Vision", "লক্ষ্য"), body: <Vision tr={tr} /> },
   ];
   const technical = [
-    { id: "architecture", title: tr("Architecture and data flow", "আর্কিটেকচার ও ডেটা প্রবাহ"), body: <Architecture tr={tr} /> },
+    { id: "architecture", title: tr("Architecture and data flow", "সিস্টেমের কাঠামো ও তথ্যের প্রবাহ"), body: <Architecture tr={tr} /> },
     { id: "stack", title: tr("Technology stack", "প্রযুক্তি"), body: <Stack tr={tr} /> },
     { id: "ai", title: tr("AI layer (live settings)", "এআই স্তর (লাইভ সেটিং)"), body: <AiLayer live={liveSettings()} lang={lang} tr={tr} /> },
     { id: "data", title: tr("Data layer", "ডেটা স্তর"), body: <DataLayer tr={tr} /> },
@@ -161,7 +161,7 @@ function NotAvailable({ access, lang, tr }: { access: Exclude<DocsAccess, { open
     <>
       <ProjectDocNav current="/docs" lang={lang} />
       <section className="card prose-doc" style={{ marginTop: 8 }}>
-        <h1 className="headline-small">{tr("Docs are not available right now", "ডকস এখন দেখা যাচ্ছে না")}</h1>
+        <h1 className="headline-small">{tr("Docs are not available right now", "প্রকল্পের নথি এখন দেখা যাচ্ছে না")}</h1>
         <p>{detail}</p>
         <p>
           <Link href="/" className="text-link">
@@ -201,10 +201,10 @@ async function LiveStrip({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr })
     { label: tr("Reports", "রিপোর্ট"), value: k ? num(k.counts.reports, lang) : "—" },
     { label: tr("Work orders", "কাজের আদেশ"), value: k ? num(k.counts.workOrders, lang) : "—" },
     { label: tr("Repair photos", "মেরামতের ছবি"), value: k ? num(k.counts.repairProofs, lang) : "—" },
-    { label: tr("Vision models", "ভিশন মডেল"), value: num(models.visionChain.length, lang) },
+    { label: tr("Vision models", "ছবি বিশ্লেষণকারী মডেল"), value: num(models.visionChain.length, lang) },
   ];
   return (
-    <section aria-label={tr("Live system, read when this page opened", "লাইভ সিস্টেম, পেজ খোলার সময়ের তথ্য")}>
+    <section aria-label={tr("Live system, read when this page opened", "লাইভ সিস্টেম, পাতা খোলার সময়ের তথ্য")}>
       <div className="figure-strip" style={{ ["--cols" as string]: figures.length }}>
         {figures.map((f) => (
           <div key={f.label}>
@@ -216,7 +216,7 @@ async function LiveStrip({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr })
         ))}
       </div>
       <p className="label-small" style={{ marginBottom: 12 }}>
-        {tr("Live system, read when this page opened.", "লাইভ সিস্টেম, পেজ খোলার সময়ের তথ্য।")}
+        {tr("Live system, read when this page opened.", "লাইভ সিস্টেম, পাতা খোলার সময়ের তথ্য।")}
       </p>
     </section>
   );
@@ -284,12 +284,12 @@ function WhyNow({ tr }: { tr: Tr }) {
 function Demo({ tr }: { tr: Tr }) {
   return (
     <>
-      <p>{tr("Anyone can view the public tracker. Citizens sign in with Google to submit reports and confirm or dispute repairs. Staff sign in with their CivicTrust account to manage work.", "সবাই পাবলিক ট্র্যাকার দেখতে পারেন। নাগরিকেরা রিপোর্ট দিতে এবং মেরামত নিশ্চিত করতে বা আপত্তি জানাতে Google দিয়ে সাইন ইন করেন। কর্মীরা কাজ পরিচালনার জন্য নিজেদের সিভিকট্রাস্ট অ্যাকাউন্টে সাইন ইন করেন।")}</p>
+      <p>{tr("Anyone can view the public tracker. Citizens sign in with Google to submit reports and confirm or dispute repairs. Staff sign in with their CivicTrust account to manage work.", "সবাই সমস্যার অগ্রগতি পাতা দেখতে পারেন। নাগরিকেরা রিপোর্ট দিতে এবং মেরামত নিশ্চিত করতে বা আপত্তি জানাতে Google দিয়ে সাইন ইন করেন। কর্মীরা কাজ পরিচালনার জন্য নিজেদের সিভিকট্রাস্ট অ্যাকাউন্টে সাইন ইন করেন।")}</p>
       <ol>
         <li>{tr("Citizen: report a photo and see the live AI assessment.", "নাগরিক: ছবি দিয়ে রিপোর্ট করুন, সঙ্গে সঙ্গে এআই মূল্যায়ন দেখুন।")}</li>
         <li>{tr("Ward officer: work the ranked queue, correct the AI if needed, assign the job.", "ওয়ার্ড কর্মকর্তা: অগ্রাধিকার তালিকা দেখুন, দরকার হলে এআই সংশোধন করুন, কাজ দিন।")}</li>
         <li>{tr("Contractor: upload the after-photo; the AI and the rules decide.", "ঠিকাদার: পরের ছবি দিন; এআই আর নিয়ম মিলে সিদ্ধান্ত নেয়।")}</li>
-        <li>{tr("Public: see progress, the update log and contractor scorecards.", "জনসাধারণ: অগ্রগতি, আপডেট লগ আর ঠিকাদার স্কোরকার্ড দেখুন।")}</li>
+        <li>{tr("Public: see progress, the update log and contractor scorecards.", "জনসাধারণ: অগ্রগতি, আপডেট লগ আর ঠিকাদারদের কাজের হিসাব দেখুন।")}</li>
       </ol>
       <p>
         <Link href="/sign-in" className="text-link">
@@ -297,7 +297,7 @@ function Demo({ tr }: { tr: Tr }) {
         </Link>{" "}
         ·{" "}
         <Link href="/public" className="text-link">
-          {tr("Public portal", "পাবলিক পোর্টাল")}
+          {tr("Public portal", "জনসাধারণের পোর্টাল")}
         </Link>
       </p>
     </>
@@ -320,7 +320,7 @@ function Advantage({ lang, tr }: { lang: Lang; tr: Tr }) {
       </li>
       <li>
         <strong>{tr("Explainable ranking.", "ব্যাখ্যাযোগ্য অগ্রাধিকার।")}</strong>{" "}
-        {tr("The urgency score is a formula with every factor shown; AI only describes the photo and explains the result.", "জরুরিতার স্কোর একটি সূত্র, প্রতিটি উপাদান দেখানো হয়; এআই শুধু ছবির বর্ণনা দেয় আর ফল ব্যাখ্যা করে।")}
+        {tr("The urgency score is a formula with every factor shown; AI only describes the photo and explains the result.", "জরুরির মাত্রা একটি সূত্র, প্রতিটি উপাদান দেখানো হয়; এআই শুধু ছবির বর্ণনা দেয় আর ফল ব্যাখ্যা করে।")}
       </li>
       <li>
         <strong>{tr("Tamper-evident record.", "পরিবর্তন-প্রতিরোধী রেকর্ড।")}</strong>{" "}
@@ -336,7 +336,7 @@ function Business({ tr }: { tr: Tr }) {
       <ul>
         <li>{tr("Customers: city corporations and municipalities, as a subscription priced per ward.", "গ্রাহক: সিটি কর্পোরেশন ও পৌরসভা, ওয়ার্ডপ্রতি সাবস্ক্রিপশন।")}</li>
         <li>{tr("Also: donor and development-bank urban programmes that need verified-outcome reporting.", "আরও: দাতা সংস্থা ও উন্নয়ন ব্যাংকের নগর কর্মসূচি, যাদের যাচাই করা ফলাফলের রিপোর্ট দরকার।")}</li>
-        <li>{tr("Path: free pilot in 2–4 wards → paid city contract → national roll-out → other countries.", "পথ: ২–৪টি ওয়ার্ডে বিনামূল্যে পাইলট → সিটির সঙ্গে চুক্তি → সারা দেশে → অন্য দেশে।")}</li>
+        <li>{tr("Path: free pilot in 2–4 wards → paid city contract → national roll-out → other countries.", "পথ: ২–৪টি ওয়ার্ডে বিনামূল্যে পাইলট → সিটি কর্পোরেশনের সঙ্গে চুক্তি → সারা দেশে → অন্য দেশে।")}</li>
       </ul>
       <p className="label-small">
         {tr(
@@ -363,7 +363,7 @@ async function Traction({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) 
       <p className="label-small">
         {tr(
           "These records come from the team's own testing in the Dhanmondi pilot area. No city pilot has started yet.",
-          "এই রেকর্ডগুলো ধানমন্ডি পাইলট এলাকায় টিমের নিজের পরীক্ষা থেকে। সিটির সঙ্গে পাইলট এখনো শুরু হয়নি।",
+          "এই রেকর্ডগুলো ধানমন্ডি পাইলট এলাকায় টিমের নিজের পরীক্ষা থেকে। সিটি কর্পোরেশনের সঙ্গে পাইলট এখনো শুরু হয়নি।",
         )}
       </p>
     </>
@@ -394,7 +394,7 @@ function Architecture({ tr }: { tr: Tr }) {
       <p>
         {tr("The browser never talks to the database: all access goes through the server with a secret key.", "ব্রাউজার কখনো সরাসরি ডেটাবেসে যায় না: সব অ্যাক্সেস সার্ভারের গোপন কী দিয়ে।")}{" "}
         <Link href="/architecture" className="text-link">
-          {tr("Full architecture", "পুরো আর্কিটেকচার")}
+          {tr("Full architecture", "পুরো সিস্টেমের কাঠামো")}
         </Link>
       </p>
     </>
@@ -411,7 +411,7 @@ function Stack({ tr }: { tr: Tr }) {
         <strong>{tr("Backend", "ব্যাকএন্ড")}</strong> — {tr("Next.js server actions, Zod validation, TypeScript", "Next.js সার্ভার অ্যাকশন, Zod যাচাই, TypeScript")}
       </li>
       <li>
-        <strong>{tr("Database", "ডেটাবেস")}</strong> — {tr("Supabase Postgres with PostGIS and pgvector, private storage", "Supabase Postgres, PostGIS ও pgvector সহ, গোপন স্টোরেজ")}
+        <strong>{tr("Database", "ডেটাবেস")}</strong> — {tr("Supabase Postgres with PostGIS and pgvector, private storage", "Supabase Postgres, PostGIS ও pgvector সহ, সুরক্ষিত সংরক্ষণাগার")}
       </li>
       <li>
         <strong>AI</strong> — Google Gemini, Groq, Zhipu GLM
@@ -516,7 +516,7 @@ function Apis({ tr }: { tr: Tr }) {
         —{" "}
         {tr(
           "database status and AI configuration (counts and model names, never keys), for uptime checks. No sign-in is needed. There is no public write API: changes happen only through the app's server actions.",
-          "ডেটাবেসের অবস্থা আর এআই কনফিগারেশন (সংখ্যা ও মডেলের নাম, কী কখনো নয়), আপটাইম যাচাইয়ের জন্য। সাইন-ইন লাগে না। লেখার জন্য কোনো পাবলিক API নেই: পরিবর্তন হয় শুধু অ্যাপের সার্ভার অ্যাকশন দিয়ে।",
+          "ডেটাবেসের অবস্থা আর এআই সেটিংস (সংখ্যা ও মডেলের নাম, কী কখনো নয়), আপটাইম যাচাইয়ের জন্য। সাইন-ইন লাগে না। লেখার জন্য কোনো উন্মুক্ত API নেই: পরিবর্তন হয় শুধু অ্যাপের সার্ভার অ্যাকশন দিয়ে।",
         )}
       </p>
       <p>
@@ -537,7 +537,7 @@ function Apis({ tr }: { tr: Tr }) {
         <span className="mono">GET /api/open311/v2</span> —{" "}
         {tr(
           "Bearer-authenticated Open311 reads for city systems. Discovery, service definitions, and public requests are available in JSON and XML. Responses use coarse coordinates and include photo links only for officer-approved blurred copies. Citizens submit reports with a live photo in the app.",
-          "শহরের সফটওয়্যারের জন্য বেয়ারার টোকেন-সুরক্ষিত Open311 API। ডিসকভারি, সেবার বিবরণ ও পাবলিক রিপোর্ট JSON ও XML-এ পাওয়া যায়। উত্তরগুলোতে আনুমানিক অবস্থান এবং শুধু কর্মকর্তার অনুমোদিত ঝাপসা ছবির লিংক থাকে। নাগরিকেরা অ্যাপে সরাসরি ছবি তুলে রিপোর্ট দেন।",
+          "শহরের সফটওয়্যারের জন্য বেয়ারার টোকেন-সুরক্ষিত Open311 API। ডিসকভারি, সেবার বিবরণ ও প্রকাশ্য রিপোর্ট JSON ও XML-এ পাওয়া যায়। উত্তরগুলোতে আনুমানিক অবস্থান এবং শুধু কর্মকর্তার অনুমোদিত ঝাপসা ছবির লিংক থাকে। নাগরিকেরা অ্যাপে সরাসরি ছবি তুলে রিপোর্ট দেন।",
         )}
       </p>
     </>
@@ -550,7 +550,7 @@ function Security({ tr }: { tr: Tr }) {
       <ul>
         <li>{tr("Supabase Auth verifies accounts. The server checks staff roles and organisation before allowing protected actions.", "Supabase Auth অ্যাকাউন্ট যাচাই করে। সুরক্ষিত কাজের অনুমতি দেওয়ার আগে সার্ভার কর্মীর ভূমিকা ও প্রতিষ্ঠান যাচাই করে।")}</li>
         <li>{tr("Secret keys stay on the server; photos are shown only through short-lived signed links.", "গোপন কী সার্ভারেই থাকে; ছবি দেখানো হয় শুধু অল্প সময়ের সাইন করা লিংকে।")}</li>
-        <li>{tr("Public pages use coarse locations and officer-approved blurred copies. Original photos and reporter identities stay private.", "পাবলিক পেজে আনুমানিক অবস্থান ও কর্মকর্তার অনুমোদিত ঝাপসা কপি দেখানো হয়। মূল ছবি ও রিপোর্টকারীর পরিচয় গোপন থাকে।")}</li>
+        <li>{tr("Public pages use coarse locations and officer-approved blurred copies. Original photos and reporter identities stay private.", "সবার জন্য উন্মুক্ত পাতায় আনুমানিক অবস্থান ও কর্মকর্তার অনুমোদিত ঝাপসা কপি দেখানো হয়। মূল ছবি ও রিপোর্টকারীর পরিচয় গোপন থাকে।")}</li>
         <li>{tr("Every state change and AI override is written to an append-only, hash-chained audit log.", "প্রতিটি অবস্থা পরিবর্তন আর এআই সংশোধন শুধু-যোগযোগ্য, হ্যাশ-শৃঙ্খলিত অডিট লগে লেখা হয়।")}</li>
         <li>{tr("The prototype database is hosted in Singapore. A Bangladesh-hosted database is planned for a city rollout.", "প্রোটোটাইপের ডেটাবেস সিঙ্গাপুরে রয়েছে। শহরে চালুর জন্য বাংলাদেশে ডেটাবেস রাখার পরিকল্পনা আছে।")}</li>
       </ul>

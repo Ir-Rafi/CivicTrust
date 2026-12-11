@@ -19,7 +19,7 @@ async function DataPage() {
     <DocPage
       navigation={<ProjectDocNav current="/data" lang={lang} />}
       columns
-      title={en ? "Data sources and lineage" : "ডেটার উৎস ও গতিপথ"}
+      title={en ? "Data sources and lineage" : "তথ্যের উৎস ও ব্যবহার"}
       intro={
         en
           ? "The sources CivicTrust uses, where it stores reports, and what it shares with the public and external services."
@@ -50,7 +50,7 @@ async function DataPage() {
                 <strong>{en ? "Ward boundaries" : "ওয়ার্ড সীমানা"}</strong> —{" "}
                 {en
                   ? "The public portal uses OpenStreetMap area names while official ward boundaries are pending."
-                  : "অফিশিয়াল ওয়ার্ড সীমানা পাওয়ার আগ পর্যন্ত পাবলিক পোর্টাল OpenStreetMap-এর এলাকার নাম ব্যবহার করে।"}
+                  : "সরকারি ওয়ার্ড সীমানা পাওয়ার আগ পর্যন্ত জনসাধারণের পোর্টাল OpenStreetMap-এর এলাকার নাম ব্যবহার করে।"}
               </li>
             </ul>
           ),
@@ -67,7 +67,7 @@ async function DataPage() {
               <li>
                 {en
                   ? "Original photos stay in private storage. An officer can approve a separate blurred copy for public display through a short-lived signed link."
-                  : "মূল ছবি ব্যক্তিগত স্টোরেজে থাকে। কর্মকর্তা জনসাধারণের জন্য আলাদা ঝাপসা কপি অনুমোদন করতে পারেন, যা স্বল্পমেয়াদি স্বাক্ষরিত লিংকে দেখা যায়।"}
+                  : "মূল ছবি সুরক্ষিত সংরক্ষণাগারে থাকে। কর্মকর্তা জনসাধারণের জন্য আলাদা ঝাপসা কপি অনুমোদন করতে পারেন, যা স্বল্পমেয়াদি স্বাক্ষরিত লিংকে দেখা যায়।"}
               </li>
               <li>
                 {en

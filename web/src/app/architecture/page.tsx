@@ -19,7 +19,7 @@ async function Architecture() {
   return (
     <DocPage
       navigation={<ProjectDocNav current="/architecture" lang={lang} />}
-      title={en ? "Architecture" : "আর্কিটেকচার"}
+      title={en ? "Architecture" : "সিস্টেমের কাঠামো"}
       intro={
         en
           ? "CivicTrust connects citizen reports, officer decisions and repair evidence. A hash-chained audit log records workflow changes."
@@ -32,7 +32,7 @@ async function Architecture() {
           fullWidth: true,
         },
         {
-          heading: en ? "System data flow" : "সিস্টেমের ডেটা প্রবাহ",
+          heading: en ? "System data flow" : "সিস্টেমে তথ্যের প্রবাহ",
           body: (
             <a href="/diagrams/civictrust-data-flow.svg" className="system-data-flow">
               {/* The SVG scales directly and the link opens the original diagram. */}
@@ -63,7 +63,7 @@ async function Architecture() {
                 <strong>AI</strong> —{" "}
                 {en
                   ? "Gemini for vision (report analysis, duplicate check, repair verification) and embeddings; Groq for Bangla/English explanations, with GLM and an optional local model (Ollama) as fallbacks. The Ask CivicTrust officer assistant is a Mastra agent on Groq that can only call read-only tools."
-                  : "ভিশনের জন্য জেমিনি (রিপোর্ট বিশ্লেষণ, ডুপ্লিকেট যাচাই, মেরামত যাচাই) ও এমবেডিং; বাংলা/ইংরেজি ব্যাখ্যার জন্য Groq, বিকল্প হিসেবে GLM আর ঐচ্ছিক লোকাল মডেল (Ollama)। Ask CivicTrust কর্মকর্তার সহকারী Groq-এ চলা একটি Mastra এজেন্ট, যা শুধু-পড়ার টুল ডাকতে পারে।"}
+                  : "জেমিনি রিপোর্টের ছবি বিশ্লেষণ করে, একই সমস্যার রিপোর্ট খোঁজে, মেরামত যাচাই করে এবং নীতিমালা খোঁজার জন্য এমবেডিং তৈরি করে। বাংলা ও ইংরেজি ব্যাখ্যার জন্য Groq ব্যবহার করা হয়। GLM ও ঐচ্ছিক Ollama মডেল বিকল্প হিসেবে আছে। কর্মকর্তার Mastra সহকারী Groq ব্যবহার করে এবং রেকর্ড পড়তে পারে।"}
               </li>
               <li>
                 <strong>{en ? "Knowledge" : "জ্ঞানভান্ডার"}</strong> —{" "}
@@ -71,7 +71,7 @@ async function Architecture() {
               </li>
               <li>
                 <strong>{en ? "Data" : "ডেটা"}</strong> —{" "}
-                {en ? "Supabase Postgres + PostGIS, private photo storage, append-only audit log." : "Supabase Postgres + PostGIS, ব্যক্তিগত ছবি স্টোরেজ, শুধু-যোগযোগ্য অডিট লগ।"}
+                {en ? "Supabase Postgres + PostGIS, private photo storage, append-only audit log." : "Supabase Postgres + PostGIS, ছবি গোপনে সংরক্ষণ এবং নতুন রেকর্ড যোগ করার জন্য অডিট লগ।"}
               </li>
               <li>
                 <strong>{en ? "Integrations" : "সংযোগ"}</strong> —{" "}
@@ -95,7 +95,7 @@ async function Architecture() {
               <li>
                 {en
                   ? "Free-tier resilience: requests rotate over a pool of API keys, and if the main vision model is busy, backup Gemini models start one after another; the first answer wins."
-                  : "ফ্রি-টিয়ারে টিকে থাকা: অনুরোধগুলো কয়েকটি API কী-তে ঘুরে ঘুরে যায়, আর মূল ভিশন মডেল ব্যস্ত থাকলে বিকল্প জেমিনি মডেল একের পর এক শুরু হয়; যে আগে উত্তর দেয় সেটিই নেওয়া হয়।"}
+                  : "বিনামূল্যের সেবার সীমা সামলানো: অনুরোধগুলো কয়েকটি API কী-তে ঘুরে ঘুরে যায়, আর মূল ছবি বিশ্লেষণকারী মডেল ব্যস্ত থাকলে বিকল্প জেমিনি মডেল একের পর এক শুরু হয়; যে আগে উত্তর দেয় সেটিই নেওয়া হয়।"}
               </li>
               <li>
                 {en
@@ -109,7 +109,7 @@ async function Architecture() {
           heading: en ? "Prompt and context engineering" : "প্রম্পট ও কনটেক্সট",
           body: (
             <ul>
-              <li>{en ? "The app validates structured vision results and assistant tool inputs and outputs." : "অ্যাপ ভিশন মডেলের কাঠামোবদ্ধ ফল এবং সহকারীর টুলে দেওয়া ও পাওয়া তথ্য যাচাই করে।"}</li>
+              <li>{en ? "The app validates structured vision results and assistant tool inputs and outputs." : "অ্যাপ ছবি বিশ্লেষণকারী মডেলের কাঠামোবদ্ধ ফল এবং সহকারীর টুলে দেওয়া ও পাওয়া তথ্য যাচাই করে।"}</li>
               <li>
                 {en
                   ? "Explanations are written only from computed facts (score components, nearby places), not free guesses."

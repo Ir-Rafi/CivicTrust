@@ -179,7 +179,7 @@ const STATUS_BN: Record<string, string> = {
   needs_review: "কর্মকর্তার পর্যালোচনায়",
   reported: "রিপোর্ট হয়েছে",
   verified: "যাচাই হয়েছে",
-  assigned: "নিয়োগ হয়েছে",
+  assigned: "দায়িত্ব দেওয়া হয়েছে",
   fixed: "মেরামত হয়েছে",
   confirmed: "নিশ্চিত",
   disputed: "আপত্তি",

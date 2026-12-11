@@ -106,7 +106,7 @@ test("enforceCitations drops lines and sentences that cite numbers the tools did
 });
 
 test("toBanglaAnswer translates statuses and digits but keeps record IDs", () => {
-  assert.equal(toBanglaAnswer("#CT-16 assigned, 26 ঘণ্টা দেরি (WO-17)"), "#CT-16 নিয়োগ হয়েছে, ২৬ ঘণ্টা দেরি (WO-17)");
+  assert.equal(toBanglaAnswer("#CT-16 assigned, 26 ঘণ্টা দেরি (WO-17)"), "#CT-16 দায়িত্ব দেওয়া হয়েছে, ২৬ ঘণ্টা দেরি (WO-17)");
   assert.equal(toBanglaAnswer("অবস্থা: in_progress, সময়মতো 50%"), "অবস্থা: কাজ চলছে, সময়মতো ৫০%");
   assert.equal(toBanglaAnswer("(কোনো on‑time কাজ নেই) [status: valid]"), "(কোনো সময়মতো কাজ নেই) [অবস্থা: অক্ষত]");
 });

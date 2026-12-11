@@ -33,7 +33,7 @@ async function SecurityPage() {
               <li>
                 {en
                   ? "The public tracker is open to everyone. Citizens sign in with Google. Staff use an active CivicTrust account, and the server verifies their role and organisation for protected actions."
-                  : "পাবলিক ট্র্যাকার সবার জন্য খোলা। নাগরিকেরা Google দিয়ে সাইন ইন করেন। কর্মীরা সক্রিয় সিভিকট্রাস্ট অ্যাকাউন্ট ব্যবহার করেন, আর সুরক্ষিত কাজের জন্য সার্ভার তাঁদের ভূমিকা ও প্রতিষ্ঠান যাচাই করে।"}
+                  : "সমস্যার অগ্রগতি পাতা সবার জন্য খোলা। নাগরিকেরা Google দিয়ে সাইন ইন করেন। কর্মীরা সক্রিয় সিভিকট্রাস্ট অ্যাকাউন্ট ব্যবহার করেন, আর সুরক্ষিত কাজের জন্য সার্ভার তাঁদের ভূমিকা ও প্রতিষ্ঠান যাচাই করে।"}
               </li>
               <li>
                 {en
@@ -56,7 +56,7 @@ async function SecurityPage() {
               <li>
                 {en
                   ? "Officers can correct the AI's type, visual severity or score; a written reason is required."
-                  : "কর্মকর্তা এআই-এর ধরন, ছবিতে গুরুত্ব বা স্কোর সংশোধন করতে পারেন; লিখিত কারণ বাধ্যতামূলক।"}
+                  : "কর্মকর্তা এআই-এর ধরন, ছবিতে সমস্যার তীব্রতা বা স্কোর সংশোধন করতে পারেন; লিখিত কারণ বাধ্যতামূলক।"}
               </li>
               <li>
                 {en
@@ -83,12 +83,12 @@ async function SecurityPage() {
               <li>
                 {en
                   ? "Reports, AI decisions, overrides, assignments, repair verdicts, disputes, payments, missed repair deadlines and assistant questions are appended to a SHA-256 hash chain."
-                  : "রিপোর্ট, এআই সিদ্ধান্ত, সংশোধন, নিয়োগ, মেরামতের রায়, আপত্তি, পরিশোধ, পেরিয়ে যাওয়া মেরামতের সময়সীমা আর সহকারীর প্রশ্ন একটি SHA-256 হ্যাশ শৃঙ্খলে যুক্ত হয়।"}
+                  : "রিপোর্ট, এআই সিদ্ধান্ত, সংশোধন, কাজের দায়িত্ব বণ্টন, মেরামতের রায়, আপত্তি, পরিশোধ, পেরিয়ে যাওয়া মেরামতের সময়সীমা আর সহকারীর প্রশ্ন একটি SHA-256 হ্যাশের শৃঙ্খলে যুক্ত হয়।"}
               </li>
               <li>
                 {en
                   ? "The audit table blocks updates, deletion and truncation. The Audit page shows a briefly cached verification result and offers a fresh check."
-                  : "অডিট টেবিলে রেকর্ড পরিবর্তন, মোছা বা টেবিল খালি করা যায় না। অডিট পেজে স্বল্প সময়ের জন্য সংরক্ষিত যাচাইয়ের ফল দেখা যায় এবং নতুন করে যাচাই করা যায়।"}
+                  : "অডিট টেবিলে রেকর্ড পরিবর্তন, মোছা বা টেবিল খালি করা যায় না। অডিট পাতায় স্বল্প সময়ের জন্য সংরক্ষিত যাচাইয়ের ফল দেখা যায় এবং নতুন করে যাচাই করা যায়।"}
               </li>
               <li>
                 {en ? "Payment can be released only after a verified repair; a database trigger enforces it." : "শুধু যাচাইকৃত মেরামতের পরেই অর্থ ছাড় করা যায়; ডেটাবেস ট্রিগার এটি নিশ্চিত করে।"}
@@ -103,7 +103,7 @@ async function SecurityPage() {
               <li>
                 {en
                   ? "The citizen-report bonus is capped at +1 to limit the effect of report volume on priority."
-                  : "রিপোর্টের সংখ্যা যেন অগ্রাধিকার অতিরিক্ত প্রভাবিত না করে, তাই গুরুত্ব স্কোরে রিপোর্টের বোনাস সর্বোচ্চ +১।"}
+                  : "রিপোর্টের সংখ্যা যেন অগ্রাধিকার অতিরিক্ত প্রভাবিত না করে, তাই জরুরির স্কোরে রিপোর্টের বোনাস সর্বোচ্চ +১।"}
               </li>
               <li>
                 {en
@@ -113,7 +113,7 @@ async function SecurityPage() {
               <li>
                 {en
                   ? "When configured, the privacy service creates separate copies with faces and number plates blurred. Public pages show only copies that pass privacy checks and receive officer approval."
-                  : "গোপনীয়তা সেবা চালু থাকলে মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি হয়। গোপনীয়তার যাচাই ও কর্মকর্তার অনুমোদনের পরেই সেই কপি পাবলিক পেজে দেখা যায়।"}
+                  : "গোপনীয়তা সেবা চালু থাকলে মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি হয়। গোপনীয়তার যাচাই ও কর্মকর্তার অনুমোদনের পরেই সেই কপি সবার জন্য উন্মুক্ত পাতায় দেখা যায়।"}
               </li>
             </ul>
           ),

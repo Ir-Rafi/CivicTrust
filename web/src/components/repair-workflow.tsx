@@ -29,7 +29,7 @@ export function RepairWorkflow({ lang }: { lang: Lang }) {
       icon: ListOrdered,
       tone: "amber",
       title: en ? "Prioritise" : "অগ্রাধিকার",
-      detail: en ? "Road and facility data inform the 1–10 urgency score." : "রাস্তা ও আশপাশের স্থাপনার তথ্য থেকে জরুরিতার স্কোর ১–১০ নির্ধারণ হয়।",
+      detail: en ? "Road and facility data inform the 1–10 urgency score." : "রাস্তা ও আশপাশের স্থাপনার তথ্য থেকে জরুরির মাত্রা ১–১০ নির্ধারণ হয়।",
       branch: {
         title: en ? "Duplicate report" : "একই সমস্যার রিপোর্ট",
         detail: en
@@ -57,7 +57,7 @@ export function RepairWorkflow({ lang }: { lang: Lang }) {
       icon: Globe,
       tone: "green",
       title: en ? "Publish" : "প্রকাশ",
-      detail: en ? "Approval makes payment eligible. The reporter can confirm or dispute the repair, and progress appears in the public tracker." : "অনুমোদনের পর পরিশোধের যোগ্যতা তৈরি হয়। রিপোর্টকারী মেরামত নিশ্চিত করতে বা আপত্তি জানাতে পারেন। অগ্রগতি পাবলিক ট্র্যাকারে দেখা যায়।",
+      detail: en ? "Approval makes payment eligible. The reporter can confirm or dispute the repair, and progress appears in the public tracker." : "অনুমোদনের পর পরিশোধের যোগ্যতা তৈরি হয়। রিপোর্টকারী মেরামত নিশ্চিত করতে বা আপত্তি জানাতে পারেন। সমস্যার অগ্রগতি সবাই দেখতে পান।",
     },
   ];
   return (
