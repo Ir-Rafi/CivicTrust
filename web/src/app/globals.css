@@ -272,6 +272,38 @@ body {
 .officer-queue-hint {
   margin-block-end: 16px;
 }
+.officer-queue-card {
+  container-type: inline-size;
+}
+.officer-filters {
+  display: grid;
+  gap: 16px;
+  margin-block-end: 20px;
+}
+.officer-filter-group {
+  min-inline-size: 0;
+  align-content: start;
+}
+.officer-filter-heading {
+  flex-basis: 100%;
+  font-weight: 650;
+}
+.officer-filter-group .filter-link {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@container (min-width: 980px) {
+  .officer-filters {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .officer-filter-group + .officer-filter-group {
+    border-inline-start: 1px solid var(--md-outline-variant);
+    padding-inline-start: 20px;
+  }
+}
 @media (min-width: 1100px) {
   .officer-queue-with-detail {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);

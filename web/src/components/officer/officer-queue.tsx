@@ -249,19 +249,21 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
     <div className={activeSelectedId ? "officer-queue officer-queue-with-detail" : "officer-queue"}>
       <div className="stack" style={{ gap: 24 }}>
         {view === "queue" && (
-        <section className="card">
+        <section className="card officer-queue-card">
           {activeSelectedId === null && (
             <p className="label-small officer-queue-hint">{t.officer.selectHint}</p>
           )}
-          <div className="stack" style={{ gap: 12, marginBottom: 20 }}>
-            <nav className="filter-group" aria-label={t.officer.colStatus}>
+          <div className="officer-filters">
+            <nav className="filter-group officer-filter-group" aria-label={t.officer.colStatus}>
+              <span className="label-small officer-filter-heading" aria-hidden="true">{t.officer.colStatus}</span>
               {FILTERS.map((f) => (
                 <FilterLink key={f} href={href({ f, issue: null })} onSelect={clearOptimistic} className="filter-link" aria-current={f === filter ? "true" : undefined}>
                   {filterLabel[f]}
                 </FilterLink>
               ))}
             </nav>
-            <nav className="filter-group" aria-label={t.officer.filterType}>
+            <nav className="filter-group officer-filter-group" aria-label={t.officer.filterType}>
+              <span className="label-small officer-filter-heading" aria-hidden="true">{t.officer.filterType}</span>
               <FilterLink href={href({ type: null, issue: null })} onSelect={clearOptimistic} className="filter-link" aria-current={!type ? "true" : undefined}>
                 {t.officer.anyType}
               </FilterLink>
@@ -272,7 +274,8 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
               ))}
             </nav>
             {areas.length > 0 && (
-              <nav className="filter-group" aria-label={t.officer.areaFilter}>
+              <nav className="filter-group officer-filter-group" aria-label={t.officer.areaFilter}>
+                <span className="label-small officer-filter-heading" aria-hidden="true">{t.officer.areaFilter}</span>
                 <FilterLink href={href({ area: null, issue: null })} onSelect={clearOptimistic} className="filter-link" aria-current={!area ? "true" : undefined}>
                   {t.officer.anyArea}
                 </FilterLink>
