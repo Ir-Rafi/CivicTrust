@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { uiCorrectIssue, uiCreateWorkOrder, uiReleasePayment, uiReviewRepair, type UiResult } from "@/app/actions/ui";
-import { ISSUE_TYPES, VISUAL_CLASSES, type IssueType, type VisualClass } from "@/lib/ai/schemas";
+import { ISSUE_TYPES, VISUAL_CLASSES, type IssueType, type VisualClass } from "@/lib/issue-types";
 import type { Assignee } from "@/lib/dashboard";
 import type { Dict } from "@/lib/i18n";
 

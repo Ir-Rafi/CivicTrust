@@ -85,7 +85,7 @@ async function QueueView({ view, selectedId, lang }: { view: "queue" | "map"; se
   const [all, flagEntries, hotspots] = await Promise.all([
     cachedOfficerQueueSummary(),
     cachedOrderFlagEntries(),
-    cachedHotspots(),
+    view === "map" ? cachedHotspots() : [],
   ]);
   return (
     <OfficerQueue all={all} flagEntries={flagEntries} hotspots={hotspots} panelIssueId={selectedId} view={view} lang={lang}

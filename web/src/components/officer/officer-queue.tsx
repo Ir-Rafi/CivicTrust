@@ -7,7 +7,7 @@ import { SeverityScore } from "@/components/issues/severity-breakdown";
 import type { MapFocus, MapHotspot, MapLayers, MapPoint } from "@/components/officer/issue-map";
 import { IssueMapLazy } from "@/components/officer/issue-map-lazy";
 import { DetailPanelSkeleton } from "@/components/skeletons";
-import { ISSUE_TYPES } from "@/lib/ai/schemas";
+import { ISSUE_TYPES } from "@/lib/issue-types";
 import type { OfficerQueueSummaryItem } from "@/lib/cached-reads";
 import type { OrderFlag } from "@/lib/dashboard";
 import { statusTone } from "@/lib/format";

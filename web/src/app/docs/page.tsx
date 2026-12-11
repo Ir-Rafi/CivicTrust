@@ -6,7 +6,7 @@ import { RepairWorkflow } from "@/components/repair-workflow";
 import { PrintButton } from "@/components/print-button";
 import { ProjectDocNav } from "@/components/project-doc-nav";
 import { PageHead, pickView, SectionTabs, type SectionTab } from "@/components/section-tabs";
-import { PageSkeleton } from "@/components/skeletons";
+import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
 import { cachedKpis } from "@/lib/cached-reads";
 import { currentDocsAccess, type DocsAccess } from "@/lib/docs-access";
 import { envStatus, geminiKeys, groqKeys, modelNames } from "@/lib/env";
@@ -48,7 +48,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
   const tr: Tr = (en, bn) => (lang === "en" ? en : bn);
   const access = currentDocsAccess();
   if (!access.open) return <NotAvailable access={access} lang={lang} tr={tr} />;
-  const live = await liveSystem();
+  const live = liveSystem();
 
   const pitch = [
     { id: "problem", title: tr("Problem", "সমস্যা"), body: <Problem tr={tr} /> },
@@ -57,19 +57,19 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
     { id: "demo", title: tr("Product demo", "প্রোডাক্ট ডেমো"), body: <Demo tr={tr} /> },
     { id: "advantage", title: tr("What makes it different", "কোথায় আলাদা"), body: <Advantage lang={lang} tr={tr} /> },
     { id: "business", title: tr("Business model and go-to-market (plan)", "ব্যবসায়িক মডেল ও বাজারে যাওয়া (পরিকল্পনা)"), body: <Business tr={tr} /> },
-    { id: "traction", title: tr("Traction (live)", "অগ্রগতি (লাইভ)"), body: <Traction live={live} lang={lang} tr={tr} /> },
+    { id: "traction", title: tr("Traction (live)", "অগ্রগতি (লাইভ)"), body: <Suspense fallback={<CardSkeleton height={160} />}><Traction live={live} lang={lang} tr={tr} /></Suspense> },
     { id: "vision", title: tr("Vision", "লক্ষ্য"), body: <Vision tr={tr} /> },
   ];
   const technical = [
     { id: "architecture", title: tr("Architecture and data flow", "আর্কিটেকচার ও ডেটা প্রবাহ"), body: <Architecture tr={tr} /> },
     { id: "stack", title: tr("Technology stack", "প্রযুক্তি"), body: <Stack tr={tr} /> },
-    { id: "ai", title: tr("AI layer (live settings)", "এআই স্তর (লাইভ সেটিং)"), body: <AiLayer live={live} lang={lang} tr={tr} /> },
+    { id: "ai", title: tr("AI layer (live settings)", "এআই স্তর (লাইভ সেটিং)"), body: <AiLayer live={liveSettings()} lang={lang} tr={tr} /> },
     { id: "data", title: tr("Data layer", "ডেটা স্তর"), body: <DataLayer tr={tr} /> },
     { id: "apis", title: tr("APIs", "API"), body: <Apis tr={tr} /> },
     { id: "security", title: tr("Security and privacy", "নিরাপত্তা ও গোপনীয়তা"), body: <Security tr={tr} /> },
   ];
   const results = [
-    { id: "analytics", title: tr("Analytics (live KPIs)", "বিশ্লেষণ (লাইভ KPI)"), body: <Analytics live={live} lang={lang} tr={tr} /> },
+    { id: "analytics", title: tr("Analytics (live KPIs)", "বিশ্লেষণ (লাইভ KPI)"), body: <Suspense fallback={<CardSkeleton height={220} />}><Analytics live={live} lang={lang} tr={tr} /></Suspense> },
     { id: "roadmap", title: tr("Roadmap", "পরিকল্পনা"), body: <Roadmap tr={tr} /> },
     { id: "changelog", title: tr("Changelog", "পরিবর্তনের ইতিহাস"), body: <Changelog lang={lang} /> },
   ];
@@ -105,7 +105,9 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
         )}
       </PageHead>
 
-      <LiveStrip live={live} lang={lang} tr={tr} />
+      <Suspense fallback={<LiveStripSkeleton />}>
+        <LiveStrip live={live} lang={lang} tr={tr} />
+      </Suspense>
 
       <SectionTabs tabs={tabs} current={view} base="/docs" label={tr("Sections", "অংশ")} />
 
@@ -121,26 +123,30 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
   );
 }
 
-type Live = Awaited<ReturnType<typeof liveSystem>>;
+type Live = ReturnType<typeof liveSystem>;
 
 /** What the deployment is running right now; never key values, only counts and model names. */
-async function liveSystem() {
+function liveSettings() {
   const configured = envStatus();
+  return {
+    configured,
+    models: modelNames(),
+    geminiKeys: configured.gemini ? geminiKeys().length : 0,
+    groqKeys: configured.groq ? groqKeys().length : 0,
+  };
+}
+
+async function liveSystem() {
+  const settings = liveSettings();
   let kpis: Kpis | null = null;
-  if (configured.supabase) {
+  if (settings.configured.supabase) {
     try {
       kpis = await cachedKpis(null);
     } catch {
       kpis = null;
     }
   }
-  return {
-    configured,
-    kpis,
-    models: modelNames(),
-    geminiKeys: configured.gemini ? geminiKeys().length : 0,
-    groqKeys: configured.groq ? groqKeys().length : 0,
-  };
+  return { ...settings, kpis };
 }
 
 function NotAvailable({ access, lang, tr }: { access: Exclude<DocsAccess, { open: true }>; lang: Lang; tr: Tr }) {
@@ -174,15 +180,28 @@ function statusLabel(n: number, tr: Tr) {
   return s === "none" ? tr("no data yet", "এখনো ডেটা নেই") : s === "early" ? tr(`early data, n=${n}`, `প্রাথমিক ডেটা, n=${n}`) : `n=${n}`;
 }
 
-function LiveStrip({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) {
-  const k = live.kpis;
+function LiveStripSkeleton() {
+  return (
+    <section aria-busy="true">
+      <div className="figure-strip" style={{ "--cols": 6 } as React.CSSProperties}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i}><div className="skeleton" style={{ height: 57 }} /></div>
+        ))}
+      </div>
+      <p className="label-small" style={{ marginBottom: 12 }} aria-hidden="true">&nbsp;</p>
+    </section>
+  );
+}
+
+async function LiveStrip({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) {
+  const { kpis: k, models } = await live;
   const figures = [
     { label: tr("Database", "ডেটাবেস"), value: k ? tr("Online", "চালু") : tr("Unavailable", "পাওয়া যাচ্ছে না") },
     { label: tr("Issues", "সমস্যা"), value: k ? num(k.counts.issues, lang) : "—" },
     { label: tr("Reports", "রিপোর্ট"), value: k ? num(k.counts.reports, lang) : "—" },
     { label: tr("Work orders", "কাজের আদেশ"), value: k ? num(k.counts.workOrders, lang) : "—" },
     { label: tr("Repair photos", "মেরামতের ছবি"), value: k ? num(k.counts.repairProofs, lang) : "—" },
-    { label: tr("Vision models", "ভিশন মডেল"), value: num(live.models.visionChain.length, lang) },
+    { label: tr("Vision models", "ভিশন মডেল"), value: num(models.visionChain.length, lang) },
   ];
   return (
     <section aria-label={tr("Live system, read when this page opened", "লাইভ সিস্টেম, পেজ খোলার সময়ের তথ্য")}>
@@ -329,8 +348,8 @@ function Business({ tr }: { tr: Tr }) {
   );
 }
 
-function Traction({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) {
-  const k = live.kpis;
+async function Traction({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) {
+  const { kpis: k } = await live;
   return (
     <>
       {k ? (
@@ -404,7 +423,7 @@ function Stack({ tr }: { tr: Tr }) {
   );
 }
 
-function AiLayer({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) {
+function AiLayer({ live, lang, tr }: { live: ReturnType<typeof liveSettings>; lang: Lang; tr: Tr }) {
   const [main, ...backups] = live.models.visionChain;
   return (
     <>
@@ -548,8 +567,8 @@ function Security({ tr }: { tr: Tr }) {
   );
 }
 
-function Analytics({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) {
-  const k = live.kpis;
+async function Analytics({ live, lang, tr }: { live: Live; lang: Lang; tr: Tr }) {
+  const { kpis: k } = await live;
   if (!k) return <p>{tr("Live figures are unavailable right now.", "লাইভ তথ্য এখন পাওয়া যাচ্ছে না।")}</p>;
   const rows = [
     { what: tr("Photo analysis answered", "ছবি বিশ্লেষণে উত্তর এসেছে"), value: percent(k.photoAnalysis.pct, lang), n: k.photoAnalysis.of },

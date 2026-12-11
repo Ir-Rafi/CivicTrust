@@ -97,28 +97,28 @@ export async function AppFooter() {
           </div>
           <ul style={{ listStyle: "none", fontSize: "0.9375rem", lineHeight: 2 }}>
             <li>
-              <Link href="/docs">{t.nav.docs}</Link>
+              <Link prefetch={false} href="/docs">{t.nav.docs}</Link>
             </li>
             <li>
-              <Link href="/architecture">{t.nav.architecture}</Link>
+              <Link prefetch={false} href="/architecture">{t.nav.architecture}</Link>
             </li>
             <li>
-              <Link href="/data">{t.nav.data}</Link>
+              <Link prefetch={false} href="/data">{t.nav.data}</Link>
             </li>
             <li>
-              <Link href="/security">{t.nav.security}</Link>
+              <Link prefetch={false} href="/security">{t.nav.security}</Link>
             </li>
             <li>
-              <Link href="/model-card">{t.nav.modelCard}</Link>
+              <Link prefetch={false} href="/model-card">{t.nav.modelCard}</Link>
             </li>
             <li>
-              <Link href="/impact">{t.nav.impact}</Link>
+              <Link prefetch={false} href="/impact">{t.nav.impact}</Link>
             </li>
             <li>
-              <Link href="/audit">{t.nav.audit}</Link>
+              <Link prefetch={false} href="/audit">{t.nav.audit}</Link>
             </li>
             <li>
-              <Link href="/sign-in">{t.auth.staffLink}</Link>
+              <Link prefetch={false} href="/sign-in">{t.auth.staffLink}</Link>
             </li>
           </ul>
         </div>

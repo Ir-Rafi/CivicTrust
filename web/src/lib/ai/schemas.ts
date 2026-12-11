@@ -1,10 +1,7 @@
 import { z } from "zod";
+import { ISSUE_TYPES, VISUAL_CLASSES } from "@/lib/issue-types";
 
-export const ISSUE_TYPES = ["pothole", "road_crack", "garbage", "open_drain", "waterlogging", "other"] as const;
-export const VISUAL_CLASSES = ["minor", "moderate", "severe"] as const;
-
-export type IssueType = (typeof ISSUE_TYPES)[number];
-export type VisualClass = (typeof VISUAL_CLASSES)[number];
+export { ISSUE_TYPES, VISUAL_CLASSES, type IssueType, type VisualClass } from "@/lib/issue-types";
 
 /** M1: what the vision model sees in a citizen's photo. */
 export const issueAnalysisSchema = z.object({

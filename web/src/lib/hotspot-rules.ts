@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ISSUE_TYPES, type IssueType } from "@/lib/ai/schemas";
+import { ISSUE_TYPES, type IssueType } from "@/lib/issue-types";
 import { DUPLICATE_RADIUS_M } from "@/lib/geo";
 
 // Planning insights on the officer map: the hotspot rule (run by PostGIS, report_hotspots())

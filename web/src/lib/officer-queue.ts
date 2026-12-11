@@ -1,4 +1,4 @@
-import { ISSUE_TYPES, type IssueType } from "@/lib/ai/schemas";
+import { ISSUE_TYPES, type IssueType } from "@/lib/issue-types";
 import type { OrderFlag } from "@/lib/dashboard";
 import type { OfficerQueueItem } from "@/lib/workflow";
 
