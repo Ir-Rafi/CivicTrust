@@ -2438,6 +2438,7 @@ main > *:nth-child(3) { animation-delay: 100ms; }
     url("/homepage/dhaka-road-repair-2024-jpg.jpg") center 58% / cover no-repeat;
   position: relative;
   overflow: hidden;
+  border-radius: var(--radius-m);
 }
 .home-hero-copy {
   position: relative;
@@ -2627,47 +2628,42 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-top: 14px;
-  counter-reset: none;
-  padding: 16px;
-  border-radius: var(--radius-m);
-  background: var(--md-surface-container);
+  padding: 0;
 }
 .home-steps li {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 8px;
-  background: transparent;
+  padding: 18px 16px 16px;
+  border-radius: var(--radius-m);
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
 }
 .home-steps li strong {
   font-size: 1.0625rem;
 }
 .home-step-n {
-  min-width: 24px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: var(--md-primary);
-  background: transparent;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--md-on-primary);
+  background: var(--md-primary);
   margin-bottom: 6px;
+}
+.home-steps li:last-child .home-step-n {
+  background: #d08a12;
+  color: #fff;
 }
 .home-roles {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
-}
-.home-roles .card {
-  border: 0;
-  padding: 16px 0;
-  background: transparent;
-}
-.home-roles .card-link:hover {
-  background: transparent;
-  color: var(--md-primary);
 }
 .home-examples {
   display: flex;
