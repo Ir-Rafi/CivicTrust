@@ -33,11 +33,9 @@ export const maxDuration = 60;
 
 export default function OfficerPage({ searchParams }: PageProps<"/officer">) {
   return (
-    <div className="officer-workspace">
-      <Suspense fallback={<AsymmetricSkeleton />}>
-        <OfficerView searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<AsymmetricSkeleton />}>
+      <OfficerView searchParams={searchParams} />
+    </Suspense>
   );
 }
 

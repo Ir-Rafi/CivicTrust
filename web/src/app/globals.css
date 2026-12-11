@@ -255,13 +255,10 @@ body {
 
 /* ---------------- Layout ---------------- */
 .container {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 24px;
-  width: 100%;
-}
-body:has(.officer-workspace) :is(main.container, .app-bar-content, .footer-grid) {
   max-width: 1680px;
+  margin: 0 auto;
+  padding-inline: clamp(16px, 2vw, 32px);
+  width: 100%;
 }
 .officer-queue {
   display: grid;
@@ -278,11 +275,6 @@ body:has(.officer-workspace) :is(main.container, .app-bar-content, .footer-grid)
 @media (min-width: 1100px) {
   .officer-queue-with-detail {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  }
-}
-@media (max-width: 600px) {
-  .container {
-    padding: 0 16px;
   }
 }
 .asymmetric-grid {
@@ -366,10 +358,10 @@ body:has(.officer-workspace) :is(main.container, .app-bar-content, .footer-grid)
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 640px) {
-  .section-tabs-wrap {
+  .section-tabs {
     flex-wrap: wrap;
   }
-  .section-tabs-wrap .section-tab {
+  .section-tabs .section-tab {
     padding-inline: 12px;
     white-space: normal;
   }
@@ -1478,6 +1470,8 @@ textarea.input-filled {
 
 /* ---------------- Tables ---------------- */
 .table-wrap {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   border-radius: var(--radius-m);
   border: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 12%, transparent);

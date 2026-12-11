@@ -18,7 +18,7 @@ export function viewHref(base: string, view: string, defaultView: string, keep: 
 }
 
 /**
- * One row of underline tabs that splits a long page into views. Plain links, so each view has its
+ * Underline tabs split a long page into views. Plain links, so each view has its
  * own URL, works without JavaScript and survives a reload.
  */
 export function SectionTabs<V extends string>({
@@ -27,17 +27,15 @@ export function SectionTabs<V extends string>({
   base,
   keep,
   label,
-  wrap = false,
 }: {
   tabs: SectionTab<V>[];
   current: V;
   base: string;
   keep?: Record<string, string | undefined>;
   label: string;
-  wrap?: boolean;
 }) {
   return (
-    <nav className={wrap ? "section-tabs section-tabs-wrap" : "section-tabs"} aria-label={label}>
+    <nav className="section-tabs" aria-label={label}>
       {tabs.map((tab) => (
         <Link
           key={tab.id}

@@ -83,7 +83,7 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
         ))}
       </div>
 
-      <SectionTabs tabs={tabs} current={view} base="/impact" keep={{ since: sinceParam }} label={tr("Impact sections", "প্রভাবের অংশ")} wrap />
+      <SectionTabs tabs={tabs} current={view} base="/impact" keep={{ since: sinceParam }} label={tr("Impact sections", "প্রভাবের অংশ")} />
 
       {view === "charts" && <ImpactChartsLazy {...chartProps(k, lang, tr)} />}
       {view === "outcomes" && (

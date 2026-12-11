@@ -107,7 +107,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
 
       <LiveStrip live={live} lang={lang} tr={tr} />
 
-      <SectionTabs tabs={tabs} current={view} base="/docs" label={tr("Sections", "অংশ")} wrap />
+      <SectionTabs tabs={tabs} current={view} base="/docs" label={tr("Sections", "অংশ")} />
 
       <div className="doc-rows">
         {items.map((s) => (
