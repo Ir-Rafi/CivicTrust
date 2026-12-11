@@ -16,6 +16,10 @@ export function ExpandableWorkflow({ lang, children }: { lang: Lang; children: R
           <Maximize2 size={16} aria-hidden="true" />
           {en ? "Expand diagram" : "ডায়াগ্রাম বড় করে দেখুন"}
         </button>
+        <a className="btn btn-outlined btn-sm" href={`/diagrams/civictrust-repair-workflow-${lang}.svg`} download>
+          <Download size={16} aria-hidden="true" />
+          {en ? "Download diagram (SVG)" : "ডায়াগ্রাম ডাউনলোড করুন (SVG)"}
+        </a>
         <a className="btn btn-outlined btn-sm" href={`/diagrams/civictrust-architecture-${lang}.png`} download>
           <Download size={16} aria-hidden="true" />
           {en ? "Download diagram (PNG)" : "ডায়াগ্রাম ডাউনলোড করুন (PNG)"}

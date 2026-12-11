@@ -4,9 +4,9 @@ CivicTrust connects citizen reports, ward officer decisions, repair evidence and
 
 ## Issue-to-repair workflow
 
-[![Six steps from citizen report to public repair status, with branches for out-of-scope reports, duplicates and uncertain evidence](Docs/Diagrams/civictrust-architecture-en.png)](Docs/Diagrams/civictrust-architecture-en.png)
+[![Six steps from citizen report to public repair status, with branches for out-of-scope reports, duplicates and uncertain evidence](Docs/Diagrams/civictrust-repair-workflow-en.svg)](Docs/Diagrams/civictrust-repair-workflow-en.svg)
 
-[Full-size English PNG](Docs/Diagrams/civictrust-architecture-en.png) · [Full-size Bangla PNG](Docs/Diagrams/civictrust-architecture-bn.png) · [Interactive workflow](https://civictrust-eight.vercel.app/architecture)
+[Full-size SVG](Docs/Diagrams/civictrust-repair-workflow-en.svg) · [English PNG](Docs/Diagrams/civictrust-architecture-en.png) · [Bangla SVG](Docs/Diagrams/civictrust-repair-workflow-bn.svg) · [Bangla PNG](Docs/Diagrams/civictrust-architecture-bn.png) · [Interactive workflow](https://civictrust-eight.vercel.app/architecture)
 
 1. **Report.** A citizen submits a photo and provides a GPS location or a map pin.
 2. **Analyse.** Gemini identifies the issue type, visible damage and hazards. A visual duplicate check compares candidate issues of the same type within 25 m.

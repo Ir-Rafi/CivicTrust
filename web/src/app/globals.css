@@ -1675,6 +1675,11 @@ textarea.input-filled {
   list-style: decimal;
 }
 /* Documentation workflow cards. */
+.system-data-flow img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .workflow-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1756,8 +1761,8 @@ ol.flow-steps {
 }
 .prose-doc ol.flow-steps-connected {
   --flow-gap: 30px;
-  --flow-line: var(--md-on-surface-variant);
-  --flow-branch: var(--md-outline);
+  --flow-line: var(--md-on-surface);
+  --flow-branch: var(--md-on-surface-variant);
   grid-template-columns: minmax(0, 1fr);
   gap: var(--flow-gap);
 }
@@ -1770,8 +1775,9 @@ ol.flow-steps {
   --flow-tint: #68a68b;
   height: auto;
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--flow-tint) 48%, var(--md-outline));
-  border-radius: 10px;
+  border: 2px solid var(--flow-line);
+  border-radius: 2px 3px 1px 4px / 3px 1px 4px 2px;
+  box-shadow: inset 1px -1px 0 color-mix(in srgb, var(--flow-line) 60%, transparent);
   background: color-mix(in srgb, var(--flow-tint) 26%, var(--md-surface-container-lowest));
 }
 .flow-step-card[data-tone="blue"] {
@@ -1801,10 +1807,13 @@ ol.flow-steps {
   margin-block-start: 22px;
   margin-inline-start: 24px;
   border: 1px dashed var(--flow-branch);
-  border-radius: 8px;
+  border-radius: 2px 3px 1px 4px / 3px 1px 4px 2px;
   padding: 12px;
   background: var(--md-surface-container-lowest);
   font-size: 0.875rem;
+}
+html[lang="en"] .flow-steps-connected {
+  font-family: "Bradley Hand", "Segoe Print", "Chalkboard SE", var(--font-latin), sans-serif;
 }
 .flow-step-branch::before {
   content: "";

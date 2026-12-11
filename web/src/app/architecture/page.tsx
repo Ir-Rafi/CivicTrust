@@ -32,6 +32,23 @@ async function Architecture() {
           fullWidth: true,
         },
         {
+          heading: en ? "System data flow" : "সিস্টেমের ডেটা প্রবাহ",
+          body: (
+            <a href="/diagrams/civictrust-data-flow.svg" className="system-data-flow">
+              {/* The SVG scales directly and the link opens the original diagram. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/diagrams/civictrust-data-flow.svg"
+                width={1360}
+                height={900}
+                loading="lazy"
+                alt={en ? "Open full-size data flow diagram in English" : "পূর্ণ আকারে ইংরেজি ডেটা প্রবাহের ডায়াগ্রাম খুলুন"}
+              />
+            </a>
+          ),
+          fullWidth: true,
+        },
+        {
           heading: en ? "Layers" : "স্তর",
           body: (
             <ul>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1534 435" role="img" aria-labelledby="diagram-title diagram-description">
+<title id="diagram-title">সিভিকট্রাস্ট রিপোর্ট থেকে মেরামতের কার্যপ্রণালী</title>
+<desc id="diagram-description">রিপোর্ট, বিশ্লেষণ, অগ্রাধিকার, দায়িত্ব, যাচাই ও প্রকাশ। আওতার বাইরের রিপোর্ট বাতিল হয়, ডুপ্লিকেট রিপোর্ট যুক্ত হয় এবং অনিশ্চিত মেরামত কর্মকর্তা যাচাই করেন।</desc>
+<rect width="1534" height="435" fill="#fdfdfc"/>
+<g stroke="#24231f" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Report -->
+    <path d="M26 42 L69.45 41.15 L119.04 42.4 L167.25 41.15 L207.73 42.57 L238 42 L238.97 77.49 L237.34 116.43 L237.7 156.9 L237.36 187.58 L238 212 L194.29 212.33 L144.1 212.65 L96.47 211.33 L55.99 211.38 L26 212 L25.57 175.59 L26.27 137.3 L26.38 97.21 L25.32 66.73 Z" fill="#dbe8f3" stroke-width="1.65"/>
+    <path d="M52.31 42.58 L74.77 42.13 M167.73 43.79 L198.22 40.27 M238.17 64.03 L239.22 89.82 M239.21 157.66 L236.31 177.56 M211.97 211.4 L190.02 212.53 M97.62 213.72 L57.04 213.04 M26.7 190.14 L25.64 164.83 M27.77 97.01 L25.84 70.04" fill="none" stroke-width="0.85"/>
+    <!-- Analyse -->
+    <path d="M280 42 L324.4 42.64 L373.42 41.16 L421.16 43.06 L461.48 41.33 L492 42 L490.98 76.85 L491.2 117.3 L492.42 156.94 L492.59 187.66 L492 212 L446.49 212.25 L398.07 211.33 L350.67 211.56 L308.98 211.9 L280 212 L279.17 176.92 L280.54 138.17 L280.42 98.28 L279.27 66.58 Z" fill="#e8e1f0" stroke-width="1.65"/>
+    <path d="M306.21 43.27 L334.37 41.99 M421.24 41.54 L462.03 42.49 M493.75 61.86 L490.24 93.27 M490.83 154.26 L490.65 179.5 M466.65 213.29 L428.8 212.09 M349.82 212.78 L311.92 210.68 M279.73 190.31 L279.57 171.68 M280.76 98.25 L279.07 74.15" fill="none" stroke-width="0.85"/>
+    <!-- Prioritise -->
+    <path d="M534 42 L579.04 42.72 L626.25 42.25 L676.91 41.47 L715.66 42.69 L746 42 L745.05 77.15 L746.27 116.75 L746 156.86 L745.51 187.5 L746 212 L701.65 211.79 L653.33 211.41 L604.19 212.76 L563.77 211.6 L534 212 L533.75 176.69 L534.12 136.59 L533.8 98.81 L533.43 66.25 Z" fill="#faefd4" stroke-width="1.65"/>
+    <path d="M559.08 43.14 L588.71 40.91 M675.48 42.71 L701.77 42.98 M745.94 61.67 L745.91 78.25 M745.57 156.83 L745.28 174.39 M720.83 210.88 L696.66 212.15 M604.58 212.07 L562.1 211.31 M535.64 192.26 L533.37 175.44 M532.42 97.19 L533.97 68" fill="none" stroke-width="0.85"/>
+    <!-- Assign -->
+    <path d="M788 42 L831.73 41 L880.87 41 L929.84 42.08 L970.19 41.21 L1000 42 L999.27 76.8 L1000.79 115.83 L1000.15 156.8 L999.61 187.96 L1000 212 L956.38 212.52 L907.62 211.84 L858.08 212.63 L817.58 211.2 L788 212 L787.5 176.17 L788.37 136.85 L787.31 97.5 L787.47 66.69 Z" fill="#e8e1f0" stroke-width="1.65"/>
+    <path d="M814.53 41.78 L835.11 41.92 M931.48 43.18 L968.05 41.42 M1001.6 63.06 L1001.22 85.56 M999.82 155.55 L1001.14 187.41 M975.9 213.33 L938.36 211.57 M857.39 213.65 L831.15 211.33 M788.91 190.19 L789.03 170.59 M787.76 96.58 L786.54 67.6" fill="none" stroke-width="0.85"/>
+    <!-- Verify -->
+    <path d="M1042 42 L1086.61 41.97 L1134.95 42.42 L1184 41.04 L1224.54 41.59 L1254 42 L1254.59 77.18 L1254.1 117.43 L1254.21 155.99 L1254.78 189.25 L1254 212 L1209.38 211.3 L1160.63 211.19 L1112.79 211.68 L1071.44 212.87 L1042 212 L1042.2 175.96 L1042.79 137.83 L1041.06 98.97 L1042.3 65.34 Z" fill="#dbf0e3" stroke-width="1.65"/>
+    <path d="M1067.62 42.99 L1107.02 42.75 M1185.3 43.38 L1219.66 42.33 M1252.47 62.81 L1252.73 85.93 M1254.12 157.04 L1255.33 180.49 M1227.97 212 L1188.75 210.88 M1113.25 210.78 L1088.33 212.86 M1040.55 192.72 L1043.25 170.9 M1040.46 97.79 L1041.27 76.12" fill="none" stroke-width="0.85"/>
+    <!-- Publish -->
+    <path d="M1296 42 L1340.07 42.71 L1388.32 41.79 L1438.07 41.26 L1477.3 41.06 L1508 42 L1507.69 77.51 L1508.48 117.64 L1507.26 155.38 L1506.93 188.33 L1508 212 L1462.73 211.93 L1414.42 211.41 L1366.28 212.36 L1326.68 213.03 L1296 212 L1296.99 176.24 L1295.08 137.41 L1296.19 98.5 L1296.61 65.72 Z" fill="#dbf0e3" stroke-width="1.65"/>
+    <path d="M1323.15 43.3 L1346.73 43.44 M1437.14 43.33 L1467.21 43.52 M1508.24 61.14 L1508.69 97.21 M1509.49 156.48 L1507.97 174.31 M1483.34 211.55 L1450.25 212.24 M1364.31 211.87 L1321.29 213.1 M1296.96 189.9 L1295.06 165 M1297.6 97.31 L1297.7 62.02" fill="none" stroke-width="0.85"/>
+    <!-- Outside scope -->
+    <path d="M280 284 L324.42 283.25 L373.51 283.76 L422.45 285.01 L461.5 284.35 L492 284 L492.12 309.92 L493 338.49 L492.39 367.68 L492.95 389.91 L492 408 L447.05 407.87 L398.18 408.46 L350.53 407.74 L310.49 407 L280 408 L279.17 382.55 L280.7 354.53 L279.01 324.18 L279.85 302.44 Z" fill="#fdfdfc" stroke-width="1.65" stroke-dasharray="5 4"/>
+    <!-- Duplicate report -->
+    <path d="M534 284 L579.24 285.09 L627.51 283.45 L675.43 283.02 L717.24 284.16 L746 284 L746.23 309.81 L745.67 338.31 L745.01 366.77 L746.9 391.33 L746 408 L701.85 407.77 L652.25 408.81 L604.43 407.36 L563.28 407.1 L534 408 L534.48 382.76 L532.99 353 L533.68 325.43 L533.64 301.94 Z" fill="#fdfdfc" stroke-width="1.65" stroke-dasharray="5 4"/>
+    <!-- Uncertain evidence -->
+    <path d="M1042 284 L1085.58 284.72 L1134.86 284.93 L1183.76 284.99 L1224.81 283.76 L1254 284 L1254.74 309.17 L1254.72 339.09 L1253.4 366.16 L1253.32 389.74 L1254 408 L1210.55 408.02 L1160.18 407.31 L1110.9 408.69 L1071.3 408.5 L1042 408 L1042.31 382.56 L1041.87 353.95 L1042.13 325.69 L1042.11 301.74 Z" fill="#fdfdfc" stroke-width="1.65" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="none" stroke="#24231f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M242 126.6 L261 126 275 127 M267 123 L275 127 267 131"/>
+    <path d="M496 126.6 L515 126 529 127 M521 123 L529 127 521 131"/>
+    <path d="M750 126.6 L769 126 783 127 M775 123 L783 127 775 131"/>
+    <path d="M1004 126.6 L1023 126 1037 127 M1029 123 L1037 127 1029 131"/>
+    <path d="M1258 126.6 L1277 126 1291 127 M1283 123 L1291 127 1283 131"/>
+    <path d="M386 215 L385.2 248 386 278" stroke-dasharray="5 5"/>
+    <path d="M382 270 L386 278 390 270"/>
+    <path d="M640 215 L639.2 248 640 278" stroke-dasharray="5 5"/>
+    <path d="M636 270 L640 278 644 270"/>
+    <path d="M1148 215 L1147.2 248 1148 278" stroke-dasharray="5 5"/>
+    <path d="M1144 270 L1148 278 1152 270"/>
+  </g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="132.0" y="96.0" font-size="30" font-weight="600" text-anchor="middle">রিপোর্ট</text>
+<text x="132.0" y="137.0" font-size="20" text-anchor="middle">নাগরিকেরা ছবি জমা দেন</text>
+<text x="132.0" y="164.0" font-size="20" text-anchor="middle">এবং জিপিএস বা ম্যাপে</text>
+<text x="132.0" y="191.0" font-size="20" text-anchor="middle">পিন দেন।</text>
+</g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="386.0" y="96.0" font-size="30" font-weight="600" text-anchor="middle">বিশ্লেষণ</text>
+<text x="386.0" y="137.0" font-size="20" text-anchor="middle">জেমিনি সমস্যার ধরন,</text>
+<text x="386.0" y="164.0" font-size="20" text-anchor="middle">দৃশ্যমান ক্ষতি ও ঝুঁকি</text>
+<text x="386.0" y="191.0" font-size="20" text-anchor="middle">শনাক্ত করে।</text>
+</g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="640.0" y="97.5" font-size="30" font-weight="600" text-anchor="middle">অগ্রাধিকার</text>
+<text x="640.0" y="138.5" font-size="19" text-anchor="middle">রাস্তা ও আশপাশের</text>
+<text x="640.0" y="164.5" font-size="19" text-anchor="middle">স্থাপনার তথ্য জরুরিতার</text>
+<text x="640.0" y="190.5" font-size="19" text-anchor="middle">স্কোর ১–১০ ঠিক করে।</text>
+</g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="894.0" y="84.5" font-size="30" font-weight="600" text-anchor="middle">দায়িত্ব দেওয়া</text>
+<text x="894.0" y="125.5" font-size="19" text-anchor="middle">কর্মকর্তা ঠিকাদার বা</text>
+<text x="894.0" y="151.5" font-size="19" text-anchor="middle">এনজিওকে দায়িত্ব দেন।</text>
+<text x="894.0" y="177.5" font-size="19" text-anchor="middle">নীতিমালা সময়সীমা ঠিক</text>
+<text x="894.0" y="203.5" font-size="19" text-anchor="middle">করে।</text>
+</g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="1148.0" y="84.5" font-size="30" font-weight="600" text-anchor="middle">যাচাই</text>
+<text x="1148.0" y="125.5" font-size="19" text-anchor="middle">অ্যাপ নতুন ছবি, ১৫</text>
+<text x="1148.0" y="151.5" font-size="19" text-anchor="middle">মিটারের মধ্যে অবস্থান</text>
+<text x="1148.0" y="177.5" font-size="19" text-anchor="middle">ও আগে-পরের ছবি যাচাই</text>
+<text x="1148.0" y="203.5" font-size="19" text-anchor="middle">করে।</text>
+</g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="1402.0" y="90.5" font-size="30" font-weight="600" text-anchor="middle">প্রকাশ</text>
+<text x="1402.0" y="131.5" font-size="16" text-anchor="middle">অনুমোদনে পরিশোধের</text>
+<text x="1402.0" y="154.5" font-size="16" text-anchor="middle">যোগ্যতা তৈরি হয়।</text>
+<text x="1402.0" y="177.5" font-size="16" text-anchor="middle">রিপোর্টকারী নিশ্চিত করতে</text>
+<text x="1402.0" y="200.5" font-size="16" text-anchor="middle">বা আপত্তি জানাতে পারেন।</text>
+</g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="386.0" y="328.5" font-size="30" font-weight="600" text-anchor="middle">আওতার বাইরে</text>
+<text x="386.0" y="369.5" font-size="20" text-anchor="middle">সম্পর্কহীন রিপোর্ট</text>
+<text x="386.0" y="396.5" font-size="20" text-anchor="middle">বাতিল হয়।</text>
+</g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="640.0" y="332.0" font-size="25" font-weight="600" text-anchor="middle">ডুপ্লিকেট রিপোর্ট</text>
+<text x="640.0" y="368.0" font-size="14" text-anchor="middle">২৫ মিটারের মধ্যে একই রিপোর্ট</text>
+<text x="640.0" y="389.0" font-size="14" text-anchor="middle">আগের সমস্যার সঙ্গে যুক্ত হয়।</text>
+</g>
+<g fill="#24231f" font-family="Baloo Da 2, Noto Sans Bengali, sans-serif">
+<text x="1148.0" y="331.5" font-size="27" font-weight="600" text-anchor="middle">প্রমাণ অনিশ্চিত</text>
+<text x="1148.0" y="369.5" font-size="16" text-anchor="middle">অনুমোদনের আগে কর্মকর্তা</text>
+<text x="1148.0" y="392.5" font-size="16" text-anchor="middle">মেরামত পর্যালোচনা করেন।</text>
+</g>
+</svg>
