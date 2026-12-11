@@ -28,7 +28,14 @@ async function CitizenHome({ searchParams }: Pick<PageProps<"/citizen">, "search
   if (!account) {
     return (
       <CitizenSignIn
-        labels={{ title: t.auth.citizenTitle, intro: t.auth.citizenIntro, google: t.auth.citizenGoogle, unavailable: t.auth.citizenUnavailable, errors: t.auth.errors }}
+        lang={lang}
+        labels={{
+          ...t.auth,
+          title: t.auth.citizenTitle,
+          intro: t.auth.citizenIntro,
+          google: t.auth.citizenGoogle,
+          unavailable: t.auth.citizenUnavailable,
+        }}
         enabled={googleSignInEnabled()}
         initialError={query.error === "google" ? "google" : null}
       />

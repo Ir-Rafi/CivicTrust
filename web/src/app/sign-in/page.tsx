@@ -12,7 +12,7 @@ const ERRORS = new Set(["invalid", "not_staff", "rate_limited", "not_configured"
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <Suspense fallback={<div style={{ maxWidth: 520 }}><CardSkeleton height={360} /></div>}>
+    <Suspense fallback={<div style={{ maxWidth: 920, margin: "0 auto" }}><CardSkeleton height={560} /></div>}>
       <SignInView searchParams={searchParams} />
     </Suspense>
   );
@@ -44,6 +44,7 @@ async function SignInView({ searchParams }: Pick<PageProps<"/sign-in">, "searchP
   const error = typeof query.error === "string" && ERRORS.has(query.error) ? query.error : null;
   return (
     <SignInPanel
+      lang={lang}
       labels={t.auth}
       enabled={authConfigured()}
       google={googleSignInEnabled()}

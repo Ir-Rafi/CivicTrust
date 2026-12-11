@@ -2285,3 +2285,196 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   .home-steps li strong { min-width: 9em; }
   .home-map-frame { height: 300px; }
 }
+
+/* Sign-in: one centred card on a soft green backdrop, form beside the Road 16 pilot photo.
+   On phones the photo becomes a strip above the form. */
+.signin-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 16px 24px;
+  border-radius: var(--radius-l);
+  background: linear-gradient(160deg, var(--md-primary-container), var(--md-surface) 60%);
+}
+.signin-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  width: 100%;
+  max-width: 920px;
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--md-primary) 12%, transparent);
+}
+.signin-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 30px 32px;
+  min-width: 0;
+}
+.signin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.signin-title {
+  font-family: var(--font-display), var(--font-bengali), system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--md-on-surface);
+  text-wrap: balance;
+}
+.signin-intro { margin-top: -6px; }
+.signin-error {
+  color: var(--md-on-error-container);
+  background: var(--md-error-container);
+  border-radius: var(--radius-s);
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+}
+.signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: var(--md-on-surface-variant);
+}
+.signin-divider::before,
+.signin-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--md-outline-variant);
+}
+.signin-help {
+  font-size: 0.875rem;
+  color: var(--md-on-surface-variant);
+  text-align: center;
+}
+.signin-help a,
+.signin-below a {
+  color: var(--md-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.signin-help a:hover,
+.signin-below a:hover { text-decoration: underline; }
+.signin-below {
+  font-size: 0.875rem;
+  color: var(--md-on-surface-variant);
+  text-align: center;
+}
+.signin-photo {
+  position: relative;
+  min-height: 500px;
+  margin: 0;
+  background: var(--md-surface-container-high);
+}
+.signin-photo img { object-fit: cover; }
+.signin-photo figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 56px 26px 22px;
+  background: linear-gradient(transparent, rgba(5, 20, 12, 0.88) 45%);
+  color: #fff;
+}
+.signin-photo-headline {
+  font-family: var(--font-display), var(--font-bengali), system-ui, sans-serif;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.signin-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.signin-steps li {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.18);
+}
+.signin-steps li[data-last] {
+  background: #ffd166;
+  color: #3a2a00;
+}
+.signin-photo-caption { font-size: 0.75rem; opacity: 0.9; }
+
+.lang-segment {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.lang-segment button {
+  border: none;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.lang-segment button[aria-pressed="true"] {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  cursor: default;
+}
+.lang-segment button:focus-visible { outline: 2px solid var(--md-primary); outline-offset: -2px; }
+
+.password-field { position: relative; }
+.password-field .input-filled { padding-right: 52px; }
+.password-eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  cursor: pointer;
+}
+.password-eye:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+.password-eye:focus-visible { outline: 2px solid var(--md-primary); }
+
+.google-mark { width: 18px; height: 18px; flex-shrink: 0; }
+.google-mark-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: #fff;
+}
+
+@media (max-width: 760px) {
+  .signin-wrap { padding: 16px 0 20px; background: none; }
+  .signin-card { grid-template-columns: 1fr; }
+  .signin-photo { order: -1; min-height: 190px; }
+  .signin-photo img { object-position: center 60%; }
+  .signin-photo figcaption { padding: 40px 16px 12px; }
+  .signin-photo-headline,
+  .signin-steps { display: none; }
+  .signin-form { padding: 20px 18px 22px; }
+  .signin-title { font-size: 1.5rem; }
+}

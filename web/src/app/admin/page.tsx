@@ -39,8 +39,9 @@ async function AdminView() {
     }
     return (
       <SignInPanel
+        lang={lang}
         labels={t.auth}
-        heading={`${t.admin.roleNames.admin} · ${t.auth.title}`}
+        eyebrow={t.admin.roleNames.admin}
         blurb={t.admin.subtitle}
         enabled={authConfigured()}
         google={googleSignInEnabled()}
