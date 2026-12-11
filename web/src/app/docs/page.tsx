@@ -83,8 +83,8 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
       <PageHead
         title={tr("CivicTrust: no proof, no payment", "সিভিকট্রাস্ট: প্রমাণ ছাড়া পরিশোধ নয়")}
         intro={tr(
-          "Citizens photograph broken roads and garbage, AI ranks them, the city assigns the repair, and AI checks the repair photo before the contractor can be paid. Every figure here is computed from the live system when the page opens, or marked as a plan.",
-          "নাগরিক ভাঙা রাস্তা আর ময়লার ছবি তোলেন, এআই অগ্রাধিকার ঠিক করে, সিটি মেরামতের দায়িত্ব দেয়, আর ঠিকাদার টাকা পাওয়ার আগে এআই মেরামতের ছবি যাচাই করে। এখানের প্রতিটি সংখ্যা পেজ খোলার সময় লাইভ সিস্টেম থেকে হিসাব করা, নয়তো পরিকল্পনা হিসেবে লেখা।",
+          "Citizens report issues with photos, CivicTrust ranks them, and officers assign the work. The app checks repair evidence before marking payment eligible. Live figures describe prototype activity and include team testing.",
+          "নাগরিকেরা ছবি দিয়ে সমস্যা জানান, সিভিকট্রাস্ট অগ্রাধিকার ঠিক করে এবং কর্মকর্তারা কাজের দায়িত্ব দেন। পরিশোধের যোগ্যতা নির্ধারণের আগে অ্যাপ মেরামতের প্রমাণ যাচাই করে। লাইভ পরিসংখ্যানে প্রোটোটাইপের কাজ ও দলের পরীক্ষা অন্তর্ভুক্ত।",
         )}
         actions={
           <>
@@ -104,7 +104,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
 
       <LiveStrip live={live} lang={lang} tr={tr} />
 
-      <SectionTabs tabs={tabs} current={view} base="/docs" label={tr("Sections", "অংশ")} />
+      <SectionTabs tabs={tabs} current={view} base="/docs" label={tr("Sections", "অংশ")} wrap />
 
       <div className="doc-rows">
         {items.map((s) => (
@@ -267,14 +267,14 @@ function WhyNow({ tr }: { tr: Tr }) {
     <ul>
       <li>
         {tr(
-          "Vision-language models can now classify a street photo and compare before and after repair photos without custom training data, so verifying every repair is affordable for a city.",
-          "এখনকার ভিশন-ল্যাঙ্গুয়েজ মডেল নিজস্ব প্রশিক্ষণ ডেটা ছাড়াই রাস্তার ছবি চিনতে আর মেরামতের আগে-পরের ছবি তুলনা করতে পারে, তাই প্রতিটি মেরামত যাচাই করা সিটির জন্য সাশ্রয়ী।",
+          "Vision-language models can classify street photos and compare before-and-after repair images. A city pilot would measure the cost and accuracy of that workflow.",
+          "ভিশন-ল্যাঙ্গুয়েজ মডেল রাস্তার ছবি শ্রেণিবদ্ধ করতে ও মেরামতের আগে-পরের ছবি তুলনা করতে পারে। শহরের পাইলটে এই কাজের খরচ ও নির্ভুলতা মাপা হবে।",
         )}
       </li>
       <li>
         {tr(
-          "Bangladesh's Personal Data Protection Ordinance 2025 raises the bar for handling public data. CivicTrust keeps photos private and records every decision in a tamper-evident log.",
-          "বাংলাদেশের ব্যক্তিগত তথ্য সুরক্ষা অধ্যাদেশ ২০২৫ জনসাধারণের তথ্য ব্যবস্থাপনার মান বাড়িয়েছে। সিভিকট্রাস্ট ছবি গোপন রাখে আর প্রতিটি সিদ্ধান্ত পরিবর্তন-প্রতিরোধী লগে রাখে।",
+          "Street photos can include faces and number plates. CivicTrust keeps originals private and requires officer approval before showing a blurred copy publicly.",
+          "রাস্তার ছবিতে মুখ ও নম্বর প্লেট থাকতে পারে। সিভিকট্রাস্ট মূল ছবি গোপন রাখে এবং ঝাপসা কপি প্রকাশের আগে কর্মকর্তার অনুমোদন নেয়।",
         )}
       </li>
     </ul>
@@ -284,7 +284,7 @@ function WhyNow({ tr }: { tr: Tr }) {
 function Demo({ tr }: { tr: Tr }) {
   return (
     <>
-      <p>{tr("The demo has no login: choose a role on the home page and follow one problem from report to verified repair.", "ডেমোতে লগইন নেই: হোম পেজে একটি ভূমিকা বেছে নিন, তারপর একটি সমস্যা রিপোর্ট থেকে যাচাই করা মেরামত পর্যন্ত দেখুন।")}</p>
+      <p>{tr("Anyone can view the public tracker. Citizens sign in with Google to submit reports and confirm or dispute repairs. Staff sign in with their CivicTrust account to manage work.", "সবাই পাবলিক ট্র্যাকার দেখতে পারেন। নাগরিকেরা রিপোর্ট দিতে এবং মেরামত নিশ্চিত করতে বা আপত্তি জানাতে Google দিয়ে সাইন ইন করেন। কর্মীরা কাজ পরিচালনার জন্য নিজেদের সিভিকট্রাস্ট অ্যাকাউন্টে সাইন ইন করেন।")}</p>
       <ol>
         <li>{tr("Citizen: report a photo and see the live AI assessment.", "নাগরিক: ছবি দিয়ে রিপোর্ট করুন, সঙ্গে সঙ্গে এআই মূল্যায়ন দেখুন।")}</li>
         <li>{tr("Ward officer: work the ranked queue, correct the AI if needed, assign the job.", "ওয়ার্ড কর্মকর্তা: অগ্রাধিকার তালিকা দেখুন, দরকার হলে এআই সংশোধন করুন, কাজ দিন।")}</li>
@@ -292,8 +292,8 @@ function Demo({ tr }: { tr: Tr }) {
         <li>{tr("Public: see progress, the update log and contractor scorecards.", "জনসাধারণ: অগ্রগতি, আপডেট লগ আর ঠিকাদার স্কোরকার্ড দেখুন।")}</li>
       </ol>
       <p>
-        <Link href="/" className="text-link">
-          {tr("Choose a role", "ভূমিকা বেছে নিন")}
+        <Link href="/sign-in" className="text-link">
+          {tr("Staff sign-in", "কর্মীদের সাইন-ইন")}
         </Link>{" "}
         ·{" "}
         <Link href="/public" className="text-link">
@@ -374,7 +374,7 @@ function Vision({ tr }: { tr: Tr }) {
   return (
     <ul>
       <li>{tr("The same problem exists in fast-growing cities across South Asia, Africa and Southeast Asia.", "দক্ষিণ এশিয়া, আফ্রিকা আর দক্ষিণ-পূর্ব এশিয়ার দ্রুত বাড়তে থাকা শহরগুলোতেও একই সমস্যা।")}</li>
-      <li>{tr("Explanations can be generated in any language, and an Open311-compatible API will let cities plug it into their systems.", "যেকোনো ভাষায় ব্যাখ্যা তৈরি করা যায়, আর Open311-সামঞ্জস্যপূর্ণ API দিয়ে সিটি নিজের সিস্টেমে যুক্ত করতে পারবে।")}</li>
+      <li>{tr("The app explains results in Bangla and English. City systems can use the read-only Open311 API to follow reports and repairs.", "অ্যাপ বাংলা ও ইংরেজিতে ফল ব্যাখ্যা করে। শহরের সফটওয়্যার রিপোর্ট ও মেরামতের অগ্রগতি দেখতে শুধু-পড়ার Open311 API ব্যবহার করতে পারে।")}</li>
       <li>{tr("Goal: public money is paid only for repairs that really happened, and every citizen can see it.", "লক্ষ্য: জনগণের টাকা শুধু সত্যিকারের মেরামতেই খরচ হবে, আর প্রত্যেক নাগরিক তা দেখতে পাবেন।")}</li>
     </ul>
   );
@@ -385,7 +385,7 @@ function Architecture({ tr }: { tr: Tr }) {
     <>
       <Flow
         steps={[
-          { title: tr("Browser", "ব্রাউজার"), detail: tr("Five role views, Bangla and English, camera, GPS, Leaflet map.", "পাঁচটি ভূমিকার ভিউ, বাংলা ও ইংরেজি, ক্যামেরা, জিপিএস, Leaflet ম্যাপ।") },
+          { title: tr("Browser", "ব্রাউজার"), detail: tr("Role-based workspaces, Bangla and English, camera, GPS, and Leaflet maps.", "ভূমিকাভিত্তিক কর্মক্ষেত্র, বাংলা ও ইংরেজি, ক্যামেরা, জিপিএস ও Leaflet ম্যাপ।") },
           { title: tr("Server", "সার্ভার"), detail: tr("Next.js server actions: validation, score, payment gate.", "Next.js সার্ভার অ্যাকশন: যাচাই, স্কোর, পরিশোধের শর্ত।") },
           { title: "AI", detail: tr("Gemini vision and embeddings; Groq, then GLM, for explanations.", "জেমিনি ভিশন ও এমবেডিং; ব্যাখ্যার জন্য Groq, তারপর GLM।") },
           { title: tr("Data", "ডেটা"), detail: tr("Postgres + PostGIS + pgvector, private photos, audit log.", "Postgres + PostGIS + pgvector, গোপন ছবি, অডিট লগ।") },
@@ -534,10 +534,10 @@ function Apis({ tr }: { tr: Tr }) {
         )}
       </p>
       <p>
-        <span className="mono">GET /api/open311/v2/&hellip;.json</span> —{" "}
+        <span className="mono">GET /api/open311/v2</span> —{" "}
         {tr(
-          "read-only Open311 (GeoReport v2) API for city 311 systems: discovery, the six services, and the published service requests. Needs a bearer token set by the operator; returns no reporter names, no exact coordinates (only the centre of the public map's ~450 m grid cell) and no raw AI output, and cannot change data. Reports are created in the app, where a live photo can be scored.",
-          "শুধু-পড়ার Open311 (GeoReport v2) API, শহরের ৩১১ সিস্টেমের জন্য: ডিসকভারি, ছয়টি সেবা আর প্রকাশিত সার্ভিস রিকোয়েস্ট। অপারেটরের দেওয়া বেয়ারার টোকেন লাগে; রিপোর্টকারীর নাম, সঠিক অবস্থান (শুধু পাবলিক ম্যাপের ~৪৫০ মিটার গ্রিড সেলের কেন্দ্র) বা এআইয়ের কাঁচা ফলাফল দেয় না, আর কোনো ডেটা বদলাতে পারে না। রিপোর্ট তৈরি হয় অ্যাপে, যেখানে লাইভ ছবির যাচাই করা যায়।",
+          "Bearer-authenticated Open311 reads for city systems. Discovery, service definitions, and public requests are available in JSON and XML. Responses use coarse coordinates and include photo links only for officer-approved blurred copies. Citizens submit reports with a live photo in the app.",
+          "শহরের সফটওয়্যারের জন্য বেয়ারার টোকেন-সুরক্ষিত Open311 API। ডিসকভারি, সেবার বিবরণ ও পাবলিক রিপোর্ট JSON ও XML-এ পাওয়া যায়। উত্তরগুলোতে আনুমানিক অবস্থান এবং শুধু কর্মকর্তার অনুমোদিত ঝাপসা ছবির লিংক থাকে। নাগরিকেরা অ্যাপে সরাসরি ছবি তুলে রিপোর্ট দেন।",
         )}
       </p>
     </>
@@ -548,11 +548,11 @@ function Security({ tr }: { tr: Tr }) {
   return (
     <>
       <ul>
-        <li>{tr("No login in the prototype; roles come from a demo switcher and are checked on the server.", "প্রোটোটাইপে লগইন নেই; ভূমিকা আসে ডেমো সুইচার থেকে, আর সার্ভারে যাচাই হয়।")}</li>
+        <li>{tr("Supabase Auth verifies accounts. The server checks staff roles and organisation before allowing protected actions.", "Supabase Auth অ্যাকাউন্ট যাচাই করে। সুরক্ষিত কাজের অনুমতি দেওয়ার আগে সার্ভার কর্মীর ভূমিকা ও প্রতিষ্ঠান যাচাই করে।")}</li>
         <li>{tr("Secret keys stay on the server; photos are shown only through short-lived signed links.", "গোপন কী সার্ভারেই থাকে; ছবি দেখানো হয় শুধু অল্প সময়ের সাইন করা লিংকে।")}</li>
-        <li>{tr("Public pages show no reporter names or exact locations; AI flags readable faces and number plates.", "পাবলিক পেজে রিপোর্টকারীর নাম বা সঠিক অবস্থান থাকে না; এআই পড়া যায় এমন মুখ ও নম্বর প্লেট চিহ্নিত করে।")}</li>
+        <li>{tr("Public pages use coarse locations and officer-approved blurred copies. Original photos and reporter identities stay private.", "পাবলিক পেজে আনুমানিক অবস্থান ও কর্মকর্তার অনুমোদিত ঝাপসা কপি দেখানো হয়। মূল ছবি ও রিপোর্টকারীর পরিচয় গোপন থাকে।")}</li>
         <li>{tr("Every state change and AI override is written to an append-only, hash-chained audit log.", "প্রতিটি অবস্থা পরিবর্তন আর এআই সংশোধন শুধু-যোগযোগ্য, হ্যাশ-শৃঙ্খলিত অডিট লগে লেখা হয়।")}</li>
-        <li>{tr("Data is hosted in Singapore; a Bangladesh-hosted database is planned for the data protection ordinance.", "ডেটা সিঙ্গাপুরে রাখা; তথ্য সুরক্ষা অধ্যাদেশের জন্য বাংলাদেশে ডেটাবেস রাখার পরিকল্পনা আছে।")}</li>
+        <li>{tr("The prototype database is hosted in Singapore. A Bangladesh-hosted database is planned for a city rollout.", "প্রোটোটাইপের ডেটাবেস সিঙ্গাপুরে রয়েছে। শহরে চালুর জন্য বাংলাদেশে ডেটাবেস রাখার পরিকল্পনা আছে।")}</li>
       </ul>
       <p>
         <Link href="/security" className="text-link">
@@ -620,20 +620,19 @@ function Roadmap({ tr }: { tr: Tr }) {
   return (
     <>
       <p>
-        <strong>{tr("Finals (Nov–Dec 2026)", "ফাইনাল (নভেম্বর–ডিসেম্বর ২০২৬)")}</strong>
+        <strong>{tr("Pilot and validation", "পাইলট ও যাচাই")}</strong>
       </p>
       <ul>
         <li>{tr("A field pilot with real reports and measured KPIs.", "আসল রিপোর্ট আর মাপা KPI নিয়ে মাঠ পর্যায়ের পাইলট।")}</li>
-        <li>{tr("Self-hosted vision models so photos stay on city infrastructure.", "নিজস্ব সার্ভারে ভিশন মডেল, যাতে ছবি সিটির অবকাঠামোতেই থাকে।")}</li>
+        <li>{tr("Train and evaluate YOLOX for road damage and validate face and plate blurring on Dhaka photos.", "রাস্তার ক্ষতি শনাক্ত করতে YOLOX প্রশিক্ষণ ও মূল্যায়ন এবং ঢাকার ছবিতে মুখ ও নম্বর প্লেট ঝাপসা করার পরীক্ষা।")}</li>
         <li>{tr("Extend the \"Ask CivicTrust\" officer assistant: follow-up questions and a weekly area summary.", "\"Ask CivicTrust\" সহকারী আরও বাড়ানো: পরের প্রশ্ন মনে রাখা আর সাপ্তাহিক এলাকাভিত্তিক সারাংশ।")}</li>
-        <li>{tr("Accountability view linking issue, area, road, contractor and payment, with repeat-failure flags.", "সমস্যা, এলাকা, রাস্তা, ঠিকাদার আর পরিশোধ একসাথে দেখার জবাবদিহি ভিউ, বারবার ব্যর্থতার চিহ্নসহ।")}</li>
-        <li>{tr("Open311-compatible API for city systems.", "সিটির সিস্টেমের জন্য Open311-সামঞ্জস্যপূর্ণ API।")}</li>
+        <li>{tr("Connect an authorised city system to the read-only Open311 API during a pilot.", "পাইলটে শহরের অনুমোদিত সফটওয়্যারকে শুধু-পড়ার Open311 API-এর সঙ্গে যুক্ত করা।")}</li>
       </ul>
       <p>
         <strong>{tr("Later", "পরে")}</strong>
       </p>
       <ul>
-        <li>{tr("Phone sign-in and per-user permissions, SMS and push updates, offline reporting.", "ফোন দিয়ে সাইন-ইন ও প্রত্যেকের আলাদা অনুমতি, SMS ও পুশ আপডেট, অফলাইনে রিপোর্ট।")}</li>
+        <li>{tr("Phone sign-in, SMS and push updates, and opening the app while offline.", "ফোন দিয়ে সাইন-ইন, SMS ও পুশ আপডেট এবং অফলাইনে অ্যাপ খোলার সুবিধা।")}</li>
         <li>{tr("Bangladesh-hosted database and support for more cities.", "বাংলাদেশে ডেটাবেস আর আরও শহরের জন্য ব্যবস্থা।")}</li>
       </ul>
     </>

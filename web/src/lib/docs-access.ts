@@ -1,6 +1,4 @@
-// Visibility of /docs, set in the deployment's environment rather than an in-app admin panel:
-// the prototype has no login, so anyone could reach an admin page. Only people with access to the
-// Vercel project can change these.
+// Visibility of the public /docs page is controlled through the deployment environment.
 //   DOCS_ENABLED  "false", "0" or "off" hides the page; anything else (or unset) shows it
 //   DOCS_FROM     first moment it is visible, e.g. 2026-11-01 or 2026-11-01T09:00
 //   DOCS_UNTIL    last moment it is visible; a date alone means the end of that day

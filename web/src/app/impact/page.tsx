@@ -45,8 +45,8 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
       <PageHead
         title={tr("Expected outcomes, and what we have measured so far", "প্রত্যাশিত ফল, আর এ পর্যন্ত যা মাপা হয়েছে")}
         intro={tr(
-          `Every number is calculated from the live database when this page opens. With fewer than ${KPI_MIN_SAMPLE} records a figure is marked as early data, not a result.`,
-          `প্রতিটি সংখ্যা পেজটি খোলার সময় সরাসরি ডেটাবেস থেকে হিসাব করা হয়। ${num(KPI_MIN_SAMPLE, lang)}টির কম রেকর্ড থাকলে সংখ্যাটিকে প্রাথমিক ডেটা বলা হয়, ফল নয়।`,
+          `Figures come from the prototype database and may include team testing. Samples below ${KPI_MIN_SAMPLE} records are marked as early data.`,
+          `পরিসংখ্যান প্রোটোটাইপের ডেটাবেস থেকে আসে এবং তাতে দলের পরীক্ষার রেকর্ডও থাকতে পারে। ${num(KPI_MIN_SAMPLE, lang)}টির কম রেকর্ডের নমুনাকে প্রাথমিক ডেটা হিসেবে দেখানো হয়।`,
         )}
       >
         <p className="label-small" style={{ marginTop: 8 }}>
@@ -70,7 +70,7 @@ async function Impact({ searchParams }: Pick<PageProps<"/impact">, "searchParams
         ))}
       </div>
 
-      <SectionTabs tabs={tabs} current={view} base="/impact" keep={{ since: sinceParam }} label={tr("Impact sections", "প্রভাবের অংশ")} />
+      <SectionTabs tabs={tabs} current={view} base="/impact" keep={{ since: sinceParam }} label={tr("Impact sections", "প্রভাবের অংশ")} wrap />
 
       {view === "charts" && <ImpactChartsLazy {...chartProps(k, lang, tr)} />}
       {view === "outcomes" && (

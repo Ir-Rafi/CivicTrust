@@ -30,8 +30,8 @@ async function SecurityPage() {
             <ul>
               <li>
                 {en
-                  ? "No login in the prototype, by design, so judges can try every role in one click. Roles are a cookie checked on the server."
-                  : "প্রোটোটাইপে ইচ্ছাকৃতভাবে লগইন নেই, যাতে বিচারকরা এক ক্লিকে প্রতিটি ভূমিকা দেখতে পারেন। ভূমিকা একটি কুকি, যা সার্ভারে যাচাই হয়।"}
+                  ? "The public tracker is open to everyone. Citizens sign in with Google. Staff use an active CivicTrust account, and the server verifies their role and organisation for protected actions."
+                  : "পাবলিক ট্র্যাকার সবার জন্য খোলা। নাগরিকেরা Google দিয়ে সাইন ইন করেন। কর্মীরা সক্রিয় সিভিকট্রাস্ট অ্যাকাউন্ট ব্যবহার করেন, আর সুরক্ষিত কাজের জন্য সার্ভার তাঁদের ভূমিকা ও প্রতিষ্ঠান যাচাই করে।"}
               </li>
               <li>
                 {en
@@ -40,10 +40,10 @@ async function SecurityPage() {
               </li>
               <li>
                 {en
-                  ? "Machine access needs a secret: the read-only MCP server and the daily overdue check each require their own bearer token, and the optional local-model gateway checks a token and allows only one endpoint and one model."
-                  : "যন্ত্রের প্রবেশে গোপন চাবি লাগে: শুধু-পড়ার MCP সার্ভার আর দৈনিক সময়সীমা যাচাই, প্রত্যেকটির আলাদা বেয়ারার টোকেন লাগে; ঐচ্ছিক লোকাল মডেলের গেটওয়ে টোকেন যাচাই করে আর শুধু একটি এন্ডপয়েন্ট ও একটি মডেল খোলা রাখে।"}
+                  ? "MCP, Open311 and overdue automation each require a separate bearer token. The optional local-model gateway also requires a token."
+                  : "MCP, Open311 ও সময়সীমা যাচাইয়ের জন্য আলাদা বেয়ারার টোকেন লাগে। ঐচ্ছিক লোকাল মডেলের গেটওয়েতেও টোকেন লাগে।"}
               </li>
-              <li>{en ? "Roadmap: phone-OTP login and per-user permissions." : "পরিকল্পনা: ফোন-OTP লগইন ও ব্যবহারকারীভিত্তিক অনুমতি।"}</li>
+              <li>{en ? "Session cookies are HTTP-only and use Secure in production. The app sends browser headers that block framing." : "সেশনের কুকি HTTP-only এবং প্রোডাকশনে Secure। ব্রাউজার হেডার অন্য সাইটের ফ্রেমে অ্যাপ দেখানো বন্ধ করে।"}</li>
             </ul>
           ),
         },
@@ -85,8 +85,8 @@ async function SecurityPage() {
               </li>
               <li>
                 {en
-                  ? "The table rejects updates and deletes; the chain is re-checked on every visit to the audit page."
-                  : "টেবিলটি পরিবর্তন ও মুছে ফেলা প্রত্যাখ্যান করে; অডিট পৃষ্ঠায় প্রতিবার শৃঙ্খল আবার যাচাই হয়।"}
+                  ? "The audit table blocks updates, deletion and truncation. The Audit page shows a briefly cached verification result and offers a fresh check."
+                  : "অডিট টেবিলে রেকর্ড পরিবর্তন, মোছা বা টেবিল খালি করা যায় না। অডিট পেজে স্বল্প সময়ের জন্য সংরক্ষিত যাচাইয়ের ফল দেখা যায় এবং নতুন করে যাচাই করা যায়।"}
               </li>
               <li>
                 {en ? "Payment can be released only after a verified repair; a database trigger enforces it." : "শুধু যাচাইকৃত মেরামতের পরেই অর্থ ছাড় করা যায়; ডেটাবেস ট্রিগার এটি নিশ্চিত করে।"}
@@ -110,8 +110,8 @@ async function SecurityPage() {
               </li>
               <li>
                 {en
-                  ? "The AI flags photos with readable faces or number plates. Automatic blurring is not built yet and is a finals item."
-                  : "পড়া যায় এমন মুখ বা নম্বর প্লেট থাকলে এআই চিহ্নিত করে। স্বয়ংক্রিয় ঝাপসা করা এখনো তৈরি হয়নি, এটি ফাইনালের কাজ।"}
+                  ? "When configured, the privacy service creates separate copies with faces and number plates blurred. Public pages show those copies only after officer approval. If the service is unavailable, publication stays blocked."
+                  : "গোপনীয়তা সেবা চালু থাকলে মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি হয়। কর্মকর্তার অনুমোদনের পরেই সেই কপি পাবলিক পেজে দেখা যায়। সেবা চালু না থাকলে ছবি প্রকাশ বন্ধ থাকে।"}
               </li>
             </ul>
           ),

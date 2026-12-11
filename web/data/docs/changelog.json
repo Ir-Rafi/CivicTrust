@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-11",
+    "en": "Staff and citizen sign-in, an offline report queue, the officer accountability graph, and authenticated Open311 reads in JSON and XML.",
+    "bn": "কর্মী ও নাগরিক সাইন-ইন, অফলাইন রিপোর্টের সারি, কর্মকর্তার জবাবদিহি গ্রাফ এবং JSON ও XML-এ টোকেন-সুরক্ষিত Open311।"
+  },
+  {
+    "date": "2026-12-10",
+    "en": "Crews can record work starting, and citizens can rate a contractor after a repair is confirmed.",
+    "bn": "মেরামতকারী দল কাজ শুরুর তথ্য দিতে পারে। মেরামত নিশ্চিত হলে নাগরিকেরা ঠিকাদারকে রেটিং দিতে পারেন।"
+  },
+  {
     "date": "2026-11-19",
     "en": "\"Ask CivicTrust\" officer assistant: a Mastra agent that answers officers' questions with 7 read-only tools and cites the records it used.",
     "bn": "\"Ask CivicTrust\" কর্মকর্তার সহকারী: Mastra এজেন্ট, ৭টি শুধু-পড়ার টুল দিয়ে কর্মকর্তাদের প্রশ্নের উত্তর দেয় আর ব্যবহৃত রেকর্ডের সূত্র জানায়।"

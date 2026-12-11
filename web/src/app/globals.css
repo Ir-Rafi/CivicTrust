@@ -334,6 +334,15 @@ body {
   color: var(--md-on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
+@media (max-width: 640px) {
+  .section-tabs-wrap {
+    flex-wrap: wrap;
+  }
+  .section-tabs-wrap .section-tab {
+    padding-inline: 12px;
+    white-space: normal;
+  }
+}
 .view-intro {
   max-width: 760px;
   margin-bottom: 20px;
@@ -1524,7 +1533,6 @@ ol.flow-steps {
   list-style: none;
 }
 .flow-steps > li {
-  position: relative;
   max-width: none;
 }
 .prose-doc strong {

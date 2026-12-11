@@ -59,13 +59,13 @@ async function DataPage() {
             <ul>
               <li>
                 {en
-                  ? "Supabase Postgres with PostGIS and pgvector, hosted in Singapore, the closest Supabase region to Bangladesh. The Personal Data Protection Ordinance 2025 requires restricted data to stay in the country, so a real rollout moves to a Bangladesh-hosted Postgres."
-                  : "PostGIS ও pgvector-সহ Supabase Postgres, রাখা আছে সিঙ্গাপুরে, যা বাংলাদেশের সবচেয়ে কাছের Supabase অঞ্চল। ব্যক্তিগত উপাত্ত সুরক্ষা অধ্যাদেশ ২০২৫ অনুযায়ী সংবেদনশীল তথ্য দেশের ভেতরেই রাখতে হবে, তাই আসল চালুর আগে ডেটা বাংলাদেশের সার্ভারে নেওয়া হবে।"}
+                  ? "The prototype uses Supabase Postgres with PostGIS and pgvector in Singapore. A Bangladesh-hosted database is planned for a city rollout."
+                  : "প্রোটোটাইপ সিঙ্গাপুরে PostGIS ও pgvector-সহ Supabase Postgres ব্যবহার করে। শহরে চালুর জন্য বাংলাদেশে ডেটাবেস রাখার পরিকল্পনা আছে।"}
               </li>
               <li>
                 {en
-                  ? "Photos are in a private bucket and shown through short-lived signed links."
-                  : "ছবি ব্যক্তিগত বাকেটে থাকে এবং স্বল্পমেয়াদি স্বাক্ষরিত লিংকে দেখানো হয়।"}
+                  ? "Original photos stay in private storage. An officer can approve a separate blurred copy for public display through a short-lived signed link."
+                  : "মূল ছবি ব্যক্তিগত স্টোরেজে থাকে। কর্মকর্তা জনসাধারণের জন্য আলাদা ঝাপসা কপি অনুমোদন করতে পারেন, যা স্বল্পমেয়াদি স্বাক্ষরিত লিংকে দেখা যায়।"}
               </li>
               <li>
                 {en
@@ -101,6 +101,12 @@ async function DataPage() {
                 {en
                   ? "AI assistants holding the MCP token can read issues, timelines, the pilot policy, scorecards and KPIs. They never receive coordinates, photos, names or comments, and cannot change anything."
                   : "MCP টোকেনধারী এআই সহকারী সমস্যা, টাইমলাইন, পাইলট নীতিমালা, স্কোরকার্ড আর KPI পড়তে পারে। তারা কখনো অবস্থান, ছবি, নাম বা মন্তব্য পায় না, আর কিছু বদলাতে পারে না।"}
+              </li>
+              <li>
+                <strong>Open311</strong> —{" "}
+                {en
+                  ? "authorised city systems can read published requests in JSON or XML, with coarse locations and approved blurred photo links when available."
+                  : "অনুমোদিত শহরের সফটওয়্যার JSON বা XML-এ প্রকাশিত রিপোর্ট পড়তে পারে। এতে আনুমানিক অবস্থান এবং থাকলে অনুমোদিত ঝাপসা ছবির লিংক থাকে।"}
               </li>
               <li>
                 <strong>OpenStreetMap Nominatim</strong> —{" "}

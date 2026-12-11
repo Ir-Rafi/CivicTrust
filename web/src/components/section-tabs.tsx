@@ -27,15 +27,17 @@ export function SectionTabs<V extends string>({
   base,
   keep,
   label,
+  wrap = false,
 }: {
   tabs: SectionTab<V>[];
   current: V;
   base: string;
   keep?: Record<string, string | undefined>;
   label: string;
+  wrap?: boolean;
 }) {
   return (
-    <nav className="section-tabs" aria-label={label}>
+    <nav className={wrap ? "section-tabs section-tabs-wrap" : "section-tabs"} aria-label={label}>
       {tabs.map((tab) => (
         <Link
           key={tab.id}

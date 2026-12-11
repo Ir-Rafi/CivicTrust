@@ -54,7 +54,7 @@ async function Architecture() {
               </li>
               <li>
                 <strong>{en ? "App logic" : "অ্যাপ লজিক"}</strong> —{" "}
-                {en ? "Server actions only; the browser never talks to the database." : "শুধু সার্ভার অ্যাকশন; ব্রাউজার কখনো সরাসরি ডেটাবেসে যায় না।"}
+                {en ? "Next.js server actions validate submissions and enforce roles. Server routes provide read APIs and scheduled automation. Database credentials stay on the server." : "Next.js সার্ভার অ্যাকশন জমা দেওয়া তথ্য ও ব্যবহারকারীর ভূমিকা যাচাই করে। সার্ভার রুট থেকে তথ্য পড়া ও নির্ধারিত কাজ চালানো যায়। ডেটাবেসের গোপন কী সার্ভারেই থাকে।"}
               </li>
               <li>
                 <strong>AI</strong> —{" "}
@@ -73,8 +73,8 @@ async function Architecture() {
               <li>
                 <strong>{en ? "Integrations" : "সংযোগ"}</strong> —{" "}
                 {en
-                  ? "A read-only MCP server (/api/mcp) for AI assistants, and a daily overdue-repair check run by Vercel Cron or an n8n workflow."
-                  : "এআই সহকারীর জন্য শুধু-পড়ার MCP সার্ভার (/api/mcp), আর Vercel Cron বা n8n ওয়ার্কফ্লো দিয়ে চালানো দৈনিক সময়সীমা যাচাই।"}
+                  ? "Read-only MCP for assistants and Open311 in JSON and XML for city systems. Vercel Cron or n8n can run the daily overdue-repair check."
+                  : "এআই সহকারীর জন্য শুধু-পড়ার MCP এবং শহরের সফটওয়্যারের জন্য JSON ও XML-এ Open311। Vercel Cron বা n8n দৈনিক মেরামতের সময়সীমা যাচাই চালাতে পারে।"}
               </li>
             </ul>
           ),
@@ -96,8 +96,8 @@ async function Architecture() {
               </li>
               <li>
                 {en
-                  ? "All models are swappable by configuration. Finals roadmap: self-hosted YOLO + CLIP so photos stay on city infrastructure."
-                  : "সব মডেল কনফিগারেশন দিয়ে বদলানো যায়। ফাইনালের পরিকল্পনা: নিজস্ব সার্ভারে YOLO + CLIP, যাতে ছবি সিটির অবকাঠামোতেই থাকে।"}
+                  ? "An optional ONNX service generates privacy-blurred copies. The YOLOX road-damage pipeline is implemented and model training and evaluation are pending."
+                  : "ঐচ্ছিক ONNX সেবা মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি করে। রাস্তার ক্ষতি শনাক্তের YOLOX ব্যবস্থা তৈরি হয়েছে। মডেলের প্রশিক্ষণ ও মূল্যায়ন বাকি।"}
               </li>
             </ul>
           ),
@@ -106,7 +106,7 @@ async function Architecture() {
           heading: en ? "Prompt and context engineering" : "প্রম্পট ও কনটেক্সট",
           body: (
             <ul>
-              <li>{en ? "Strict JSON schemas for every AI call." : "প্রতিটি এআই কলে কঠোর JSON স্কিমা।"}</li>
+              <li>{en ? "The app validates structured vision results and assistant tool inputs and outputs." : "অ্যাপ ভিশন মডেলের কাঠামোবদ্ধ ফল এবং সহকারীর টুলে দেওয়া ও পাওয়া তথ্য যাচাই করে।"}</li>
               <li>
                 {en
                   ? "Explanations are written only from computed facts (score components, nearby places), not free guesses."

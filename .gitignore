@@ -12,3 +12,4 @@ web/supabase/.branches/
 db-backup-*/
 .vercel
 .env*
+/deploy-own-vercel.sh

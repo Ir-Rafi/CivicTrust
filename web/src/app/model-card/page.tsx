@@ -38,8 +38,8 @@ async function ModelCard() {
       title={en ? "What the AI does, and where it can go wrong" : "এআই কী করে, আর কোথায় ভুল করতে পারে"}
       intro={
         en
-          ? "CivicTrust uses AI at six points. None of them pays anyone or closes a job on its own: money and closure depend on checks the code enforces and on officers, and every AI decision is in the audit log. Every result shown in the app is computed live on real input."
-          : "CivicTrust ছয়টি জায়গায় এআই ব্যবহার করে। কোনোটিই নিজে থেকে কাউকে টাকা দেয় না বা কাজ বন্ধ করে না: টাকা আর কাজ বন্ধ হওয়া নির্ভর করে কোডের যাচাই আর কর্মকর্তাদের ওপর, আর এআই-এর প্রতিটি সিদ্ধান্ত অডিট লগে থাকে। অ্যাপে দেখানো প্রতিটি ফল আসল ইনপুটে সরাসরি হিসাব করা।"
+          ? "CivicTrust uses AI to assess photos, compare repairs, explain scores, and help officers find records. Application rules and officer decisions control repair approvals and payment eligibility. This page also records the status of the YOLOX pipeline."
+          : "সিভিকট্রাস্ট ছবি মূল্যায়ন, মেরামতের ছবি তুলনা, স্কোর ব্যাখ্যা এবং কর্মকর্তাদের রেকর্ড খুঁজতে এআই ব্যবহার করে। মেরামতের অনুমোদন ও পরিশোধের যোগ্যতা অ্যাপের নিয়ম এবং কর্মকর্তার সিদ্ধান্তে নির্ধারিত হয়। এই পেজে YOLOX ব্যবস্থার বর্তমান অবস্থাও দেওয়া আছে।"
       }
       sections={[
         {
@@ -261,8 +261,8 @@ async function ModelCard() {
               </li>
               <li>
                 {en
-                  ? "Prototype limits: no login (role switcher), free AI quotas, and model behaviour that can change when the provider updates the model."
-                  : "প্রোটোটাইপের সীমা: লগইন নেই (ভূমিকা বদলের বোতাম), বিনামূল্যের এআই কোটা, আর প্রদানকারী মডেল হালনাগাদ করলে আচরণ বদলাতে পারে।"}
+                  ? "AI provider quotas can affect availability, and provider updates can change model behaviour."
+                  : "এআই সেবার কোটা ব্যবহারের সুযোগ সীমিত করতে পারে। সেবাদাতা মডেল হালনাগাদ করলে ফলও বদলাতে পারে।"}
               </li>
             </ul>
           ),

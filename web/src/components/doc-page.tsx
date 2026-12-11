@@ -25,15 +25,10 @@ export function DocPage({ title, intro, sections }: { eyebrow?: string; title: s
 export function Flow({ steps }: { steps: { title: string; detail: string }[] }) {
   return (
     <ol className="flow-steps">
-      {steps.map((s, i) => (
+      {steps.map((s) => (
         <li key={s.title} className="panel">
           <div style={{ color: "var(--md-primary)", fontWeight: 600, fontSize: "1rem" }}>{s.title}</div>
           <p style={{ fontSize: "0.9375rem", lineHeight: 1.6, marginTop: 6, color: "var(--md-on-surface-variant)" }}>{s.detail}</p>
-          {i < steps.length - 1 && (
-            <span aria-hidden style={{ position: "absolute", right: -13, top: "50%", color: "var(--md-outline)", fontSize: "1rem" }}>
-              →
-            </span>
-          )}
         </li>
       ))}
     </ol>
