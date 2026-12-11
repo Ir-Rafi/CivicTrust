@@ -113,7 +113,7 @@ async function PrivacyReviewSection({ lang }: { lang: Lang }) {
 async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
   const t = dict(lang);
   const [issue, orders, assignees, history, offers] = await Promise.all([
-    getIssue(issueId),
+    getIssue(issueId, { includeOriginal: true }),
     listIssueWorkOrders(issueId),
     cachedAssignees(),
     listIssueHistory(issueId),

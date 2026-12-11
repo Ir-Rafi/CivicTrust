@@ -93,7 +93,7 @@ process**. For broad public access, a shared gateway limit across Vercel instanc
 
 ## Data boundaries and interpretation
 
-- The MCP token is independent of the browser's demo-role cookie and does not grant database access.
+- The MCP token is independent of browser sign-in: a signed-in session cannot call MCP, and the token does not grant database access.
 - Only the six registered read tools exist. There is no SQL execution, arbitrary URL fetching,
   assignment, photo submission, repair approval or payment-release tool.
 - Validated output schemas remove unlisted fields, including coordinates, photo URLs, citizen
@@ -105,11 +105,9 @@ process**. For broad public access, a shared gateway limit across Vercel instanc
 - KPI summaries intentionally use all-time records, ignoring `KPI_SINCE`; date-filtered cohorts are
   not offered through MCP. Demo/testing activity is included, and response success is not accuracy.
 - A valid audit chain proves integrity of recorded entries, not audit completeness or real repair quality.
-- Access uses one shared token; per-user authorization comes with production sign-in.
+- Access uses one shared token. The app's per-account sign-in applies to the web interface, not to MCP.
 
 ## Verification and submission evidence
-
-The local and deployed verification results are recorded in [MCP_VERIFICATION.md](MCP_VERIFICATION.md).
 
 `pnpm test` exercises discovery and all six calls through an official MCP SDK client, output privacy,
 authentication, Origin checks, argument validation, unsupported operations, error redaction, request
@@ -117,6 +115,35 @@ size limits and rate limiting. Those automated protocol tests use fixtures; `pnp
 the real backend separately. Type checking, lint and production build remain part of CI.
 
 In summary: **one server, one HTTP endpoint and six read-only tools**, with an included SDK client.
+
+### Verification record
+
+**Local check, 9 November 2026** (production build against the live backend, official TypeScript SDK client,
+token from ignored local configuration): exactly six tools discovered; tests, type checking, ESLint and the
+production build passed. Each tool was called for real:
+
+| Tool | Result | Time |
+|---|---|---|
+| `list_issues` | Returned four non-rejected issues | 1,113 ms |
+| `get_issue_timeline` | Passed for an issue returned by `list_issues` | 1,142 ms |
+| `search_repair_policy` | Three policy sections with citations | 826 ms |
+| `get_contractor_scorecards` | Output schema validated | 224 ms |
+| `get_impact_summary` | All-time aggregates and limitations | 262 ms |
+| `verify_audit_chain` | 140 entries, no broken entry, `valid` | 102 ms |
+
+Single-run timings, not a benchmark. Nothing in the database was created or changed.
+
+The automated protocol tests also confirm that unknown or private fields are removed; missing or weak
+configuration fails closed; missing or wrong credentials, browser sessions and disallowed Origins are
+rejected; invalid arguments, date filters, SQL and payment-release requests cannot reach services;
+internal errors are not disclosed; malformed JSON, unsupported protocol versions and oversized bodies are
+rejected; and requests are rate limited per process.
+
+**Deployed check, 20 November 2026:** an unauthenticated `POST` to `/api/mcp` returned 401 on both
+`civictrust-eight.vercel.app` and `civic-trust-siuu.vercel.app` (route deployed, token configured).
+`pnpm smoke:mcp` against each passed all six tools in under 0.7 s each, a wrong token was refused (401),
+and `verify_audit_chain` reported 161 entries, `valid`. A local re-check the same day also refused a
+missing token (401) and a disallowed Origin (403), and returned a clear "not found" for a non-existent issue.
 
 References: [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk),
 [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports),

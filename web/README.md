@@ -169,6 +169,7 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm build
 | `src/lib/public-log.ts`, `src/lib/public-log-rules.ts` | Public issue progress and activity-log projection without private fields |
 | `src/lib/audit.ts` | Append to the hash-chained audit log |
 | `src/lib/mcp/`, `src/app/api/mcp/route.ts` | Read-only MCP tool contracts, service adapters, authenticated Streamable HTTP and protocol tests |
+| `src/lib/open311/`, `src/app/api/open311/v2/[...path]/route.ts` | Read-only Open311 (GeoReport v2) service catalogue, privacy-safe queries, bearer auth and the catch-all `.json` route |
 | `src/lib/policy.ts` | Shared policy retrieval for deadlines and MCP |
 | `scripts/smoke-mcp.ts` | Official SDK client exercising the real MCP endpoint |
 | `src/lib/session.ts`, `src/app/actions/session.ts` | Role switcher + language cookie (no login, by design) |

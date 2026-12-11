@@ -7,11 +7,35 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
+from app import main
 from app.main import PrivacyBox, app, blur_image_regions
 
 client = TestClient(app)
+INFERENCE_HEADERS = {"Authorization": "Bearer local-inference-test-token"}
+
+
+@pytest.fixture(autouse=True)
+def configure_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main, "ML_SERVICE_TOKEN", INFERENCE_HEADERS["Authorization"].removeprefix("Bearer "))
+
+
+@pytest.mark.parametrize("path", ["/v1/privacy/blur", "/v1/road-damage/detect"])
+def test_inference_authentication_precedes_json_parsing(path: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert client.post(path, content=b"").status_code == 401
+    assert client.post(path, headers={"Authorization": "Bearer wrong"}, content=b"").status_code == 401
+    monkeypatch.setattr(main, "ML_SERVICE_TOKEN", "")
+    assert client.post(path, headers=INFERENCE_HEADERS, content=b"").status_code == 503
+
+
+@pytest.mark.parametrize("path", ["/v1/privacy/blur", "/v1/road-damage/detect"])
+def test_inference_bounds_streamed_request_size(path: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main, "MAX_INFERENCE_BODY", 24)
+    chunks = iter([b'{"image_base64":"', b'A' * 12, b'"}'])
+    res = client.post(path, headers={**INFERENCE_HEADERS, "Content-Type": "application/json"}, content=chunks)
+    assert res.status_code == 413
 
 
 def _encode_jpeg(img: np.ndarray) -> bytes:
@@ -37,7 +61,7 @@ def test_blur_endpoint_processes_clean_road_scene() -> None:
     cv2.line(img, (0, 240), (640, 240), (200, 200, 200), 4)
     b64 = base64.b64encode(_encode_jpeg(img)).decode("ascii")
 
-    res = client.post("/v1/privacy/blur", json={"image_base64": b64, "mime_type": "image/jpeg"})
+    res = client.post("/v1/privacy/blur", headers=INFERENCE_HEADERS, json={"image_base64": b64, "mime_type": "image/jpeg"})
     assert res.status_code == 200
     body = res.json()
     assert body["uncertain"] is False
@@ -63,7 +87,7 @@ def test_blur_image_regions_obscures_target_pixels_only() -> None:
 
 def test_blur_endpoint_rejects_corrupt_image() -> None:
     b64 = base64.b64encode(b"not-a-valid-image").decode("ascii")
-    res = client.post("/v1/privacy/blur", json={"image_base64": b64, "mime_type": "image/jpeg"})
+    res = client.post("/v1/privacy/blur", headers=INFERENCE_HEADERS, json={"image_base64": b64, "mime_type": "image/jpeg"})
     assert res.status_code == 400
 
 
@@ -72,7 +96,7 @@ def test_blur_endpoint_handles_repo_sample_image() -> None:
     if not sample.is_file():
         return
     b64 = base64.b64encode(sample.read_bytes()).decode("ascii")
-    res = client.post("/v1/privacy/blur", json={"image_base64": b64, "mime_type": "image/png"})
+    res = client.post("/v1/privacy/blur", headers=INFERENCE_HEADERS, json={"image_base64": b64, "mime_type": "image/png"})
     assert res.status_code == 200
     body = res.json()
     assert body["uncertain"] is False

@@ -1,5 +1,7 @@
 # Finals checklist
 
+The preliminary round was submitted on 20 November 2026; its checklist and requirements are kept in git history. Acceptance criteria for the whole product are in [`TEST.md`](../TEST.md).
+
 ## Citizen
 
 - [x] Sign in with Google; reports and confirmations linked to the account
@@ -26,4 +28,4 @@
 - [x] Admin screen for accounts and organisations
 - [x] Face and number-plate blurring — migration `20261129120000_photo_privacy_blur.sql` live, private original vs `display/...` blurred copy wired into `reports.ts` & `workflow.ts`, pinned MIT YuNet face + YOLOv9t-640 plate ONNX `ml-service` live (`privacy: true` on `civic-trust-sigma.vercel.app`), unit & runtime tests passing; manual QA on 20–30 real Dhaka photos (`ml-service/scripts/inspect_blur.py`) still to be completed before final release
 - [ ] YOLOX road-damage detector — **code done, model not trained yet.** Done: RDD2022 prep with leakage-safe splits, YOLOX-Nano config, ONNX export with parity check, mAP@0.5 evaluation, `/v1/road-damage/detect`, migration (applied), shadow mode, repair agreement rule, model card (states it is not trained). Next: run `ml-service/yolox/train_rdd2022_colab.ipynb` on a GPU, report mAP@0.5 on the RDD2022 test split, confirm the RDD2022 licence, set the Render `ROAD_DAMAGE_MODEL_*` settings, keep `YOLOX_MODE=shadow`, then evaluate on held-out Dhaka photos before `active`
-- [ ] Open311 (GeoReport v2) API
+- [x] Open311 (GeoReport v2) reads in JSON and XML, including discovery, service definitions, request filters, and opt-in extensions. The API requires a dedicated bearer token and publishes coarse coordinates and officer-approved blurred photos. [Open311 guide](OPEN311_GUIDE.md)

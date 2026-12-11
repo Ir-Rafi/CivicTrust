@@ -2,6 +2,8 @@ import "server-only";
 import type { IssueType } from "@/lib/ai/schemas";
 import type { IssueStatus } from "@/lib/issues";
 import { isOverdue } from "@/lib/overdue";
+import { signedPublicDisplayUrl } from "@/lib/privacy";
+import type { PrivacyStatus } from "@/lib/privacy-rules";
 import { signedPhotoUrl } from "@/lib/reports";
 import { db } from "@/lib/supabase/server";
 
@@ -187,6 +189,52 @@ export async function getApprovedRepair(issueId: number) {
   const orders = await listIssueWorkOrders(issueId);
   const order = orders.find((o) => o.status === "approved" || o.status === "submitted");
   return order ? { order, proof: order.proofs[0] ?? null } : null;
+}
+
+/**
+ * The same approved repair, but only the blurred display copy that is cleared for public
+ * display. Public pages use this instead of `getApprovedRepair`, which signs the private
+ * original for officer and crew screens.
+ */
+export async function getPublicApprovedRepair(issueId: number) {
+  const { data, error } = await db()
+    .from("work_orders")
+    .select("id, status, repair_proofs(id, display_photo_path, privacy_status, public_approved, verdict, verdict_reason_en, created_at)")
+    .eq("issue_id", issueId)
+    .in("status", ["approved", "submitted"])
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .order("created_at", { referencedTable: "repair_proofs", ascending: false })
+    .order("id", { referencedTable: "repair_proofs", ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`public approved repair: ${error.message}`);
+  if (!data) return null;
+
+  type ProofRow = {
+    id: number;
+    display_photo_path: string | null;
+    privacy_status: PrivacyStatus;
+    public_approved: boolean;
+    verdict: string;
+    verdict_reason_en: string | null;
+    created_at: string;
+  };
+  const row = data as unknown as { id: number; status: string; repair_proofs: ProofRow[] };
+  const proof = row.repair_proofs?.[0] ?? null;
+  if (!proof) return null;
+
+  return {
+    order: { id: row.id, status: row.status },
+    proof: {
+      id: proof.id,
+      verdict: proof.verdict,
+      verdict_reason_en: proof.verdict_reason_en,
+      created_at: proof.created_at,
+      // Null unless an officer approved the blurred copy for public display.
+      photoUrl: await signedPublicDisplayUrl(proof),
+    },
+  };
 }
 
 export type VolunteerCandidate = {

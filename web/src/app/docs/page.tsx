@@ -533,7 +533,13 @@ function Apis({ tr }: { tr: Tr }) {
           "দৈনিক সময়সীমা যাচাই, Vercel Cron বা n8n ওয়ার্কফ্লো গোপন চাবি দিয়ে ডাকে। সময়সীমা পেরোনো প্রতিটি কাজের আদেশ একবার লেখা হয়, কর্মকর্তা আর পাবলিক আপডেট লগের জন্য।",
         )}
       </p>
-      <p className="label-small">{tr("Planned: an Open311 (GeoReport v2) compatible API.", "পরিকল্পনা: Open311 (GeoReport v2) সামঞ্জস্যপূর্ণ API।")}</p>
+      <p>
+        <span className="mono">GET /api/open311/v2/&hellip;.json</span> —{" "}
+        {tr(
+          "read-only Open311 (GeoReport v2) API for city 311 systems: discovery, the six services, and the published service requests. Needs a bearer token set by the operator; returns no reporter names, no exact coordinates (only the centre of the public map's ~450 m grid cell) and no raw AI output, and cannot change data. Reports are created in the app, where a live photo can be scored.",
+          "শুধু-পড়ার Open311 (GeoReport v2) API, শহরের ৩১১ সিস্টেমের জন্য: ডিসকভারি, ছয়টি সেবা আর প্রকাশিত সার্ভিস রিকোয়েস্ট। অপারেটরের দেওয়া বেয়ারার টোকেন লাগে; রিপোর্টকারীর নাম, সঠিক অবস্থান (শুধু পাবলিক ম্যাপের ~৪৫০ মিটার গ্রিড সেলের কেন্দ্র) বা এআইয়ের কাঁচা ফলাফল দেয় না, আর কোনো ডেটা বদলাতে পারে না। রিপোর্ট তৈরি হয় অ্যাপে, যেখানে লাইভ ছবির যাচাই করা যায়।",
+        )}
+      </p>
     </>
   );
 }

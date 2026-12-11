@@ -131,7 +131,7 @@ Rubric columns: A Innovation · B Technical · C Business · D Scale/Impact · E
 | Heatmap, overdue alerts | C | Overdue alerts implemented 19 Nov: daily check (Vercel Cron or n8n), officer queue flag, public update log. Heatmap implemented 28 Nov: officer map has marker clustering (leaflet.markercluster), a severity-weighted heat layer (leaflet.heat) and hotspot rings |
 | NGO claim board + officer approval | D | Jobs/societal benefit story |
 | Open311 (GeoReport v2) compatible API | D | Plug into cities worldwide |
-| MCP server exposing CivicTrust tools to AI assistants | B | Implemented: six read-only tools at `/api/mcp`; see `Docs/MCP_GUIDE.md`. All six tools pass on both deployments (20 Nov; `Docs/MCP_VERIFICATION.md`) |
+| MCP server exposing CivicTrust tools to AI assistants | B | Implemented: six read-only tools at `/api/mcp`; see `Docs/MCP_GUIDE.md`. All six tools pass on both deployments (20 Nov; verification record in `Docs/MCP_GUIDE.md`) |
 
 ### Roadmap only (P2)
 Phone-OTP login and per-user permissions, SMS gateway, FCM push, AI weekly ward summary, directions, multi-city tenancy.

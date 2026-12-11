@@ -15,6 +15,7 @@ export async function authClient() {
   const env = authEnv();
   const store = await cookies();
   return createServerClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+    cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === "production" },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (cookiesToSet) => {

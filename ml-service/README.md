@@ -23,12 +23,14 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/download_models.py
 pytest -v
+export ML_SERVICE_TOKEN="$(openssl rand -hex 32)"
 uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
 Then set in `web/.env.local`:
 ```env
 PRIVACY_SERVICE_URL=http://127.0.0.1:8001
+PRIVACY_SERVICE_TOKEN=<same value as ML_SERVICE_TOKEN>
 ```
 
 ## Manual QA (20–30 Dhaka photos)

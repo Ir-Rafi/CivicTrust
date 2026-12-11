@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from app import main
 from app.main import app
 from app.road_damage import decode_yolox_grids, postprocess_yolox, preprocess_yolox
 from scripts.download_models import download_optional_road_damage_model, download_verified
@@ -27,10 +28,15 @@ def _encode_jpeg(img: np.ndarray) -> bytes:
     return buf.tobytes()
 
 
-def test_road_damage_endpoint_reports_model_unavailable_explicitly() -> None:
+def test_road_damage_endpoint_reports_model_unavailable_explicitly(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main, "ML_SERVICE_TOKEN", "local-inference-test-token")
     img = np.full((300, 400, 3), 80, dtype=np.uint8)
     b64 = base64.b64encode(_encode_jpeg(img)).decode("ascii")
-    res = client.post("/v1/road-damage/detect", json={"image_base64": b64, "mime_type": "image/jpeg"})
+    res = client.post(
+        "/v1/road-damage/detect",
+        headers={"Authorization": "Bearer local-inference-test-token"},
+        json={"image_base64": b64, "mime_type": "image/jpeg"},
+    )
     assert res.status_code == 200
     body = res.json()
     assert body["status"] in ("ok", "model_unavailable")

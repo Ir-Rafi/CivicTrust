@@ -117,6 +117,12 @@ The chain status returns the total number of records and the first broken record
 
 Setup, client configuration and verification: [`../Docs/MCP_GUIDE.md`](../Docs/MCP_GUIDE.md).
 
+## Open311 endpoint
+
+`GET /api/open311/v2/…` exposes bearer-authenticated GeoReport v2 reads in JSON and XML. The contract covers discovery, service catalogue and definitions, request lists and detail, filters, opt-in extensions, and error responses.
+
+[Open311 API contract and examples](../Docs/OPEN311_GUIDE.md)
+
 ## Database migration
 
 `supabase/migrations/20261018000000_preliminary_workflow.sql` adds:

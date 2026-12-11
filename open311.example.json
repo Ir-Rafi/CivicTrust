@@ -1,0 +1,16 @@
+{
+  "open311": {
+    "name": "CivicTrust",
+    "description": "Read-only Open311 (GeoReport v2) endpoint for city 311 systems.",
+    "discovery_url": "${OPEN311_BASE_URL:-http://127.0.0.1:3000}/api/open311/v2/discovery.json",
+    "base_url": "${OPEN311_BASE_URL:-http://127.0.0.1:3000}/api/open311/v2",
+    "headers": {
+      "Authorization": "Bearer ${OPEN311_API_TOKEN}"
+    },
+    "endpoints": {
+      "services": "/services.json",
+      "requests": "/requests.json"
+    },
+    "read_only": true
+  }
+}

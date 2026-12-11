@@ -1,8 +1,7 @@
 # Testing and debugging guide
 
-How to run the CivicTrust prototype, test everything built so far, and debug problems.
-The acceptance criteria these tests follow are in
-[`PRELIMINARY_PROTOTYPE_REQUIREMENTS.md`](PRELIMINARY_PROTOTYPE_REQUIREMENTS.md) (§7, AC1–AC10).
+How to run CivicTrust, test everything built so far (preliminary and finals features), and debug
+problems. The acceptance criteria are in [section 4](#4-acceptance-criteria-and-test-scenarios).
 
 > **Before you start**
 > - **Shared database.** Your local app talks to the same hosted Supabase database (Singapore) as
@@ -10,7 +9,10 @@ The acceptance criteria these tests follow are in
 >   test issues when you are done (see [Cleaning up](#cleaning-up-test-data)).
 > - **Shared AI key pool.** The Gemini key pool is shared by the whole team and both deployments.
 >   Each citizen report uses 1–3 photo checks; each repair check uses 1.
-> - **Photograph only the problem.** Keep faces and number plates out of the frame; automatic blurring is on the roadmap.
+> - **Photograph only the problem.** Faces and number plates are blurred before any photo can be
+>   published, but keep them out of the frame where you can.
+> - **Real accounts.** Every action is recorded under the signed-in account. Staff test logins are in a
+>   private file kept outside git; ask the team. Never put passwords in the repo.
 
 ## 1. Run it
 
@@ -34,16 +36,17 @@ pnpm smoke:ai                 # live: Groq + GLM explanations and the policy sea
 pnpm smoke:ai photo.jpg       # also runs the Gemini photo analysis (uses 1 quota)
 ```
 
-## 2. How to drive the prototype
+## 2. How to drive the app
 
-- **No login.** The header tabs switch role: Citizen, Ward officer, Contractor, NGO / volunteers,
-  Public portal, plus Audit. The globe button switches Bangla ↔ English (Bangla is the default).
-  Both are cookies (`ct_role`, `ct_lang`).
-- **Personas.** Actions are recorded as *Demo Citizen*, *Demo Ward Officer*, *Demo Contractor* or
-  *Demo NGO*. Every tester in the citizen role is the same Demo Citizen.
-- **Contractor and NGO screens** have a **Viewing as** selector to pick the company
-  (*Demo Contractor A*, *Demo Contractor B*, *Demo Volunteer Group*). The URL keeps it as
-  `?who=<id>&wo=<work order id>`.
+- **Public pages need no account:** home, Public portal, Impact and Audit.
+- **Citizens** sign in with Google (header **Sign in → Citizen sign-in**, or open `/citizen`). Reports,
+  confirmations and ratings are linked to that Google account.
+- **Staff** (ward officer, contractor, NGO, admin) sign in at `/sign-in` with email and password, or
+  Google if the admin added that email. The role and organisation come from the account, so a
+  contractor account only sees its own company's work orders. Sign out from the avatar menu before
+  switching to another role.
+- **Language and theme:** the globe button switches Bangla ↔ English (Bangla is the default), the moon
+  button switches light ↔ dark. Both are remembered.
 - **Laptop shortcuts.**
   - Citizen: **Use a demo location in the pilot area instead** offers 4 real Dhanmondi spots.
     Demo reports skip the 30-minute photo-age check and are stored as location source `demo`.
@@ -61,13 +64,36 @@ pnpm smoke:ai photo.jpg       # also runs the Gemini photo analysis (uses 1 quot
 Expected GPS accuracy: phone outdoors ±5–15 m. A Mac has no GPS chip, so it estimates from Wi-Fi
 (±50–200 m). The camera button works on both links.
 
-## 4. Test scenarios
+## 4. Acceptance criteria and test scenarios
 
-Tick them off in your copy. **AC** = acceptance criterion in the requirements.
+CivicTrust is accepted when a reviewer can do each of these. Every AI result shown must be live;
+hard-coded output must never be presented as live AI output.
+
+| AC | A reviewer can… | Scenarios |
+|---|---|---|
+| AC1 | Choose Bangla and submit a real civic-problem photo | A1–A2b |
+| AC2 | See the live AI type, confidence, severity parts and the Bangla/English reason | A1 |
+| AC3 | Submit a nearby duplicate and see it linked to the existing issue | A6 |
+| AC4 | Find the issue in the officer queue and on the map | B1, G5 |
+| AC5 | Correct an AI result with a reason and see the audit entry | B2 |
+| AC6 | Assign a contractor with cost, deadline and policy reference | B3 |
+| AC7 | Submit an invalid repair photo and see it rejected with payment withheld | C1 |
+| AC8 | Submit a valid repair photo and see it verified and payment eligible | C2–C4 |
+| AC9 | Confirm or dispute the repair as the citizen who reported it | D1 |
+| AC10 | See the resulting status and contractor outcome publicly | E1–E3 |
+| AC11 | Sign in as a citizen (Google) and as each staff role; staff pages refuse other accounts | G1, F4 |
+| AC12 | Manage staff accounts and organisations as an admin | G2 |
+| AC13 | Rate a confirmed repair and see it on the public scorecard | G3 |
+| AC14 | Report with no connection and have it sent later | G4 |
+| AC15 | See repeat-failure and other flags on the accountability graph | G6 |
+| AC16 | Publish only blurred, officer-approved photos in the public gallery | G7 |
+| AC17 | Read GeoReport v2 services and requests in authenticated JSON and XML | G8 |
+
+Tick the scenarios off in your copy.
 
 ### A. Citizen report (AC1–AC3)
 
-- [ ] **A1 Report from a laptop.** Citizen → **Take photo** (pick a real pothole or garbage photo)
+- [ ] **A1 Report from a laptop.** Citizen (signed in with Google) → **Take photo** (pick a real pothole or garbage photo)
   → tick the demo location, choose *Road 16* → **Send report**.
   - Before sending: map with a pin, and below it the place name: road, area and city, then the
     nearest school or hospital, e.g. *Road 16 · Bashbari, Lalmatia, Dhaka Metropolitan · near
@@ -114,7 +140,7 @@ Tick them off in your copy. **AC** = acceptance criterion in the requirements.
 - [ ] **B2 Correct the AI.** **Correct the AI** → change the visual severity, type or score, write a
   reason → **Save correction**.
   - The score breakdown updates.
-  - The Audit tab shows `ai_override` by Demo Ward Officer.
+  - The Audit tab shows `ai_override` under the officer's name.
   - Saving without a reason → *Write a reason (at least 3 characters).*
   - A later duplicate report keeps the officer's score.
 - [ ] **B3 Assign.** **Assign the repair** → *Demo Contractor A*, agreed cost → **Create work order**.
@@ -124,7 +150,7 @@ Tick them off in your copy. **AC** = acceptance criterion in the requirements.
 - [ ] **B4 History.** Open any issue → **History (N)** at the bottom lists every step, oldest first:
   report, AI assessment, corrections with their reason, assignment, repair photos, reviews,
   citizen answers, payment. Bangla labels in Bangla mode.
-- [ ] **B5 NGO offer.** NGO / volunteers → **Viewing as** *Demo Volunteer Group* → on an open
+- [ ] **B5 NGO offer.** Signed in with an NGO account → on an open
   garbage, drain or waterlogging issue press **We can help** → *Offer sent. The ward officer
   decides.* Then Ward officer → that issue → **Offers to help** lists the group; assign it to
   them with **Assign to → NGO / volunteers**. Once assigned, no new offers are accepted.
@@ -142,8 +168,8 @@ Tick them off in your copy. **AC** = acceptance criterion in the requirements.
 
 ### C. Contractor repair and payment (AC7, AC8)
 
-- [ ] **C1 Rejected repair (laptop).** Contractor → **Viewing as** *Demo Contractor A* → open the
-  work order → **Take the after-photo** → leave the work-site box unticked →
+- [ ] **C1 Rejected repair (laptop).** Signed in with a contractor account of *Demo Contractor A* →
+  open the work order → **Start work** (the stepper shows *Work started*, the issue becomes In progress) → **Take the after-photo** → leave the work-site box unticked →
   **Submit for AI verification**.
   - Expected: *Verification result: Rejected* with *The repair photo is N metres from the issue;
     the limit is 15 metres.*, and *Payment withheld*.
@@ -174,9 +200,9 @@ Tick them off in your copy. **AC** = acceptance criterion in the requirements.
   - **No, dispute the repair** → Disputed. The work order goes back to the officer, and payment is
     withheld until the officer decides.
 
-  The form only appears when the issue is **Fixed** and you are in the citizen role.
+  The form only appears when the issue is **Fixed** and you are signed in as the citizen who reported it.
 
-### E. Public portal and audit (AC10, FR-11)
+### E. Public portal and audit (AC10)
 
 - [ ] **E1 Public portal.**
   - **Reported problems:** type, road, area (e.g. *Road 16 · Lalmatia*), nearest landmark, and
@@ -190,8 +216,8 @@ Tick them off in your copy. **AC** = acceptance criterion in the requirements.
   after the issue is reassigned.
 - [ ] **E3 Audit page.** *All records verified · N records checked. None has been altered or deleted.*
   Actions read as plain words (*Report submitted*, *Officer corrected the AI*, …).
-  - As officer: a Hash column and real names.
-  - As public or citizen: names show as *Citizen*, comments are hidden, and there is no Hash column.
+  - Signed in as a ward officer: a Hash column and real names.
+  - Public, citizen or other staff: names show as *Citizen*, comments are hidden, and there is no Hash column.
 
 ### F. General
 
@@ -200,7 +226,8 @@ Tick them off in your copy. **AC** = acceptance criterion in the requirements.
   The model card's thresholds and model names match the app (70% to auto-verify, 60% to merge or
   approve, 15 m, 30 minutes).
 - [ ] **F3** Phone-width layout: nothing is cut off and there is no sideways scrolling.
-- [ ] **F4** Open `/officer` while in the citizen role → you are asked to switch role.
+- [ ] **F4** Open `/officer` without a staff account → the staff sign-in card appears with *Ward officer*
+  above the title. Signed in as another staff role → you are told to sign out first.
 - [ ] **F5** Maps survive navigation: open the officer queue (map) and the citizen report form
   (location map), go to another tab and come back. Both maps must show again. Cache Components
   keeps visited pages alive but hidden, and maps that don't handle that come back blank.
@@ -209,6 +236,36 @@ Tick them off in your copy. **AC** = acceptance criterion in the requirements.
     is busy right now. Your report was not saved; please try again in a minute.* The terminal
     shows the reason (e.g. `429 RateLimitError`), and it is counted by `pnpm kpi`.
   - A repair whose location checks pass goes to the officer with *AI verification was unavailable*.
+
+### G. Finals features (AC11–AC17)
+
+- [ ] **G1 Sign-in.**
+  - `/sign-in` on a laptop: the form sits beside the Road 16 photo. On a phone the photo is a strip
+    above the form, with no intro text. EN | বাং in the card switches the language.
+  - The eye button shows and hides the password. A wrong password → *Wrong email or password.*
+  - A Google account that is not a staff account → *This account is not an active CivicTrust staff account.*
+  - Each staff role lands on its own page (`/officer`, `/contractor`, `/ngo`, `/admin`).
+- [ ] **G2 Admin.** `/admin` → add a staff account, change its role or organisation, deactivate it,
+  reset its password. Each change appears in the audit log; the last active admin cannot be removed.
+- [ ] **G3 Contractor rating.** After a repair is approved and the citizen confirms it: on the issue
+  page, within 100 m of the site (phone GPS), give 1–5 stars. 1–2 stars need a reason. A second
+  rating is refused; a contractor account cannot rate. The public scorecard shows the rating.
+- [ ] **G4 Offline report.** On a phone, signed in as a citizen, turn on airplane mode and send a
+  report → it is saved under *Waiting to send*. Turn the connection back on → it is sent
+  automatically. Reports older than 24 hours are removed.
+- [ ] **G5 Map and hotspots.** Officer map: nearby pins group into clusters, and the heatmap layer
+  shows where problems gather.
+- [ ] **G6 Accountability graph.** Officer → **Accountability**: area → issue → work order →
+  contractor or NGO, with flagged parts in red and the four rules (repeat failure, high rejection,
+  paid then disputed, often late).
+- [ ] **G7 Photo privacy and gallery.** A new report photo gets a blurred copy (faces, number
+  plates). Officer → privacy review → approve a fixed issue's before/after pair → it appears in the
+  public gallery. Unapproved photos never appear publicly.
+- [ ] **G8 Open311.** Use a bearer token to read discovery, service definitions, and requests in
+  JSON and XML. Check open and closed statuses, issue ID precedence, the 90-day window,
+  and opt-in extensions. Verify that invalid filters return 400, missing credentials return 401,
+  and write methods return 405. Public responses include only approved blurred photo links.
+  [Open311 guide](Docs/OPEN311_GUIDE.md)
 
 ## 5. Debugging
 
@@ -241,7 +298,8 @@ Tick them off in your copy. **AC** = acceptance criterion in the requirements.
 | Report takes over 20 s | Gemini is under heavy load; the backup models start 5 s apart (`GEMINI_HEDGE_MS`) | Retry later; `/api/health` shows the model order and number of keys |
 | Map shows a pin but no place name, or only the road type | The place-name lookup (OpenStreetMap Nominatim) was slow or unreachable; the form falls back to the pilot road data | Retry; check the terminal for `reverse geocode failed` |
 | Repair always rejected from your desk | You are more than 15 m from the issue (correct) | Test approval on site (C2) |
-| No confirm/dispute buttons | Issue isn't Fixed, or you aren't the citizen role | — |
+| No confirm/dispute buttons | Issue isn't Fixed, or you aren't signed in as the citizen who reported it | — |
+| *This account is not an active CivicTrust staff account* | The email has no staff account, or it was deactivated | An admin adds or reactivates it at `/admin` |
 | *issue already has an active work order* | One active work order per issue (by design) | Review or reject the current one first |
 | supabase-js errors on start | Node 20 | `nvm use` (Node 24) |
 
@@ -265,6 +323,12 @@ select * from contractor_scorecards();
 | Area | Files |
 |---|---|
 | Screens | `src/app/<role>/page.tsx` |
+| Sign-in, roles and permissions | `src/lib/auth/`, `src/lib/session.ts`, `src/components/auth/` |
+| Staff accounts and organisations | `src/lib/admin.ts`, `scripts/staff.ts` |
+| Photo privacy (blur, publication gate) | `src/lib/privacy.ts`, `src/lib/privacy-rules.ts` (+ tests), `ml-service/` |
+| Contractor ratings | `src/lib/ratings.ts`, `src/lib/rating-math.ts` (+ tests) |
+| Accountability flags | `src/lib/accountability.ts`, `src/lib/accountability-rules.ts` (+ tests) |
+| Offline report queue | `src/lib/offline-queue.ts`, `src/lib/offline-report-rules.ts` (+ tests) |
 | Server actions per role | `src/app/<role>/actions.ts`, documented in `BACKEND_CONTRACT.md` |
 | Citizen report pipeline | `src/lib/reports.ts` |
 | Officer, contractor, feedback, payment | `src/lib/workflow.ts` |
@@ -299,8 +363,9 @@ delete from issues where id = <ID>;   -- also removes its reports, work orders, 
 
 ### Operating notes
 
-1. **Deployments** come from the account owner's commits (Vercel Hobby plan with a private repo):
-   other members' pushes show *Deployment was blocked* until the owner redeploys. When Vercel's
+1. **Deployments:** the main site (civictrust-eight) is deployed from a working copy with the team's
+   deploy script; the backup (civic-trust-siuu) deploys from the account owner's commits on `main`
+   (Vercel Hobby plan), so other members' pushes show *Deployment was blocked* until the owner redeploys. When Vercel's
    build cannot download the Google font, deploying a local build with the CLI works.
 2. **Gemini key pool:** calls are spread over keys from different projects, with backup models
    (see `web/README.md`), which absorbs per-key quotas and *high demand* spikes. A paid key raises
@@ -322,10 +387,10 @@ delete from issues where id = <ID>;   -- also removes its reports, work orders, 
 ### On the roadmap
 
 - Official ward boundaries: OpenStreetMap areas are used until then.
-- Face and number-plate blurring: the AI already flags such photos, and photos are never shown publicly.
+- YOLOX road-damage model: code is done; train it, report mAP@0.5 and keep shadow mode until it is checked on Dhaka photos.
+- Blurring check on 20–30 real Dhaka photos before release.
 - Field KPIs: `/impact` computes them live today; the city pilot adds real-use data
   (see `Docs/KPI_SUMMARY.md`).
-- Contractor sign-in: **Viewing as** stands in for it, like the role switcher.
 
 ## 7. Reporting a bug
 

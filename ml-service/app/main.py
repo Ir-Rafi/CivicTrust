@@ -10,14 +10,20 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import os
 import time
 from pathlib import Path
 from typing import Literal
 
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", "16000000")
+
 import cv2
 import numpy as np
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, HTTPException
+from starlette.datastructures import Headers
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 from open_image_models import create_detector
 from open_image_models.detection.core.base import ObjectDetector
 from pydantic import BaseModel, Field
@@ -40,8 +46,47 @@ ROAD_DAMAGE_CONF_THRESHOLD = float(os.getenv("ROAD_DAMAGE_CONF_THRESHOLD", "0.20
 ROAD_DAMAGE_NMS_THRESHOLD = float(os.getenv("ROAD_DAMAGE_NMS_THRESHOLD", "0.45"))
 BOX_PADDING_RATIO = float(os.getenv("BOX_PADDING_RATIO", "0.14"))
 ML_SERVICE_TOKEN = os.getenv("ML_SERVICE_TOKEN", "").strip()
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
+MAX_IMAGE_BASE64 = 4 * ((MAX_IMAGE_BYTES + 2) // 3)
+MAX_INFERENCE_BODY = MAX_IMAGE_BASE64 + 1024
+
+
+class InferenceRequestGuard:
+    """Authenticate before parsing JSON and bound the actual body size."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] != "POST":
+            await self.app(scope, receive, send)
+            return
+
+        if not ML_SERVICE_TOKEN:
+            await JSONResponse({"detail": "Inference authorization is not configured"}, status_code=503)(scope, receive, send)
+            return
+        authorization = Headers(scope=scope).get("authorization", "")
+        if not hmac.compare_digest(authorization.encode("utf-8"), f"Bearer {ML_SERVICE_TOKEN}".encode("utf-8")):
+            await JSONResponse(
+                {"detail": "Unauthorized"}, status_code=401, headers={"WWW-Authenticate": "Bearer"}
+            )(scope, receive, send)
+            return
+
+        received_bytes = 0
+
+        async def bounded_receive():
+            nonlocal received_bytes
+            message = await receive()
+            if message["type"] == "http.request":
+                received_bytes += len(message.get("body", b""))
+                if received_bytes > MAX_INFERENCE_BODY:
+                    raise HTTPException(status_code=413, detail="Inference request is too large")
+            return message
+
+        await self.app(scope, bounded_receive, send)
 
 app = FastAPI(title="CivicTrust ML Service", version="0.3.0")
+app.add_middleware(InferenceRequestGuard)
 
 _plate_detector: ObjectDetector | None = None
 _road_damage_detector: YoloxRoadDamageDetector | None = None
@@ -81,8 +126,8 @@ def _get_road_damage_detector() -> YoloxRoadDamageDetector | None:
     return _road_damage_detector
 
 
-class BlurRequest(BaseModel):
-    image_base64: str = Field(..., min_length=1)
+class InferenceRequest(BaseModel):
+    image_base64: str = Field(..., min_length=1, max_length=MAX_IMAGE_BASE64)
     mime_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
 
 
@@ -101,11 +146,6 @@ class BlurResponse(BaseModel):
     boxes: list[PrivacyBox]
 
 
-class RoadDamageRequest(BaseModel):
-    image_base64: str = Field(..., min_length=1)
-    mime_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
-
-
 class RoadDamageDetection(BaseModel):
     class_name: Literal["road_crack", "pothole"]
     bbox: tuple[float, float, float, float]
@@ -122,11 +162,16 @@ class RoadDamageResponse(BaseModel):
     error: str | None = None
 
 
-def _check_auth(authorization: str | None) -> None:
-    if not ML_SERVICE_TOKEN:
-        return
-    if not authorization or authorization != f"Bearer {ML_SERVICE_TOKEN}":
-        raise HTTPException(status_code=401, detail="unauthorized")
+def _decode_image(raw_bytes: bytes) -> np.ndarray:
+    if len(raw_bytes) > MAX_IMAGE_BYTES:
+        raise ValueError("image exceeds the 4 MiB limit")
+    try:
+        img = cv2.imdecode(np.frombuffer(raw_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
+    except cv2.error as e:
+        raise ValueError("could not decode image within the supported pixel limit") from e
+    if img is None:
+        raise ValueError("could not decode image")
+    return img
 
 
 def _detect_faces_yunet(img: np.ndarray) -> tuple[list[PrivacyBox], bool]:
@@ -199,10 +244,7 @@ def blur_image_regions(img: np.ndarray, boxes: list[PrivacyBox]) -> np.ndarray:
 
 
 def process_image_bytes(raw_bytes: bytes) -> tuple[bytes, list[PrivacyBox], bool, str]:
-    arr = np.frombuffer(raw_bytes, dtype=np.uint8)
-    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-    if img is None:
-        raise ValueError("could not decode image")
+    img = _decode_image(raw_bytes)
 
     face_boxes, face_missing = _detect_faces_yunet(img)
     plate_boxes, plate_missing = _detect_plates_yolov9(img)
@@ -235,8 +277,7 @@ def health():
 
 
 @app.post("/v1/privacy/blur", response_model=BlurResponse)
-def privacy_blur(req: BlurRequest, authorization: str | None = Header(default=None)):
-    _check_auth(authorization)
+def privacy_blur(req: InferenceRequest):
     started = time.perf_counter()
     try:
         raw_bytes = base64.b64decode(req.image_base64, validate=True)
@@ -255,8 +296,7 @@ def privacy_blur(req: BlurRequest, authorization: str | None = Header(default=No
 
 
 @app.post("/v1/road-damage/detect", response_model=RoadDamageResponse)
-def road_damage_detect(req: RoadDamageRequest, authorization: str | None = Header(default=None)):
-    _check_auth(authorization)
+def road_damage_detect(req: InferenceRequest):
     started = time.perf_counter()
     detector = _get_road_damage_detector()
     if detector is None:
@@ -271,10 +311,7 @@ def road_damage_detect(req: RoadDamageRequest, authorization: str | None = Heade
 
     try:
         raw_bytes = base64.b64decode(req.image_base64, validate=True)
-        arr = np.frombuffer(raw_bytes, dtype=np.uint8)
-        img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-        if img is None:
-            raise ValueError("could not decode image")
+        img = _decode_image(raw_bytes)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 

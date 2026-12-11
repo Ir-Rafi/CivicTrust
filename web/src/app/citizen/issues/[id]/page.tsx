@@ -7,7 +7,7 @@ import { RatingCard } from "@/components/citizen/rating-card";
 import { SeverityBadge, SeverityBreakdown } from "@/components/issues/severity-breakdown";
 import { StatusTimeline } from "@/components/issues/status-timeline";
 import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
-import { getApprovedRepair } from "@/lib/dashboard";
+import { getPublicApprovedRepair } from "@/lib/dashboard";
 import { dateTime, statusTone } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
 import { getIssue, type IssueDetail } from "@/lib/issues";
@@ -65,9 +65,9 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
 
       <div className="asymmetric-grid">
         <div className="card stack">
-          {issue.photoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
-            <img src={issue.photoUrl} alt={t.issueType[issue.issue_type]} decoding="async" className="photo" style={{ maxHeight: 420 }} />
+          {issue.displayPhotoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL for the approved blurred copy
+            <img src={issue.displayPhotoUrl} alt={t.issueType[issue.issue_type]} decoding="async" className="photo" style={{ maxHeight: 420 }} />
           )}
           <p className="label-small">
             {t.issue.reportedAt}: {dateTime(issue.created_at, lang)} · {t.issue.reports}: {num(issue.report_count, lang)}
@@ -166,7 +166,7 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
 
 async function RepairEvidence({ issue, lang, canGiveFeedback }: { issue: IssueDetail; lang: Lang; canGiveFeedback: boolean }) {
   const t = dict(lang);
-  const repair = await getApprovedRepair(issue.id);
+  const repair = await getPublicApprovedRepair(issue.id);
   const proof = repair?.proof;
   return (
     <div className="stack" style={{ gap: 12 }}>
@@ -174,9 +174,9 @@ async function RepairEvidence({ issue, lang, canGiveFeedback }: { issue: IssueDe
       {proof && (
         <div className="photo-pair">
           <figure>
-            {issue.photoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element -- signed URL
-              <img src={issue.photoUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
+            {issue.displayPhotoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- signed URL for the approved blurred copy
+              <img src={issue.displayPhotoUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
             )}
             <figcaption className="label-small" style={{ marginTop: 4 }}>
               {t.common.before}
@@ -184,7 +184,7 @@ async function RepairEvidence({ issue, lang, canGiveFeedback }: { issue: IssueDe
           </figure>
           <figure>
             {proof.photoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element -- signed URL
+              // eslint-disable-next-line @next/next/no-img-element -- signed URL for the approved blurred copy
               <img src={proof.photoUrl} alt="" loading="lazy" decoding="async" className="photo" style={{ aspectRatio: "4 / 3" }} />
             )}
             <figcaption className="label-small" style={{ marginTop: 4 }}>
