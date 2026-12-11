@@ -1,13 +1,14 @@
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { Banknote, ClipboardList, Flag, ShieldAlert, ShieldCheck, Wrench } from "lucide-react";
 import { Suspense } from "react";
 import { RecheckAuditButton } from "@/components/audit/recheck-button";
 import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
 import { isOfficer } from "@/lib/auth/permissions";
 import { getStaff } from "@/lib/auth/server";
 import { cachedAuditChainStatus, cachedAuditEntries, cachedPublicAuditActivity } from "@/lib/cached-reads";
-import { dateTime } from "@/lib/format";
+import { dateOnly, dateTime } from "@/lib/format";
 import { dict, fill, num, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/session";
+import "./audit.css";
 
 const ROLE_TONE: Record<string, string> = {
   officer: "primary",
@@ -30,7 +31,7 @@ async function AuditView() {
   const lang = await getLang();
   const t = dict(lang);
   return (
-    <div className="stack" style={{ gap: 24 }}>
+    <div className="stack audit-page">
       <section>
         <h1 className="headline-medium">{t.auditPage.title}</h1>
         <p className="body-medium" style={{ maxWidth: 720, marginTop: 6 }}>
@@ -128,21 +129,61 @@ async function Entries({ lang }: { lang: Lang }) {
 async function PublicActivity({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const entries = await cachedPublicAuditActivity();
+  const days = new Map<string, typeof entries>();
+  const time = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "bn-BD", {
+    timeStyle: "short",
+    timeZone: "Asia/Dhaka",
+  });
+  for (const entry of entries) {
+    const day = dateOnly(entry.created_at, lang);
+    const group = days.get(day);
+    if (group) group.push(entry);
+    else days.set(day, [entry]);
+  }
   return (
     <section className="card">
       <h2 className="headline-small">{t.auditPage.recent}</h2>
-      {entries.length === 0 ? (
+      {days.size === 0 ? (
         <p className="body-medium mt-3">{t.auditPage.empty}</p>
       ) : (
-        <ol className="mt-3 divide-y divide-[var(--md-outline-variant)]">
-          {entries.map((entry) => (
-            <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
-              <span className="body-medium">{t.auditActions[entry.action]}</span>
-              <time className="label-small" dateTime={entry.created_at}>{dateTime(entry.created_at, lang)}</time>
-            </li>
+        <div className="audit-days">
+          {Array.from(days, ([day, group]) => (
+            <section key={day} className="audit-day">
+              <h3 className="audit-date">{day}</h3>
+              <ol className="audit-timeline" role="list">
+                {group.map((entry) => {
+                  const kind = activityKind(entry.action);
+                  const Icon = ACTIVITY_ICON[kind];
+                  return (
+                    <li key={entry.id} className="audit-event">
+                      <span className="audit-icon" data-kind={kind} aria-hidden="true"><Icon size={16} /></span>
+                      <div className="audit-event-text">
+                        <span>{t.auditActions[entry.action]}</span>
+                        <time className="label-small" dateTime={entry.created_at}>{time.format(new Date(entry.created_at))}</time>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
           ))}
-        </ol>
+        </div>
       )}
     </section>
   );
+}
+
+const ACTIVITY_ICON = { report: ClipboardList, repair: Wrench, attention: Flag, payment: Banknote };
+
+function activityKind(action: string): keyof typeof ACTIVITY_ICON {
+  switch (action) {
+    case "payment_released": return "payment";
+    case "repair_disputed":
+    case "work_order_cancelled":
+    case "work_order_overdue": return "attention";
+    case "report_submitted":
+    case "report_merged":
+    case "ai_override": return "report";
+    default: return "repair";
+  }
 }
