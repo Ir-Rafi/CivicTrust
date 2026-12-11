@@ -20,6 +20,7 @@ const ISSUE_ICON: Record<IssueType, LucideIcon> = {
   waterlogging: Droplets,
   other: MapPin,
 };
+const HOME_EXAMPLE_TYPES: IssueType[] = ["pothole", "garbage", "open_drain"];
 
 export default function Home() {
   return (
@@ -36,10 +37,6 @@ async function HomeView() {
     <div className="home">
       <section className="home-hero">
         <div className="home-hero-copy">
-          <p className="home-chip rise">
-            <span className="hero-chip-dot" aria-hidden />
-            {t.home.chip}
-          </p>
           <h1 className="display-large rise rise-1">
             {t.home.heroA} <span className="home-accent">{t.home.heroB}</span>
           </h1>
@@ -52,34 +49,47 @@ async function HomeView() {
               {t.home.ctaTrack} <ArrowRight size={18} aria-hidden />
             </RoleLink>
           </div>
+          <p className="home-hero-credit">
+            Photo:{" "}
+            <a
+              href="https://commons.wikimedia.org/wiki/File:July_Dhaka_Road_2024_view_open.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              July Dhaka Road 2024 view open
+            </a>{" "}
+            by Aashaa · CC BY-SA 4.0
+          </p>
         </div>
-        <Suspense fallback={<div className="home-phone" aria-hidden />}>
-          <LatestReportPhone lang={lang} />
-        </Suspense>
       </section>
 
       <Suspense fallback={<CardSkeleton height={120} />}>
         <LiveTiles lang={lang} />
       </Suspense>
 
-      <section className="home-map card rise rise-2">
-        <div className="home-map-head">
-          <div>
-            <h2 className="headline-small">{t.home.mapTitle}</h2>
-            <p className="label-small" style={{ maxWidth: 560 }}>{t.home.mapNote}</p>
+      <div className="home-live-grid">
+        <section className="home-map card rise rise-2" data-ui="density-map">
+          <div className="home-map-head">
+            <div>
+              <h2 className="headline-small">{t.home.mapTitle}</h2>
+              <p className="label-small" style={{ maxWidth: 560 }}>{t.home.mapNote}</p>
+            </div>
+            <div className="home-legend label-small" aria-label={t.home.mapLegend}>
+              <span><i style={{ background: "#f25f4c" }} /> 8–10</span>
+              <span><i style={{ background: "#f2a93b" }} /> 5–7</span>
+              <span><i style={{ background: "#1f9d55" }} /> 1–4</span>
+            </div>
           </div>
-          <div className="home-legend label-small" aria-label={t.home.mapLegend}>
-            <span><i style={{ background: "#f25f4c" }} /> 8–10</span>
-            <span><i style={{ background: "#f2a93b" }} /> 5–7</span>
-            <span><i style={{ background: "#1f9d55" }} /> 1–4</span>
+          <div className="home-map-frame">
+            <Suspense fallback={<div className="skeleton" style={{ height: "100%" }} />}>
+              <MapCells lang={lang} reportsLabel={t.home.mapReports} />
+            </Suspense>
           </div>
-        </div>
-        <div className="home-map-frame">
-          <Suspense fallback={<div className="skeleton" style={{ height: "100%" }} />}>
-            <MapCells lang={lang} reportsLabel={t.home.mapReports} />
-          </Suspense>
-        </div>
-      </section>
+        </section>
+        <Suspense fallback={<CardSkeleton height={420} />}>
+          <LatestReportCard lang={lang} />
+        </Suspense>
+      </div>
 
       <section className="home-steps">
         <h2 className="headline-small">{t.home.stepsTitle}</h2>
@@ -92,6 +102,36 @@ async function HomeView() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="home-examples">
+        <h2 className="headline-small">{t.home.examplesTitle}</h2>
+        <div className="home-example-grid">
+          {HOME_EXAMPLE_TYPES.map((issue, index) => {
+            const photo = EXAMPLE_PHOTOS[issue];
+            if (!photo) return null;
+            return (
+              <figure key={issue} className={`home-example rise rise-${index + 1}`}>
+                <div className="home-example-image">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- bundled, credited issue examples */}
+                  <img src={photo.src} alt={t.issueType[issue]} loading="lazy" decoding="async" />
+                </div>
+                <figcaption>
+                  <strong>{t.issueType[issue]}</strong>
+                  <span>
+                    {photo.sourceUrl ? (
+                      <a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        {photo.credit}{photo.licence ? ` · ${photo.licence}` : ""}
+                      </a>
+                    ) : (
+                      `${photo.credit}${photo.licence ? ` · ${photo.licence}` : ""}`
+                    )}
+                  </span>
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
       </section>
 
       <section>
@@ -118,8 +158,8 @@ async function HomeView() {
   );
 }
 
-/** The newest real report, shown on a phone: what a citizen sees after sending one. */
-async function LatestReportPhone({ lang }: { lang: Lang }) {
+/** The newest real report, shown as a compact public preview. */
+async function LatestReportCard({ lang }: { lang: Lang }) {
   const t = dict(lang);
   const r = await cachedLatestReport();
   if (!r) return null;
@@ -132,22 +172,22 @@ async function LatestReportPhone({ lang }: { lang: Lang }) {
   const example = ownPhoto ? null : EXAMPLE_PHOTOS[r.issue_type];
   const photo = ownPhoto ?? example?.src ?? null;
   return (
-    <div className="home-phone rise rise-2" aria-label={t.home.latest}>
-      <div className="home-phone-screen">
-        <div className="eyebrow">{t.home.latest} · #CT-{r.id}</div>
-        <div className={`home-phone-photo ${tone}`}>
+    <article className="home-latest-report rise rise-2" aria-label={t.home.latest} data-ui="latest-report">
+      <div className="home-latest-content">
+        <div className="label-small">{t.home.latest} · #CT-{r.id}</div>
+        <div className={`home-latest-photo ${tone}`}>
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed URL or small static example
             <img src={photo} alt={example ? t.home.examplePhoto : t.issueType[r.issue_type]} loading="lazy" decoding="async" />
           ) : (
             <Icon size={44} aria-hidden />
           )}
-          <span className="home-phone-score display-font">
+          <span className="home-latest-score display-font">
             {num(r.severity, lang)}/{num(10, lang)}
           </span>
         </div>
         {example && (
-          <p className="home-phone-credit">
+          <p className="home-latest-credit">
             {t.home.examplePhoto} ·{" "}
             {example.sourceUrl ? (
               <a href={example.sourceUrl} target="_blank" rel="noopener noreferrer">
@@ -165,12 +205,12 @@ async function LatestReportPhone({ lang }: { lang: Lang }) {
             {[r.road_name, area].filter(Boolean).join(" · ")}
           </span>
         </div>
-        {reason && <p className="home-phone-reason">{reason}</p>}
-        <div className="home-phone-ok">
+        {reason && <p className="home-latest-reason">{reason}</p>}
+        <div className="home-latest-status">
           <CheckCircle2 size={16} aria-hidden /> {t.home.sent}
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 

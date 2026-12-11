@@ -1,8 +1,8 @@
 import type { IssueType } from "@/lib/ai/schemas";
 
 /**
- * Example photos for the home page's "latest report" card, shown only while that report has no
- * officer-approved public photo. Always labelled as an example with its credit, never as the report's photo.
+ * Bundled, credited photos for the home-page issue examples and as a labelled fallback in the
+ * latest-report card when no officer-approved public photo is available.
  * Files live in public/examples/ (cropped and resized from the source; CC BY-SA adaptations stay CC BY-SA).
  */
 export type ExamplePhoto = { src: string; credit: string; licence: string; sourceUrl: string | null };
