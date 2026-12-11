@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 
 /** Light/dark toggle. No login by design, so the choice is a plain cookie (ct_theme) set in the
  *  browser and applied before paint by the inline script in the root layout. When unset the theme
@@ -37,6 +38,22 @@ function setTheme(next: Theme) {
   for (const l of listeners) l();
 }
 
+function toggleTheme() {
+  const root = document.documentElement;
+  if (root.classList.contains("theme-transition")) return;
+
+  const next = getSnapshot() === "dark" ? "light" : "dark";
+  if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setTheme(next);
+    return;
+  }
+
+  root.classList.add("theme-transition");
+  const transition = document.startViewTransition(() => flushSync(() => setTheme(next)));
+  const clear = () => root.classList.remove("theme-transition");
+  void transition.finished.then(clear, clear);
+}
+
 export function ThemeToggle({ label }: { label: string }) {
   const theme = useSyncExternalStore<Theme | null>(subscribe, getSnapshot, () => null);
   const isDark = theme === "dark";
@@ -44,7 +61,7 @@ export function ThemeToggle({ label }: { label: string }) {
     <button
       type="button"
       className="theme-toggle-btn"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      onClick={toggleTheme}
       aria-label={label}
       aria-pressed={isDark}
     >

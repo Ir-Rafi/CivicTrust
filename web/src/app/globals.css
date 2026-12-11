@@ -191,6 +191,17 @@ body {
 }
 
 /* ---------------- Typography ---------------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-transition::view-transition-group(root) {
+    animation-duration: 240ms;
+    animation-timing-function: ease-in-out;
+  }
+
+  :root.theme-transition::view-transition {
+    pointer-events: none;
+  }
+}
+
 .display-large,
 .headline-medium,
 .headline-small,
