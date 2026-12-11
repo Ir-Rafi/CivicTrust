@@ -2098,6 +2098,21 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   color: color-mix(in srgb, var(--md-on-surface) 55%, transparent);
   background: repeating-linear-gradient(135deg, var(--md-surface-container) 0 10px, var(--md-surface-container-high) 10px 20px);
 }
+.home-phone-photo { overflow: hidden; }
+.home-phone-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home-phone-credit {
+  margin-top: -6px;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--md-on-surface-variant);
+}
+.home-phone-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .home-phone-photo.hot { color: var(--coral); }
 .home-phone-photo.warm { color: #c98a12; }
 .home-phone-photo.calm { color: var(--brand-green); }

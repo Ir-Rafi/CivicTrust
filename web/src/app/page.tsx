@@ -5,8 +5,10 @@ import { RoleLink } from "@/components/role-link";
 import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
 import type { IssueType } from "@/lib/ai/schemas";
 import { cachedDensityCells, cachedIssueTotals, cachedLatestReport, cachedPaymentSummary } from "@/lib/cached-reads";
+import { EXAMPLE_PHOTOS } from "@/lib/example-photos";
 import { taka } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
+import { signedPublicDisplayUrl } from "@/lib/privacy";
 import { ROLES } from "@/lib/roles";
 import { getLang } from "@/lib/session";
 
@@ -125,16 +127,38 @@ async function LatestReportPhone({ lang }: { lang: Lang }) {
   const tone = r.severity >= 8 ? "hot" : r.severity >= 5 ? "warm" : "calm";
   const reason = lang === "bn" ? (r.ai_reason_bn ?? r.ai_reason_en) : r.ai_reason_en;
   const area = lang === "bn" ? (r.area_bn ?? r.area_en) : r.area_en;
+  // The report's own photo only when its blurred copy is approved for the public; otherwise a labelled example.
+  const ownPhoto = r.reports[0] ? await signedPublicDisplayUrl(r.reports[0]) : null;
+  const example = ownPhoto ? null : EXAMPLE_PHOTOS[r.issue_type];
+  const photo = ownPhoto ?? example?.src ?? null;
   return (
     <div className="home-phone rise rise-2" aria-label={t.home.latest}>
       <div className="home-phone-screen">
         <div className="eyebrow">{t.home.latest} · #CT-{r.id}</div>
         <div className={`home-phone-photo ${tone}`}>
-          <Icon size={44} aria-hidden />
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- signed URL or small static example
+            <img src={photo} alt={example ? t.home.examplePhoto : t.issueType[r.issue_type]} loading="lazy" decoding="async" />
+          ) : (
+            <Icon size={44} aria-hidden />
+          )}
           <span className="home-phone-score display-font">
             {num(r.severity, lang)}/{num(10, lang)}
           </span>
         </div>
+        {example && (
+          <p className="home-phone-credit">
+            {t.home.examplePhoto} ·{" "}
+            {example.sourceUrl ? (
+              <a href={example.sourceUrl} target="_blank" rel="noopener noreferrer">
+                {example.credit}
+                {example.licence ? ` · ${example.licence}` : ""}
+              </a>
+            ) : (
+              example.credit
+            )}
+          </p>
+        )}
         <div className="title-medium" style={{ lineHeight: 1.25 }}>
           {t.issueType[r.issue_type]}
           <span className="label-small" style={{ display: "block", fontWeight: 400 }}>

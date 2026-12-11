@@ -15,6 +15,7 @@ import { listHotspots } from "@/lib/hotspots";
 import { densityCells } from "@/lib/public-density";
 import { computeKpis } from "@/lib/kpi";
 import { listPrivacyReviewQueue, listPublicRepairGallery } from "@/lib/privacy";
+import type { PhotoPrivacyRecord } from "@/lib/privacy-rules";
 import { listPublicIssues, listPublicLog } from "@/lib/public-log";
 import { db } from "@/lib/supabase/server";
 import { listAuditEntries, listContractorScorecards, listWardStats, verifyAuditChain } from "@/lib/workflow";
@@ -198,13 +199,18 @@ export async function cachedLatestReport() {
   cacheTag(TAGS.issues);
   const { data, error } = await db()
     .from("issues")
-    .select("id, issue_type, severity, road_name, area_en, area_bn, ai_reason_en, ai_reason_bn, created_at")
+    .select(
+      "id, issue_type, severity, road_name, area_en, area_bn, ai_reason_en, ai_reason_bn, created_at, reports(photo_path, display_photo_path, privacy_status, public_approved)",
+    )
     .neq("status", "rejected")
     .order("created_at", { ascending: false })
+    .order("created_at", { referencedTable: "reports", ascending: true })
     .limit(1)
+    .limit(1, { referencedTable: "reports" })
     .maybeSingle();
   if (error) throw new Error(`latest report: ${error.message}`);
   return data as {
+    reports: PhotoPrivacyRecord[];
     id: number;
     issue_type: IssueType;
     severity: number;
