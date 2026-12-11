@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/intent-link";
 import { dict, type Lang } from "@/lib/i18n";
 
 const pages = [
@@ -15,9 +15,9 @@ export function ProjectDocNav({ current, lang }: { current: (typeof pages)[numbe
   return (
     <nav className="project-doc-nav" aria-label={lang === "en" ? "Project documentation" : "প্রকল্পের নথি"}>
       {pages.map(({ href, label }) => (
-        <Link key={href} href={href} prefetch={false} aria-current={href === current ? "page" : undefined}>
+        <IntentLink key={href} href={href} aria-current={href === current ? "page" : undefined}>
           {labels[label]}
-        </Link>
+        </IntentLink>
       ))}
     </nav>
   );
