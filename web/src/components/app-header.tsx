@@ -22,13 +22,12 @@ function Brand({ name }: { name: string }) {
 
 async function ProfileSlot({ lang }: { lang: Lang }) {
   const [account, staff] = await Promise.all([getAccount(), getStaff()]);
-  if (!account) return null;
   const organisation = staff ? await getStaffOrganisation() : null;
   const t = dict(lang);
   return (
     <ProfileMenu
       account={
-        {
+        account && {
           name: staff?.name ?? account.name,
           email: account.email,
           role: staff ? t.admin.roleNames[staff.role] : t.roles.citizen,
@@ -38,9 +37,14 @@ async function ProfileSlot({ lang }: { lang: Lang }) {
       links={
         staff
           ? [{ href: STAFF_HOME[staff.role], label: t.admin.roleNames[staff.role] }]
-          : [{ href: "/citizen", label: t.citizen.myReports }]
+          : account
+            ? [{ href: "/citizen", label: t.citizen.myReports }]
+            : [
+                { href: "/citizen", label: t.auth.citizenLink },
+                { href: "/sign-in", label: t.auth.staffLink },
+              ]
       }
-      labels={{ menu: t.auth.account, signOut: t.auth.signOut, signedInAs: t.auth.signedInAs }}
+      labels={{ menu: t.auth.account, signIn: t.auth.signIn, signOut: t.auth.signOut, signedInAs: t.auth.signedInAs }}
     />
   );
 }
@@ -112,6 +116,9 @@ export async function AppFooter() {
             </li>
             <li>
               <Link href="/audit">{t.nav.audit}</Link>
+            </li>
+            <li>
+              <Link href="/sign-in">{t.auth.staffLink}</Link>
             </li>
           </ul>
         </div>

@@ -347,7 +347,7 @@ body {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   background: var(--md-surface-container-low);
-  border: 1px solid rgba(121, 116, 126, 0.12);
+  border: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 12%, transparent);
   border-radius: var(--radius-l);
   margin-bottom: 8px;
 }
@@ -356,7 +356,7 @@ body {
   min-width: 0;
 }
 .figure-strip > div + div {
-  border-left: 1px solid rgba(121, 116, 126, 0.14);
+  border-left: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 14%, transparent);
 }
 .figure-label {
   font-size: 0.9375rem;
@@ -392,7 +392,7 @@ body {
     border-left: none;
   }
   .figure-strip > div:nth-child(n + 3) {
-    border-top: 1px solid rgba(121, 116, 126, 0.14);
+    border-top: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 14%, transparent);
   }
   .figure-strip > div:last-child:nth-child(odd) {
     grid-column: 1 / -1;
@@ -518,7 +518,7 @@ body {
   justify-content: center;
   width: 42px;
   height: 42px;
-  border: 1px solid rgba(121, 116, 126, 0.3);
+  border: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 30%, transparent);
   border-radius: var(--radius-s);
   background: transparent;
   color: var(--md-on-surface-variant);
@@ -600,7 +600,7 @@ body {
   width: min(280px, calc(100vw - 32px));
   padding: 8px;
   background: var(--md-surface);
-  border: 1px solid rgba(121, 116, 126, 0.2);
+  border: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 20%, transparent);
   border-radius: var(--radius-m);
   box-shadow: var(--elevation-2);
   z-index: 1100;
@@ -620,6 +620,17 @@ body {
 .profile-role {
   align-self: flex-start;
   margin-top: 4px;
+}
+/* Organisation names can be long: wrap inside the card instead of running past it.
+   (.tag, defined later, sets nowrap; the extra class keeps this rule ahead of it.) */
+.tag.profile-role {
+  max-width: 100%;
+  white-space: normal;
+  align-items: baseline;
+}
+.tag.profile-role::before {
+  flex-shrink: 0;
+  transform: translateY(-1px);
 }
 .profile-item {
   display: block;
@@ -697,7 +708,7 @@ body {
     min-width: 220px;
     padding: 8px;
     background: var(--md-surface);
-    border: 1px solid rgba(121, 116, 126, 0.2);
+    border: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 20%, transparent);
     border-radius: var(--radius-m);
     box-shadow: var(--elevation-2);
     z-index: 1100;
@@ -1076,7 +1087,7 @@ body {
   background: var(--md-surface);
   border-radius: var(--radius-m);
   padding: 20px;
-  border: 1px solid rgba(121, 116, 126, 0.12);
+  border: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 12%, transparent);
 }
 .panel-outline {
   background: var(--md-surface);
@@ -1278,7 +1289,7 @@ textarea.input-filled {
 .table-wrap {
   overflow-x: auto;
   border-radius: var(--radius-m);
-  border: 1px solid rgba(121, 116, 126, 0.12);
+  border: 1px solid color-mix(in srgb, var(--md-on-surface-variant) 12%, transparent);
 }
 .md-table {
   width: 100%;

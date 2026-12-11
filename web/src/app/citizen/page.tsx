@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LoginUnavailable } from "@/components/auth/login-unavailable";
+import { CitizenSignIn } from "@/components/auth/citizen-sign-in";
 import { OfflineQueuePanel } from "@/components/citizen/offline-queue-panel";
 import { ReportForm } from "@/components/citizen/report-form";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
@@ -8,23 +8,32 @@ import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { dateTime, statusTone } from "@/lib/format";
 import { dict, type Lang } from "@/lib/i18n";
 import { listReportsBy } from "@/lib/issues";
+import { googleSignInEnabled } from "@/lib/env";
 import { getSession } from "@/lib/session";
 
 // The report action runs Gemini + Groq (~10 s); leave headroom on serverless platforms.
 export const maxDuration = 60;
 
-export default function CitizenPage() {
+export default function CitizenPage({ searchParams }: PageProps<"/citizen">) {
   return (
     <Suspense fallback={<AsymmetricSkeleton />}>
-      <CitizenHome />
+      <CitizenHome searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function CitizenHome() {
-  const { lang, account } = await getSession();
+async function CitizenHome({ searchParams }: Pick<PageProps<"/citizen">, "searchParams">) {
+  const [{ lang, account }, query] = await Promise.all([getSession(), searchParams]);
   const t = dict(lang);
-  if (!account) return <LoginUnavailable lang={lang} title={t.roles.citizen} />;
+  if (!account) {
+    return (
+      <CitizenSignIn
+        labels={{ title: t.auth.citizenTitle, intro: t.auth.citizenIntro, google: t.auth.citizenGoogle, unavailable: t.auth.citizenUnavailable, errors: t.auth.errors }}
+        enabled={googleSignInEnabled()}
+        initialError={query.error === "google" ? "google" : null}
+      />
+    );
+  }
   return (
     <div className="asymmetric-grid">
       <ReportForm t={{ citizen: t.citizen, errors: t.errors }} lang={lang} accountId={account.userId} />
