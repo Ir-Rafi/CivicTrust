@@ -2482,6 +2482,19 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.home-hero .home-tiles {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.home-hero .home-tile {
+  background: rgba(8, 24, 16, 0.76);
+  color: #fff;
+}
+.home-hero .home-tile span {
+  color: rgba(255, 255, 255, 0.9);
+}
 .home-live-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.8fr);
@@ -2811,10 +2824,15 @@ main > *:nth-child(3) { animation-delay: 100ms; }
 .signin-help a:hover,
 .signin-below a:hover { text-decoration: underline; }
 .signin-below {
+  width: 100%;
+  max-width: 920px;
   font-size: 0.875rem;
   color: var(--md-on-surface-variant);
   text-align: center;
-  padding-inline: 16px;
+  line-height: 1.5;
+  padding: 14px 18px;
+  border-radius: var(--radius-m);
+  background: var(--md-surface-container);
 }
 .signin-citizen-link {
   display: inline-flex;
@@ -2941,6 +2959,7 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   /* Edge to edge on phones: no card frame, the photo strip starts right under the header. */
   .signin-wrap { margin: -24px -24px 0; padding: 0 0 20px; background: none; border-radius: 0; }
   .signin-card { grid-template-columns: 1fr; border: none; border-radius: 0; box-shadow: none; background: none; }
+  .signin-below { width: calc(100% - 32px); }
   .signin-intro-wide { display: none; }
   .signin-photo { order: -1; min-height: 200px; }
   .signin-photo > img { object-position: center 60%; }

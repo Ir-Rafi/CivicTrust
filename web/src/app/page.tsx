@@ -61,11 +61,10 @@ async function HomeView() {
             by Aashaa · CC BY-SA 4.0
           </p>
         </div>
+        <Suspense fallback={<CardSkeleton height={120} />}>
+          <LiveTiles lang={lang} />
+        </Suspense>
       </section>
-
-      <Suspense fallback={<CardSkeleton height={120} />}>
-        <LiveTiles lang={lang} />
-      </Suspense>
 
       <div className="home-live-grid">
         <section className="home-map card rise rise-2" data-ui="density-map">
