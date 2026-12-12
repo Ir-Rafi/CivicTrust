@@ -8,6 +8,18 @@ export function ExpandableWorkflow({ lang, children }: { lang: Lang; children: R
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const en = lang === "en";
+  const src = `/diagrams/civictrust-repair-workflow-${lang}.svg`;
+  const diagram = (
+    <div className="workflow-artwork" tabIndex={0} role="region" aria-label={en ? "Workflow diagram" : "কাজের ধাপের চিত্র"}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- display the original vector artwork */}
+      <img
+        src={src}
+        width={1534}
+        height={435}
+        alt={en ? "Six steps from reporting to publishing a verified repair" : "রিপোর্ট থেকে যাচাই করা মেরামতের তথ্য প্রকাশ পর্যন্ত ছয়টি ধাপ"}
+      />
+    </div>
+  );
 
   return (
     <>
@@ -16,7 +28,7 @@ export function ExpandableWorkflow({ lang, children }: { lang: Lang; children: R
           <Maximize2 size={16} aria-hidden="true" />
           {en ? "Expand diagram" : "ডায়াগ্রাম বড় করে দেখুন"}
         </button>
-        <a className="btn btn-outlined btn-sm" href={`/diagrams/civictrust-repair-workflow-${lang}.svg`} download>
+        <a className="btn btn-outlined btn-sm" href={src} download>
           <Download size={16} aria-hidden="true" />
           {en ? "Download diagram (SVG)" : "ডায়াগ্রাম ডাউনলোড করুন (SVG)"}
         </a>
@@ -25,7 +37,11 @@ export function ExpandableWorkflow({ lang, children }: { lang: Lang; children: R
           {en ? "Download diagram (PNG)" : "ডায়াগ্রাম ডাউনলোড করুন (PNG)"}
         </a>
       </div>
-      {children}
+      {diagram}
+      <details className="workflow-transcript">
+        <summary>{en ? "Read the workflow steps" : "কাজের ধাপগুলো পড়ুন"}</summary>
+        {children}
+      </details>
       <dialog ref={dialog} className="workflow-dialog prose-doc" aria-labelledby={titleId}>
         <header className="workflow-dialog-header">
           <h2 id={titleId}>{en ? "Issue-to-repair workflow" : "রিপোর্ট থেকে মেরামত"}</h2>
@@ -36,7 +52,7 @@ export function ExpandableWorkflow({ lang, children }: { lang: Lang; children: R
             </button>
           </form>
         </header>
-        {children}
+        {diagram}
       </dialog>
     </>
   );

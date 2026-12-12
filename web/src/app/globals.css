@@ -1725,6 +1725,28 @@ textarea.input-filled {
   gap: 8px;
   margin-block-end: 16px;
 }
+.workflow-artwork {
+  overflow-x: auto;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius-s);
+}
+.workflow-artwork img {
+  display: block;
+  width: 100%;
+  min-inline-size: 920px;
+  height: auto;
+}
+.workflow-transcript {
+  margin-block-start: 12px;
+}
+.workflow-transcript summary {
+  cursor: pointer;
+  color: var(--md-primary);
+  font-weight: 600;
+}
+.workflow-transcript > ol {
+  margin-block-start: 16px;
+}
 .workflow-dialog {
   position: fixed;
   inset: 0;
@@ -1758,18 +1780,13 @@ body:has(.workflow-dialog[open]) {
 .workflow-dialog .workflow-dialog-header h2 {
   margin: 0;
 }
-.workflow-dialog .flow-step-title {
-  font-size: 1.125rem;
-}
-.workflow-dialog .flow-step-detail,
-.workflow-dialog .flow-step-branch p {
-  font-size: 1.125rem;
-  line-height: 1.55;
-}
 @media print {
   .workflow-actions,
   .workflow-dialog {
     display: none;
+  }
+  .workflow-artwork img {
+    min-inline-size: 0;
   }
 }
 
