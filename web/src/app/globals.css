@@ -1736,17 +1736,6 @@ textarea.input-filled {
   min-inline-size: 920px;
   height: auto;
 }
-.workflow-transcript {
-  margin-block-start: 12px;
-}
-.workflow-transcript summary {
-  cursor: pointer;
-  color: var(--md-primary);
-  font-weight: 600;
-}
-.workflow-transcript > ol {
-  margin-block-start: 16px;
-}
 .workflow-dialog {
   position: fixed;
   inset: 0;

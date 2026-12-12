@@ -38,10 +38,7 @@ export function ExpandableWorkflow({ lang, children }: { lang: Lang; children: R
         </a>
       </div>
       {diagram}
-      <details className="workflow-transcript">
-        <summary>{en ? "Read the workflow steps" : "কাজের ধাপগুলো পড়ুন"}</summary>
-        {children}
-      </details>
+      <div className="sr-only">{children}</div>
       <dialog ref={dialog} className="workflow-dialog prose-doc" aria-labelledby={titleId}>
         <header className="workflow-dialog-header">
           <h2 id={titleId}>{en ? "Issue-to-repair workflow" : "রিপোর্ট থেকে মেরামত"}</h2>
