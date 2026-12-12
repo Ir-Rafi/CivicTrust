@@ -2482,19 +2482,6 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.home-hero .home-tiles {
-  position: relative;
-  z-index: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.home-hero .home-tile {
-  background: rgba(8, 24, 16, 0.76);
-  color: #fff;
-}
-.home-hero .home-tile span {
-  color: rgba(255, 255, 255, 0.9);
-}
 .home-live-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.8fr);
@@ -2600,6 +2587,26 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   color: var(--md-on-surface-variant);
   font-size: 0.9375rem;
   line-height: 1.35;
+}
+.home-hero > .home-tiles {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, 440px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.home-hero .home-tile {
+  min-height: 136px;
+  padding: clamp(16px, 1.8vw, 22px);
+  background: rgba(8, 24, 16, 0.76);
+  color: #fff;
+}
+.home-hero .home-tile b {
+  font-size: clamp(1.625rem, 2.4vw, 2.125rem);
+}
+.home-hero .home-tile span {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .home-map-head {
