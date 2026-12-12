@@ -39,7 +39,6 @@ async function AdminView() {
     }
     return (
       <SignInPanel
-        lang={lang}
         labels={t.auth}
         eyebrow={t.admin.roleNames.admin}
         blurb={t.admin.subtitle}

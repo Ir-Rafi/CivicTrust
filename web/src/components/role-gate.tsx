@@ -43,7 +43,6 @@ export function RoleGate({ role, lang, staff = null }: { role: Role; lang: Lang;
 
   return (
     <SignInPanel
-      lang={lang}
       labels={t.auth}
       eyebrow={t.roles[role]}
       blurb={`${t.roleBlurb[role]} ${t.auth.intro}`}

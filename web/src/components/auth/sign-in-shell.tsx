@@ -1,7 +1,5 @@
 import Image from "next/image";
 import { Fragment, type ReactNode } from "react";
-import { LanguageSegment } from "@/components/language-toggle";
-import type { Lang } from "@/lib/i18n";
 
 export type ShellLabels = {
   photoHeadline: string;
@@ -16,7 +14,6 @@ export type ShellLabels = {
  * photo is the blurred display copy: faces and number plates are already hidden.
  */
 export function SignInShell({
-  lang,
   eyebrow,
   title,
   intro,
@@ -25,7 +22,6 @@ export function SignInShell({
   children,
   below,
 }: {
-  lang: Lang;
   eyebrow?: string;
   title: string;
   intro: string;
@@ -39,12 +35,9 @@ export function SignInShell({
     <div className="signin-wrap">
       <div className="signin-card">
         <div className="signin-form">
-          <div className="signin-head">
-            <div>
-              {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-              <h1 className="signin-title">{keepHyphenatedWords(title)}</h1>
-            </div>
-            <LanguageSegment lang={lang} />
+          <div>
+            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+            <h1 className="signin-title">{keepHyphenatedWords(title)}</h1>
           </div>
           <p className={introOnPhone ? "body-medium signin-intro" : "body-medium signin-intro signin-intro-wide"}>{intro}</p>
           {children}

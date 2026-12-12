@@ -6,7 +6,6 @@ import { useActionState, useState } from "react";
 import { signIn, signInWithGoogle } from "@/app/actions/auth";
 import { GoogleMark, SignInShell, type ShellLabels } from "@/components/auth/sign-in-shell";
 import type { SignInState } from "@/lib/auth/admit";
-import type { Lang } from "@/lib/i18n";
 
 type Labels = ShellLabels & {
   title: string;
@@ -30,7 +29,6 @@ type Labels = ShellLabels & {
  * the session is kept in HTTP-only cookies and passwords never reach client-side storage.
  */
 export function SignInPanel({
-  lang,
   labels,
   eyebrow,
   heading,
@@ -39,7 +37,6 @@ export function SignInPanel({
   google,
   initialError,
 }: {
-  lang: Lang;
   labels: Labels;
   eyebrow?: string;
   heading?: string;
@@ -56,7 +53,6 @@ export function SignInPanel({
 
   return (
     <SignInShell
-      lang={lang}
       eyebrow={eyebrow}
       title={heading ?? labels.title}
       intro={blurb ?? labels.intro}

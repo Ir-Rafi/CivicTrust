@@ -44,7 +44,6 @@ async function SignInView({ searchParams }: Pick<PageProps<"/sign-in">, "searchP
   const error = typeof query.error === "string" && ERRORS.has(query.error) ? query.error : null;
   return (
     <SignInPanel
-      lang={lang}
       labels={t.auth}
       enabled={authConfigured()}
       google={googleSignInEnabled()}

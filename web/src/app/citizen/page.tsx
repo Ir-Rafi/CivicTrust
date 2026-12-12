@@ -28,7 +28,6 @@ async function CitizenHome({ searchParams }: Pick<PageProps<"/citizen">, "search
   if (!account) {
     return (
       <CitizenSignIn
-        lang={lang}
         labels={{
           ...t.auth,
           title: t.auth.citizenTitle,

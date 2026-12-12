@@ -5,19 +5,16 @@ import { useActionState } from "react";
 import { signInWithGoogle } from "@/app/actions/auth";
 import { GoogleMark, SignInShell, type ShellLabels } from "@/components/auth/sign-in-shell";
 import type { SignInState } from "@/lib/auth/admit";
-import type { Lang } from "@/lib/i18n";
 
 /**
  * Citizens sign in with Google to report, so every report and every confirm/dispute is linked to
  * a real account. No email is sent and no password is stored. Viewing the public portal needs none.
  */
 export function CitizenSignIn({
-  lang,
   labels,
   enabled,
   initialError,
 }: {
-  lang: Lang;
   labels: ShellLabels & {
     title: string;
     intro: string;
@@ -35,7 +32,6 @@ export function CitizenSignIn({
   const error = state?.error ?? initialError ?? null;
   return (
     <SignInShell
-      lang={lang}
       title={labels.title}
       intro={labels.intro}
       labels={labels}

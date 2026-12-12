@@ -44,29 +44,3 @@ export function LanguageToggle({ lang, label, short }: { lang: Lang; label: stri
     </button>
   );
 }
-
-/** Two-button EN | বাং switch, used inside the sign-in card. */
-export function LanguageSegment({ lang }: { lang: Lang }) {
-  const { pending, switchTo } = useLanguageSwitch();
-  const options: { value: Lang; label: string; name: string }[] = [
-    { value: "en", label: "EN", name: "English" },
-    { value: "bn", label: "বাং", name: "বাংলা" },
-  ];
-  return (
-    <div className="lang-segment" role="group" aria-busy={pending || undefined}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          lang={o.value}
-          aria-label={o.name}
-          aria-pressed={lang === o.value}
-          disabled={pending}
-          onClick={() => lang !== o.value && switchTo(o.value)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
