@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Flow } from "@/components/doc-page";
+import { SystemDataFlow } from "@/components/system-data-flow";
 import { RepairWorkflow } from "@/components/repair-workflow";
 import { PrintButton } from "@/components/print-button";
 import { ProjectDocNav } from "@/components/project-doc-nav";
@@ -61,7 +61,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
     { id: "vision", title: tr("Vision", "লক্ষ্য"), body: <Vision tr={tr} /> },
   ];
   const technical = [
-    { id: "architecture", title: tr("Architecture and data flow", "সিস্টেমের কাঠামো ও তথ্যের প্রবাহ"), body: <Architecture tr={tr} /> },
+    { id: "architecture", title: tr("Architecture and data flow", "সিস্টেমের কাঠামো ও তথ্যের প্রবাহ"), body: <Architecture lang={lang} tr={tr} /> },
     { id: "stack", title: tr("Technology stack", "প্রযুক্তি"), body: <Stack tr={tr} /> },
     { id: "ai", title: tr("AI layer (live settings)", "এআই স্তর (লাইভ সেটিং)"), body: <AiLayer live={liveSettings()} lang={lang} tr={tr} /> },
     { id: "data", title: tr("Data layer", "ডেটা স্তর"), body: <DataLayer tr={tr} /> },
@@ -113,7 +113,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
 
       <div className="doc-rows">
         {items.map((s) => (
-          <section key={s.id} id={s.id} className={s.id === "solution" ? "card doc-row doc-row-wide prose-doc" : "card doc-row prose-doc"}>
+          <section key={s.id} id={s.id} className={(s.id === "solution" || s.id === "architecture") ? "card doc-row doc-row-wide prose-doc" : "card doc-row prose-doc"}>
             <h2>{s.title}</h2>
             <div>{s.body}</div>
           </section>
@@ -380,17 +380,10 @@ function Vision({ tr }: { tr: Tr }) {
   );
 }
 
-function Architecture({ tr }: { tr: Tr }) {
+function Architecture({ lang, tr }: { lang: Lang; tr: Tr }) {
   return (
     <>
-      <Flow
-        steps={[
-          { title: tr("Browser", "ব্রাউজার"), detail: tr("Role-based workspaces, Bangla and English, camera, GPS, and Leaflet maps.", "ভূমিকাভিত্তিক কর্মক্ষেত্র, বাংলা ও ইংরেজি, ক্যামেরা, জিপিএস ও Leaflet ম্যাপ।") },
-          { title: tr("Server", "সার্ভার"), detail: tr("Next.js server actions: validation, score, payment gate.", "Next.js সার্ভার অ্যাকশন: যাচাই, স্কোর, পরিশোধের শর্ত।") },
-          { title: "AI", detail: tr("Gemini vision and embeddings; Groq, then GLM, for explanations.", "জেমিনি ভিশন ও এমবেডিং; ব্যাখ্যার জন্য Groq, তারপর GLM।") },
-          { title: tr("Data", "ডেটা"), detail: tr("Postgres + PostGIS + pgvector, private photos, audit log.", "Postgres + PostGIS + pgvector, গোপন ছবি, অডিট লগ।") },
-        ]}
-      />
+      <SystemDataFlow lang={lang} />
       <p>
         {tr("The browser never talks to the database: all access goes through the server with a secret key.", "ব্রাউজার কখনো সরাসরি ডেটাবেসে যায় না: সব অ্যাক্সেস সার্ভারের গোপন কী দিয়ে।")}{" "}
         <Link href="/architecture" className="text-link">

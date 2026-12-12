@@ -1811,12 +1811,17 @@ ol.flow-steps {
   position: relative;
 }
 .flow-steps-connected .flow-step-card {
+  --diagram-tint: #7ea9d1;
   height: auto;
   padding: 16px;
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--radius-m);
-  background: var(--md-surface-container-lowest);
+  border: 2px solid var(--md-on-surface-variant);
+  border-radius: 2px 4px 1px 3px / 3px 1px 4px 2px;
+  box-shadow: inset 1px -1px 0 color-mix(in srgb, var(--md-on-surface-variant) 40%, transparent);
+  background: color-mix(in srgb, var(--diagram-tint) 24%, var(--md-surface-container-lowest));
 }
+.flow-step-card[data-tone="violet"] { --diagram-tint: #ad98cb; }
+.flow-step-card[data-tone="amber"] { --diagram-tint: #e7bb67; }
+.flow-step-card[data-tone="green"] { --diagram-tint: #68a68b; }
 .flow-steps-connected .flow-step-title {
   display: flex;
   align-items: center;

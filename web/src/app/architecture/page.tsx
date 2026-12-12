@@ -1,3 +1,4 @@
+import { SystemDataFlow } from "@/components/system-data-flow";
 import { Suspense } from "react";
 import { DocPage } from "@/components/doc-page";
 import { ProjectDocNav } from "@/components/project-doc-nav";
@@ -33,19 +34,7 @@ async function Architecture() {
         },
         {
           heading: en ? "System data flow" : "সিস্টেমে তথ্যের প্রবাহ",
-          body: (
-            <a href="/diagrams/civictrust-data-flow.svg" className="system-data-flow">
-              {/* The SVG scales directly and the link opens the original diagram. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/diagrams/civictrust-data-flow.svg"
-                width={1360}
-                height={900}
-                loading="lazy"
-                alt={en ? "Open full-size data flow diagram in English" : "পূর্ণ আকারে ইংরেজি ডেটা প্রবাহের ডায়াগ্রাম খুলুন"}
-              />
-            </a>
-          ),
+          body: <SystemDataFlow lang={lang} />,
           fullWidth: true,
         },
         {
