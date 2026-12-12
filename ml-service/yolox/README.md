@@ -28,6 +28,17 @@ This validates every XML annotation and bounding box, preserves source labels, s
 
 ### 2. Fine-Tune YOLOX-Nano (GPU / Colab / Cloud VM)
 Easiest: open `train_rdd2022_colab.ipynb` in Colab (T4 GPU). It runs steps 1–4 with checkpoints on Google Drive. The commands below are the same steps by hand.
+
+For a private Kaggle run, generate the notebook from the repository root. The generated notebook includes the five CivicTrust training and evaluation modules it needs, so Kaggle can run it without a GitHub token. GPU and internet access are enabled in the notebook metadata.
+
+```bash
+python3 ml-service/yolox/build_kaggle_notebook.py \
+  --out /tmp/civictrust-kaggle \
+  --id abdullah790/civictrust-yolox-nano-rdd2022
+```
+
+For a manual run:
+
 ```bash
 pip install -r yolox/requirements-train.txt
 git clone https://github.com/Megvii-BaseDetection/YOLOX.git /tmp/YOLOX
