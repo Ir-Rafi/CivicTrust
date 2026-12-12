@@ -1,6 +1,5 @@
 .audit-page {
-  width: min(100%, 960px);
-  margin-inline: auto;
+  width: 100%;
   gap: 24px;
 }
 
@@ -12,6 +11,23 @@
   margin-block-start: 16px;
   border-block-start: 1px solid var(--md-outline-variant);
   padding-block-start: 16px;
+}
+
+@media (min-width: 768px) {
+  .audit-day {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .audit-date {
+    padding-block-start: 4px;
+  }
+
+  .audit-day .audit-timeline {
+    margin-block-start: 0;
+  }
 }
 
 .audit-date {
@@ -71,7 +87,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 2px 16px;
   padding-block-start: 4px;
 }
