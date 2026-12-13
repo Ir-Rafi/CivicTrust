@@ -220,4 +220,6 @@ The `issue_assessed` and `report_merged` audit entries carry `timing` (total and
 
 `supabase/migrations/20261128120000_contractor_ratings.sql` adds `work_orders.ai_preliminary_*` columns, the `contractor_ratings` table (RLS on, server role only, one rating per citizen per work order, 1–2 star reason constraint), and updates `contractor_scorecards()` to include `ai_rating_avg`, `ai_rated_jobs`, `citizen_rating_avg`, and `citizen_rating_count`.
 
+`supabase/migrations/20261214120000_policy_contextual_hybrid.sql` adds `policy_chunks.context` / `context_model` (the generated chunk context and the provider:model that wrote it), a weighted full-text column over title, context and content, and `match_policy_chunks_hybrid(query_text, query_embedding, match_count)`: vector and keyword rankings fused by reciprocal rank fusion (k = 60). `searchPilotPolicy` uses it and falls back to `match_policy_chunks` (unchanged) when the function is missing; its results keep the same fields. Run `pnpm seed:policy` after applying it.
+
 `supabase/migrations/20261128140000_offline_report_queue.sql` adds `reports.client_report_id` (unique per `reporter_user_id` when non-null) and `reports.queued_at` for idempotent offline report syncing.

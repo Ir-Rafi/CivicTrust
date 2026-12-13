@@ -6,6 +6,9 @@ import {
   adjacentSimilarities,
   chunkEmbeddingText,
   chunkPolicy,
+  cleanContext,
+  CONTEXT_MAX_WORDS,
+  contextPrompt,
   cosineSimilarity,
   parsePolicy,
   percentile,
@@ -126,6 +129,29 @@ test("embedding text carries the document and section context", () => {
   const chunk = { title: "Privacy", content: "Photos stay private.", words: 3 };
   assert.equal(chunkEmbeddingText("Pilot Policy", chunk), "Pilot Policy — Privacy\n\nPhotos stay private.");
   assert.equal(chunkEmbeddingText(null, chunk), "Privacy\n\nPhotos stay private.");
+  assert.equal(
+    chunkEmbeddingText("Pilot Policy", chunk, "Who may see report photos."),
+    "Pilot Policy — Privacy\n\nWho may see report photos.\n\nPhotos stay private.",
+  );
+  assert.equal(chunkEmbeddingText(null, chunk, ""), "Privacy\n\nPhotos stay private.");
+});
+
+test("context prompt holds the whole document and the chunk with its section", () => {
+  const prompt = contextPrompt("# Policy\n\n## Privacy\nPhotos stay private.\n", { title: "Privacy", content: "Photos stay private.", words: 3 });
+  assert.ok(prompt.startsWith("<document>\n# Policy"));
+  assert.ok(prompt.includes("<chunk>\nSection: Privacy\nPhotos stay private.\n</chunk>"));
+  assert.match(prompt, /at most 50 words/);
+});
+
+test("cleanContext strips labels, quotes and reasoning, and rejects unusable answers", () => {
+  assert.equal(cleanContext('  Context: "Explains who sees photos."  '), "Explains who sees photos.");
+  assert.equal(cleanContext("**Succinct context:** Covers\n\noverdue   jobs."), "Covers overdue jobs.");
+  assert.equal(cleanContext("<think>plan</think>Covers duplicates."), "Covers duplicates.");
+  assert.equal(cleanContext("Officer‑defined phases‐plans — deadlines."), "Officer-defined phases-plans — deadlines.");
+  assert.throws(() => cleanContext("  "), /empty/);
+  assert.throws(() => cleanContext("<think>only reasoning</think>"), /empty/);
+  assert.throws(() => cleanContext(words(CONTEXT_MAX_WORDS + 1)), /too long/);
+  assert.equal(wordCount(cleanContext(words(CONTEXT_MAX_WORDS))), CONTEXT_MAX_WORDS);
 });
 
 test("the pilot policy parses into blocks that cover every section", () => {

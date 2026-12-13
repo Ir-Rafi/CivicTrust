@@ -10,7 +10,10 @@
  * 4. Size: a chunk ends before it would pass maxWords, but never before it has minWords
  *    (minWords wins, so a chunk passes maxWords only when its first blocks are short and the next is long).
  *
- * Pure functions: the embeddings are passed in, so the rules are unit-tested without an API.
+ * 5. Context (contextual retrieval): a text model writes a short context for each chunk from the
+ *    whole document; it is embedded and keyword-indexed with the chunk (see contextPrompt).
+ *
+ * Pure functions: embeddings and model answers are passed in, so the rules are unit-tested without an API.
  */
 
 export type PolicySection = { heading: string; blocks: string[] };
@@ -132,7 +135,56 @@ export function chunkPolicy(parsed: ParsedPolicy, vectors: number[][][], options
   return chunks;
 }
 
-/** The text embedded for retrieval: document and section context, then the chunk. */
-export function chunkEmbeddingText(docTitle: string | null, chunk: PolicyChunk): string {
-  return `${docTitle ? `${docTitle} — ` : ""}${chunk.title}\n\n${chunk.content}`;
+/**
+ * The text embedded for retrieval: document and section title, the chunk's generated context
+ * (contextual retrieval) when there is one, then the chunk.
+ */
+export function chunkEmbeddingText(docTitle: string | null, chunk: PolicyChunk, context?: string | null): string {
+  const head = `${docTitle ? `${docTitle} — ` : ""}${chunk.title}`;
+  return context ? `${head}\n\n${context}\n\n${chunk.content}` : `${head}\n\n${chunk.content}`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Contextual retrieval (Anthropic-style): a text model reads the whole document and writes a
+// short context for each chunk, which is embedded and keyword-indexed with the chunk.
+// ---------------------------------------------------------------------------------------------
+
+export const CONTEXT_MAX_WORDS = 60;
+
+export const CONTEXT_SYSTEM_PROMPT =
+  "You write short search context for chunks of a civic service policy. Use only facts stated in the document. " +
+  "Never invent or reword numbers, rules or names: describe what the chunk covers rather than restating its limits. " +
+  "Answer in English with the context only: no preface, label, quotes or list.";
+
+export function contextPrompt(document: string, chunk: PolicyChunk): string {
+  return [
+    "<document>",
+    document.trim(),
+    "</document>",
+    "Here is the chunk we want to situate within the whole document:",
+    "<chunk>",
+    `Section: ${chunk.title}`,
+    chunk.content,
+    "</chunk>",
+    "Give a short, succinct context (1–2 sentences, at most 50 words) that situates this chunk within the overall document",
+    "for the purposes of improving search retrieval of the chunk: what it governs and the key terms someone would search for.",
+  ].join("\n");
+}
+
+/** Normalises a model's context; throws when it is unusable so the next provider can be tried. */
+export function cleanContext(raw: string): string {
+  const text = raw
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    // Unicode hyphens (officer‑defined) would not split into words for keyword search.
+    .replace(/[‐‑]/g, "-")
+    // "Context:", "**Context:**" or "**Succinct context**:"
+    .replace(/^\s*\**\s*(?:succinct\s+)?context\s*(?::\s*\**|\**\s*:)\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^["'“‘]+|["'”’]+$/g, "")
+    .trim();
+  if (!text) throw new Error("empty context");
+  const n = wordCount(text);
+  if (n > CONTEXT_MAX_WORDS) throw new Error(`context too long (${n} words)`);
+  return text;
 }
