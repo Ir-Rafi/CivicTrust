@@ -253,6 +253,70 @@ def _materialize_image(src: Path, dest: Path, *, copy_images: bool) -> None:
         os.symlink(src.resolve(), dest)
 
 
+def _load_extra_train_coco(
+    coco_path: Path,
+    images_root: Path,
+) -> list[dict]:
+    """Load and validate an external COCO dataset (e.g., labelled Dhaka training frames) for train only."""
+    payload = json.loads(coco_path.read_text(encoding="utf-8"))
+    name_to_cat = {"road_crack": 0, "pothole": 1}
+    cat_id_map: dict[int, tuple[int, str]] = {}
+    for cat in payload.get("categories", []):
+        cname = str(cat.get("name", "")).strip()
+        if cname in name_to_cat:
+            cat_id_map[int(cat["id"])] = (name_to_cat[cname], cname)
+
+    anns_by_img: dict[int, list[dict]] = defaultdict(list)
+    for ann in payload.get("annotations", []):
+        mapped = cat_id_map.get(int(ann["category_id"]))
+        if mapped is None:
+            continue
+        anns_by_img[int(ann["image_id"])].append({"mapped": mapped, "bbox": ann["bbox"]})
+
+    loaded: list[dict] = []
+    for img_meta in payload.get("images", []):
+        rel_name = str(img_meta["file_name"])
+        img_path = images_root / rel_name
+        if not img_path.is_file():
+            raise FileNotFoundError(f"Missing extra training image: {img_path}")
+        width = int(img_meta["width"])
+        height = int(img_meta["height"])
+        if width <= 0 or height <= 0:
+            continue
+        boxes: list[dict] = []
+        for raw_ann in anns_by_img.get(int(img_meta["id"]), []):
+            x, y, bw, bh = [float(v) for v in raw_ann["bbox"]]
+            xmin = max(0.0, min(float(width), x))
+            ymin = max(0.0, min(float(height), y))
+            xmax = max(0.0, min(float(width), x + bw))
+            ymax = max(0.0, min(float(height), y + bh))
+            clamped_w = xmax - xmin
+            clamped_h = ymax - ymin
+            if clamped_w < 2.0 or clamped_h < 2.0:
+                continue
+            cat_id, mapped_name = raw_ann["mapped"]
+            boxes.append(
+                {
+                    "category_id": cat_id,
+                    "mapped_name": mapped_name,
+                    "source_label": f"extra_{mapped_name}",
+                    "bbox": [round(xmin, 2), round(ymin, 2), round(clamped_w, 2), round(clamped_h, 2)],
+                    "area": round(clamped_w * clamped_h, 2),
+                }
+            )
+        loaded.append(
+            {
+                "country": "Dhaka_train",
+                "image_path": img_path,
+                "flat_name": f"extra__{Path(rel_name).name}",
+                "width": width,
+                "height": height,
+                "boxes": boxes,
+            }
+        )
+    return loaded
+
+
 def prepare_rdd2022(
     rdd_root: Path,
     out_dir: Path,
@@ -262,7 +326,15 @@ def prepare_rdd2022(
     max_frame_gap: int = 20,
     boundary_guard: int = 10,
     copy_images: bool = False,
+    pothole_oversample: int = 1,
+    extra_train_coco: Path | None = None,
+    extra_train_images: Path | None = None,
 ) -> dict:
+    if pothole_oversample < 1:
+        raise ValueError("pothole_oversample must be >= 1")
+    if (extra_train_coco is None) != (extra_train_images is None):
+        raise ValueError("extra_train_coco and extra_train_images must both be provided together")
+
     items = discover_rdd2022_items(rdd_root)
     if not items:
         raise FileNotFoundError(f"No labelled RDD2022 XML+image pairs found under {rdd_root}")
@@ -301,6 +373,58 @@ def prepare_rdd2022(
 
     img_id = 1
     ann_id = 1
+    train_pothole_candidates: list[dict] = []
+
+    def append_sample(
+        split_name: str,
+        *,
+        image_path: Path,
+        flat_name: str,
+        source_rel_path: str,
+        width: int,
+        height: int,
+        country: str,
+        frame_num: int | None,
+        boxes: list[dict],
+        count_in_base: bool,
+    ) -> None:
+        nonlocal img_id, ann_id
+        dest_img = out_dir / SPLIT_IMAGE_DIRS[split_name] / flat_name
+        _materialize_image(image_path, dest_img, copy_images=copy_images)
+
+        splits[split_name]["images"].append(
+            {
+                "id": img_id,
+                "file_name": flat_name,
+                "source_rel_path": source_rel_path,
+                "width": width,
+                "height": height,
+                "country": country,
+                "frame_num": frame_num,
+            }
+        )
+        if count_in_base:
+            stats["countries"][country] += 1
+            stats["split_images"][split_name] += 1
+
+        for box in boxes:
+            splits[split_name]["annotations"].append(
+                {
+                    "id": ann_id,
+                    "image_id": img_id,
+                    "category_id": box["category_id"],
+                    "source_label": box["source_label"],
+                    "bbox": box["bbox"],
+                    "area": box["area"],
+                    "iscrowd": 0,
+                }
+            )
+            if count_in_base:
+                stats["source_labels"][box["source_label"]] += 1
+                stats["split_boxes"][split_name][box["mapped_name"]] += 1
+            ann_id += 1
+        img_id += 1
+
     for item in items:
         split_name = assignments.get(item.xml_path)
         if split_name is None:
@@ -313,39 +437,84 @@ def prepare_rdd2022(
             stats["ignored_labels"][lbl] += 1
 
         flat_name = f"{item.country}__{item.image_path.name}"
-        dest_img = out_dir / SPLIT_IMAGE_DIRS[split_name] / flat_name
-        _materialize_image(item.image_path, dest_img, copy_images=copy_images)
-
-        splits[split_name]["images"].append(
-            {
-                "id": img_id,
-                "file_name": flat_name,
-                "source_rel_path": str(item.image_path.relative_to(rdd_root)),
-                "width": parsed["width"],
-                "height": parsed["height"],
-                "country": item.country,
-                "frame_num": item.frame_num,
-            }
+        append_sample(
+            split_name,
+            image_path=item.image_path,
+            flat_name=flat_name,
+            source_rel_path=str(item.image_path.relative_to(rdd_root)),
+            width=parsed["width"],
+            height=parsed["height"],
+            country=item.country,
+            frame_num=item.frame_num,
+            boxes=parsed["boxes"],
+            count_in_base=True,
         )
-        stats["countries"][item.country] += 1
-        stats["split_images"][split_name] += 1
-
-        for box in parsed["boxes"]:
-            splits[split_name]["annotations"].append(
+        if split_name == "train" and pothole_oversample > 1 and any(b["category_id"] == 1 for b in parsed["boxes"]):
+            train_pothole_candidates.append(
                 {
-                    "id": ann_id,
-                    "image_id": img_id,
-                    "category_id": box["category_id"],
-                    "source_label": box["source_label"],
-                    "bbox": box["bbox"],
-                    "area": box["area"],
-                    "iscrowd": 0,
+                    "image_path": item.image_path,
+                    "flat_name": flat_name,
+                    "source_rel_path": str(item.image_path.relative_to(rdd_root)),
+                    "width": parsed["width"],
+                    "height": parsed["height"],
+                    "country": item.country,
+                    "frame_num": item.frame_num,
+                    "boxes": parsed["boxes"],
                 }
             )
-            stats["source_labels"][box["source_label"]] += 1
-            stats["split_boxes"][split_name][box["mapped_name"]] += 1
-            ann_id += 1
-        img_id += 1
+
+    extra_train_count = 0
+    if extra_train_coco is not None and extra_train_images is not None:
+        used_names = {img["file_name"] for img in splits["train"]["images"]}
+        for idx, extra in enumerate(_load_extra_train_coco(extra_train_coco, extra_train_images), start=1):
+            fname = extra["flat_name"]
+            if fname in used_names:
+                fname = f"extra_{idx}__{Path(fname).name}"
+            used_names.add(fname)
+            append_sample(
+                "train",
+                image_path=extra["image_path"],
+                flat_name=fname,
+                source_rel_path=extra["image_path"].name,
+                width=extra["width"],
+                height=extra["height"],
+                country=extra["country"],
+                frame_num=None,
+                boxes=extra["boxes"],
+                count_in_base=False,
+            )
+            extra_train_count += 1
+            if pothole_oversample > 1 and any(b["category_id"] == 1 for b in extra["boxes"]):
+                train_pothole_candidates.append(
+                    {
+                        "image_path": extra["image_path"],
+                        "flat_name": fname,
+                        "source_rel_path": extra["image_path"].name,
+                        "width": extra["width"],
+                        "height": extra["height"],
+                        "country": extra["country"],
+                        "frame_num": None,
+                        "boxes": extra["boxes"],
+                    }
+                )
+
+    oversampled_images = 0
+    if pothole_oversample > 1:
+        for copy_idx in range(1, pothole_oversample):
+            for cand in train_pothole_candidates:
+                append_sample(
+                    "train",
+                    image_path=cand["image_path"],
+                    flat_name=f"os{copy_idx}__{cand['flat_name']}",
+                    source_rel_path=cand["source_rel_path"],
+                    width=cand["width"],
+                    height=cand["height"],
+                    country=cand["country"],
+                    frame_num=cand["frame_num"],
+                    boxes=cand["boxes"],
+                    count_in_base=False,
+                )
+                oversampled_images += 1
 
     ann_dir = out_dir / "annotations"
     ann_dir.mkdir(parents=True, exist_ok=True)
@@ -361,6 +530,18 @@ def prepare_rdd2022(
         "split_images": dict(stats["split_images"]),
         "split_boxes": {k: dict(v) for k, v in stats["split_boxes"].items()},
     }
+    if pothole_oversample > 1 or extra_train_count > 0:
+        effective_boxes = Counter()
+        id_to_name = {0: "road_crack", 1: "pothole"}
+        for ann in splits["train"]["annotations"]:
+            effective_boxes[id_to_name[ann["category_id"]]] += 1
+        manifest["train_sampling"] = {
+            "pothole_oversample": pothole_oversample,
+            "oversampled_images_added": oversampled_images,
+            "extra_train_images_added": extra_train_count,
+            "train_effective_images": len(splits["train"]["images"]),
+            "train_effective_boxes": dict(effective_boxes),
+        }
     (out_dir / "split_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 
@@ -374,6 +555,9 @@ def main() -> None:
     parser.add_argument("--max-frame-gap", type=int, default=20)
     parser.add_argument("--boundary-guard", type=int, default=10)
     parser.add_argument("--copy-images", action="store_true", help="Copy images instead of creating symlinks.")
+    parser.add_argument("--pothole-oversample", type=int, default=1, help="Repeat pothole-containing train images N times (default 1 = off).")
+    parser.add_argument("--extra-train-coco", type=Path, default=None, help="Optional labelled Dhaka COCO JSON added to train split only.")
+    parser.add_argument("--extra-train-images", type=Path, default=None, help="Images root for --extra-train-coco.")
     args = parser.parse_args()
 
     manifest = prepare_rdd2022(
@@ -384,6 +568,9 @@ def main() -> None:
         max_frame_gap=args.max_frame_gap,
         boundary_guard=args.boundary_guard,
         copy_images=args.copy_images,
+        pothole_oversample=args.pothole_oversample,
+        extra_train_coco=args.extra_train_coco,
+        extra_train_images=args.extra_train_images,
     )
     print(json.dumps(manifest, indent=2))
 

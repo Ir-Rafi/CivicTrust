@@ -143,3 +143,10 @@ python yolox/eval_yolox.py \
 2. Verify `GET https://<ml-service>/health` returns `"road_damage_model_loaded": true` with the expected SHA.
 3. Run `YOLOX_MODE=shadow` in `web` first (Gemini still controls workflow decisions; no boxes shown in UI).
 4. Review shadow-mode logs + `eval_dhaka_heldout.json`, then switch `YOLOX_MODE=active` to enable the road-repair agreement gate and live boxes on officer report photos.
+
+### 6. v2 Training & Evaluation Upgrades
+The pipeline supports higher-capacity models and pothole-balanced training without changing the `v1` artifact or split integrity:
+- **Dataset balancing & Dhaka train-only augmentation (`prepare_rdd2022.py`)**: `--pothole-oversample <N>` repeats pothole-containing images in `train2017` only (`val2017` and `test2017` remain untouched); `--extra-train-coco` and `--extra-train-images` append additional labelled road-damage photos to `train2017` only (never include held-out Dhaka evaluation images).
+- **Variant & resolution scaling (`yolox_rdd2022_exp.py`)**: `YOLOX_VARIANT` (`nano`, `s`, `m`; default `nano`), `YOLOX_INPUT_SIZE` (`416`, `640`, etc., multiple of `32`), `YOLOX_MIXUP` (`0`/`1`), `YOLOX_NO_AUG_EPOCHS`, and `YOLOX_MAX_EPOCH`. Larger variants (`s`/`m`) use standard convolutions (`depthwise=False`).
+- **Threshold calibration (`eval_yolox.py`)**: Evaluation reports now include `operating_points` (per-class precision, recall, F1 across confidence thresholds `0.10`–`0.45` plus `best_f1_threshold`) so confidence thresholds can be tuned on `val2017` before running final `test2017` and held-out Dhaka evaluation.
+- **Kaggle `v2` notebook builder (`build_kaggle_notebook.py`)**: Build a private `v2` Kaggle GPU notebook with `--variant s --input-size 640 --epochs 40 --pothole-oversample 3 --mixup` (and optionally `--resume-from <owner/slug>` to continue across Kaggle sessions).

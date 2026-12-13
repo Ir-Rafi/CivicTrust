@@ -94,6 +94,46 @@ def compute_ap50(preds: list[tuple[int, float, tuple[float, float, float, float]
     }
 
 
+OPERATING_CONF_THRESHOLDS = (0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.45)
+
+
+def evaluate_operating_points(
+    preds_by_class: dict[str, list[tuple[int, float, tuple[float, float, float, float]]]],
+    gts_by_class: dict[str, dict[int, list[tuple[float, float, float, float]]]],
+    thresholds: tuple[float, ...] = OPERATING_CONF_THRESHOLDS,
+    iou_thresh: float = 0.5,
+) -> dict[str, dict]:
+    """Compute precision/recall/F1 at realistic confidence cutoffs for threshold tuning on val."""
+    summary: dict[str, dict] = {}
+    for cls_name in ROAD_DAMAGE_CLASSES:
+        all_preds = preds_by_class.get(cls_name, [])
+        gts = gts_by_class.get(cls_name, {})
+        points: list[dict] = []
+        best_point: dict | None = None
+        for conf in thresholds:
+            filtered = [p for p in all_preds if p[1] >= conf]
+            res = compute_ap50(filtered, gts, iou_thresh=iou_thresh)
+            point = {
+                "conf_threshold": conf,
+                "gt_count": res["gt_count"],
+                "pred_count": res["pred_count"],
+                "tp": res.get("tp", 0),
+                "fp": res.get("fp", 0),
+                "precision": res["precision"],
+                "recall": res["recall"],
+                "f1": res["f1"],
+            }
+            points.append(point)
+            if point["f1"] is not None and (best_point is None or point["f1"] > best_point["f1"]):
+                best_point = point
+        summary[cls_name] = {
+            "best_f1_threshold": best_point["conf_threshold"] if best_point else None,
+            "best_f1": best_point["f1"] if best_point else None,
+            "points": points,
+        }
+    return summary
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate YOLOX-Nano ONNX model on COCO-format road-damage dataset.")
     parser.add_argument("--onnx", type=Path, required=True)
@@ -140,6 +180,7 @@ def main() -> None:
             preds_by_class[d.class_name].append((img_meta["id"], d.confidence, d.bbox))
 
     per_class = {c: compute_ap50(preds_by_class[c], gts_by_class[c]) for c in ROAD_DAMAGE_CLASSES}
+    operating_points = evaluate_operating_points(preds_by_class, gts_by_class)
     aps = [m["ap50"] for m in per_class.values() if m["ap50"] is not None]
     report = {
         "dataset": args.dataset_name,
@@ -152,6 +193,7 @@ def main() -> None:
         "images_missing": missing_images,
         "map50": round(float(np.mean(aps)), 4) if aps else None,
         "per_class": per_class,
+        "operating_points": operating_points,
         "latency_ms": {
             "p50": round(float(np.percentile(latencies_ms, 50)), 2) if latencies_ms else None,
             "p95": round(float(np.percentile(latencies_ms, 95)), 2) if latencies_ms else None,

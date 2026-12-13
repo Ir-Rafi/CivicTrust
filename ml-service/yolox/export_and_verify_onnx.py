@@ -53,6 +53,16 @@ def verify_outputs(reference: np.ndarray, actual: np.ndarray, max_abs_tol: float
     return float(boxes.max()), float(scores.max())
 
 
+def architecture_label(depth: float, width: float) -> str:
+    if abs(depth - 0.33) < 1e-3 and abs(width - 0.25) < 1e-3:
+        return "YOLOX-Nano (Apache-2.0)"
+    if abs(depth - 0.33) < 1e-3 and abs(width - 0.50) < 1e-3:
+        return "YOLOX-S (Apache-2.0)"
+    if abs(depth - 0.67) < 1e-3 and abs(width - 0.75) < 1e-3:
+        return "YOLOX-M (Apache-2.0)"
+    return "YOLOX (Apache-2.0)"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Export YOLOX-Nano RDD2022 checkpoint to ONNX and verify parity.")
     parser.add_argument("--exp", type=Path, required=True)
@@ -119,7 +129,7 @@ def main() -> None:
     digest = sha256_file(args.out)
     meta = {
         "model_version": args.version,
-        "architecture": "YOLOX-Nano (Apache-2.0)",
+        "architecture": architecture_label(float(exp.depth), float(exp.width)),
         "dataset": "RDD2022 (licence to be confirmed from the official release before sharing weights; outside Bangladesh; Dhaka sample strictly held out)",
         "mapping_version": "rdd2022_v1",
         "classes": ["road_crack", "pothole"],
