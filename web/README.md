@@ -52,7 +52,7 @@ Then run `supabase/seed.sql` in the SQL editor, and put the project URL and secr
 ```bash
 pnpm seed:fetch     # OSM schools/hospitals/roads for the pilot bbox -> data/osm (already fetched)
 pnpm seed:load      # load data/osm (+ data/wards if present) into the database
-pnpm seed:policy    # embed data/policy/*.md into policy_chunks (needs GEMINI_API_KEY)
+pnpm seed:policy    # semantic-chunk and embed data/policy/*.md into policy_chunks (needs GEMINI_API_KEY; --dry-run prints chunks only)
 pnpm backfill:areas # fill the OpenStreetMap area of issues reported before areas were recorded
 ```
 

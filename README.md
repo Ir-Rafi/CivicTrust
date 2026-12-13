@@ -121,7 +121,7 @@ CivicTrust **verifies the outcome**. Automatic approval requires a fresh after-p
 | M3 Duplicate filter | PostGIS + Gemini | Searches open issues within 25 m and merges confident visual matches |
 | M4 Repair verifier | GPS + time + Gemini | Checks freshness, location and before/after evidence; routes uncertain repairs to officer review |
 | Explanation | OpenAI gpt-6-luna primary; Groq, GLM and optional Ollama fallbacks | One-line reason in Bangla and English, written only from computed facts. Deployments without an OpenAI key use Groq first. |
-| Policy RAG | Gemini embeddings + pgvector | Retrieves the pilot policy citation for repair deadlines |
+| Policy RAG | Gemini embeddings + pgvector | Retrieves the pilot policy citation for repair deadlines. The policy is split by semantic chunking: sections first, then a new chunk wherever the topic of neighbouring paragraphs changes |
 | Officer assistant | Mastra agent on OpenAI gpt-6-luna, with Groq fallback | "Ask CivicTrust" uses seven read-only tools and verifies cited IDs. It cannot change records. Deployments without an OpenAI key use Groq. |
 | Repair quality score | Gemini vision | A predictive 1–5 score for the repair, blended with citizen ratings as they arrive (citizen ratings count for up to 88%) |
 | Photo privacy | YuNet (faces) + YOLOv9-t (number plates), ONNX | Blurs faces and number plates; only the blurred copy can be published, and only after an officer approves it |
