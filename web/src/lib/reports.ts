@@ -3,6 +3,7 @@ import { analyzeIssuePhoto, compareForDuplicate, type ImageInput } from "@/lib/a
 import { explainSeverity as explainWithGlm } from "@/lib/ai/glm";
 import { explainSeverity as explainWithGroq } from "@/lib/ai/groq";
 import { explainSeverity as explainWithOllama } from "@/lib/ai/ollama";
+import { explainSeverity as explainWithOpenai } from "@/lib/ai/openai";
 import { envStatus } from "@/lib/env";
 import { EXPLANATION_TIMEOUT_MS } from "@/lib/ai/explanation-prompt";
 import type { Explanation } from "@/lib/ai/schemas";
@@ -68,12 +69,12 @@ const DUPLICATE_TIMEOUT_MS = 12_000;
 /** Kept back from duplicate checks so the explanation still has time. */
 const EXPLANATION_RESERVE_MS = 8_000;
 
-type ExplanationResult = { explanation: Explanation | null; provider: "groq" | "glm" | "ollama" | null; ms: number; fallbackReason: string | null };
+type ExplanationResult = { explanation: Explanation | null; provider: "openai" | "groq" | "glm" | "ollama" | null; ms: number; fallbackReason: string | null };
 
 const shortError = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 160);
 
 /**
- * Groq first, GLM if Groq fails, then a local Ollama model where one is configured, while time is
+ * Configured OpenAI first, then Groq, GLM and a local Ollama model, while time is
  * left. None is essential: the score breakdown already explains the score.
  */
 async function explainSeverity(
@@ -82,12 +83,21 @@ async function explainSeverity(
 ): Promise<ExplanationResult> {
   const started = Date.now();
   let fallbackReason: string | null = null;
+  if (envStatus().openai) {
+    try {
+      const explanation = await explainWithOpenai(facts, budget.timeoutFor(4000, 2000));
+      return { explanation, provider: "openai", ms: Date.now() - started, fallbackReason };
+    } catch {
+      fallbackReason = "OpenAI explanation unavailable";
+      console.warn("OpenAI explanation unavailable, falling back to Groq");
+    }
+  }
   try {
     const explanation = await explainWithGroq(facts, budget.timeoutFor(EXPLANATION_TIMEOUT_MS));
     return { explanation, provider: "groq", ms: Date.now() - started, fallbackReason };
   } catch (e) {
-    fallbackReason = shortError(e);
-    console.warn("Groq explanation failed, falling back to GLM", fallbackReason);
+    fallbackReason ??= shortError(e);
+    console.warn("Groq explanation failed, falling back to GLM", shortError(e));
   }
   try {
     const explanation = await explainWithGlm(facts, budget.timeoutFor(EXPLANATION_TIMEOUT_MS));

@@ -119,9 +119,9 @@ CivicTrust **verifies the outcome**. Automatic approval requires a fresh after-p
 | M2 Severity score | Transparent formula | 1–10 from the photo + road class + distance to schools/hospitals + reports + days open; every factor is shown |
 | M3 Duplicate filter | PostGIS + Gemini | Searches open issues within 25 m and merges confident visual matches |
 | M4 Repair verifier | GPS + time + Gemini | Checks freshness, location and before/after evidence; routes uncertain repairs to officer review |
-| Explanation | Groq primary, GLM fallback, optional local model (Ollama) | One-line reason in Bangla and English, written only from computed facts |
+| Explanation | Optional OpenAI gpt-6-luna, then Groq, GLM and optional Ollama | One-line reason in Bangla and English, written only from computed facts. Without an OpenAI key, Groq stays primary. |
 | Policy RAG | Gemini embeddings + pgvector | Retrieves the pilot policy citation for repair deadlines |
-| Officer assistant | Mastra agent on Groq | "Ask CivicTrust" answers officers' questions with seven read-only tools and cites the records it used; issue and work-order numbers not returned by a tool are removed; it cannot change anything |
+| Officer assistant | Mastra agent on configured OpenAI or Groq | "Ask CivicTrust" uses seven read-only tools and verifies cited IDs. A configured OpenAI key enables gpt-6-luna with Groq fallback. It cannot change records. |
 | Repair quality score | Gemini vision | A predictive 1–5 score for the repair, blended with citizen ratings as they arrive (citizen ratings count for up to 88%) |
 | Photo privacy | YuNet (faces) + YOLOv9-t (number plates), ONNX | Blurs faces and number plates; only the blurred copy can be published, and only after an officer approves it |
 | Road-damage detector | YOLOX-Nano, ONNX | [41.99% mAP@0.5 on 5,716 held-out RDD2022 images](ml-service/yolox/README.md#held-out-rdd2022-results) for potholes and cracks. Dhaka validation is pending. |
@@ -213,7 +213,8 @@ Declared as the Congress rules require.
 |---|---|
 | Google Gemini (`gemini-3.8-flash`; backups `gemini-3.6-flash`, `gemini-3-flash-preview`, `gemini-3.1-flash-lite`; `gemini-embedding-001`) | In the product: photo analysis, duplicate check, repair verification, policy search |
 | Groq (`openai/gpt-oss-120b`), GLM (`glm-4.7-flash`, fallback) | In the product: one-line Bangla/English explanations from computed facts |
-| Mastra agent on Groq (`openai/gpt-oss-120b`) | In the product: the "Ask CivicTrust" officer assistant, with read-only tools |
+| OpenAI (`gpt-6-luna`, optional) | Add `OPENAI_API_KEY` to `web/.env.local` and Vercel production to enable it. Set `OPENAI_TEXT_MODEL=gpt-6-luna`. Reasoning and response storage are disabled, with no automatic paid retries. Explanations allow 300 output tokens and four seconds. The assistant allows 600 output tokens per step, six steps and 12 seconds for the paid attempt, then uses Groq on failure. Total spending also depends on traffic, input size and tool steps. |
+| Mastra agent on OpenAI or Groq | In the product: the "Ask CivicTrust" officer assistant, with read-only tools. OpenAI is selected only when its key is configured. |
 | Ollama with Qwen 2.5 3B (optional, local) | In the product: last fallback for explanations where configured; Llama 3.2 3B and Gemma 2/3 were compared with `pnpm eval:local-models` |
 | OpenStreetMap Nominatim | In the product: road and area names for a location (not AI) |
 | Claude Code (Anthropic) | In development: writing and reviewing code, tests, database migrations and documentation, with team review |

@@ -1,7 +1,8 @@
 import "server-only";
 import { createGroq } from "@ai-sdk/groq";
 import { Agent } from "@mastra/core/agent";
-import { groqEnv, groqKeys } from "@/lib/env";
+import { envStatus, groqEnv, groqKeys, openaiEnv } from "@/lib/env";
+import { openaiTextModel, OPENAI_ASSISTANT_OUTPUT_TOKENS, OPENAI_ASSISTANT_TIMEOUT_MS } from "@/lib/ai/openai";
 import {
   ASK_TIMEOUT_MS,
   banglaShare,
@@ -70,12 +71,12 @@ const groqFetch: typeof fetch = async (input, init) => {
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 };
 
-function agentFor(apiKey: string, lang: "bn" | "en", strictBangla = false) {
+function agentFor(apiKey: string | null, lang: "bn" | "en", strictBangla = false) {
   return new Agent({
     id: "civictrust-officer-assistant",
     name: "Ask CivicTrust",
     instructions: `${INSTRUCTIONS}\n${LANGUAGE[lang]}${strictBangla ? `\n${STRICT_BANGLA}` : ""}`,
-    model: createGroq({ apiKey, fetch: groqFetch })(groqEnv().GROQ_TEXT_MODEL),
+    model: apiKey === null ? openaiTextModel() : createGroq({ apiKey, fetch: groqFetch })(groqEnv().GROQ_TEXT_MODEL),
     tools: assistantTools,
     // Mastra's default error processors retry a failed call on the same key with fixed waits
     // (up to ~40 s per question). askCivicTrust handles rate limits and server errors itself.
@@ -102,7 +103,10 @@ export type AssistantAnswer = {
  * key, all within the question's time budget.
  */
 export async function askCivicTrust(question: string): Promise<AssistantAnswer> {
-  const keys = groqKeys();
+  const configured = envStatus();
+  const keys = configured.groq ? groqKeys() : [];
+  let useOpenai = configured.openai;
+  if (!useOpenai && keys.length === 0) throw new Error("Configure OpenAI or Groq for the officer assistant");
   const lang = replyLanguage(question);
   const started = Date.now();
   const signal = AbortSignal.timeout(ASK_TIMEOUT_MS);
@@ -113,12 +117,14 @@ export async function askCivicTrust(question: string): Promise<AssistantAnswer> 
   let strictBangla = false;
   let lastError: unknown;
   for (;;) {
-    const key = keys[(first + keyTries) % keys.length];
+    if (!useOpenai && keys.length === 0) break;
+    const key = useOpenai ? null : keys[(first + keyTries) % keys.length];
     try {
+      const model = useOpenai ? openaiEnv().OPENAI_TEXT_MODEL : groqEnv().GROQ_TEXT_MODEL;
       const result = await agentFor(key, lang, strictBangla).generate(question, {
         maxSteps: MAX_STEPS,
-        abortSignal: signal,
-        modelSettings: { maxRetries: 0 },
+        abortSignal: useOpenai ? AbortSignal.any([signal, AbortSignal.timeout(OPENAI_ASSISTANT_TIMEOUT_MS)]) : signal,
+        modelSettings: { maxRetries: 0, ...(useOpenai ? { maxOutputTokens: OPENAI_ASSISTANT_OUTPUT_TOKENS } : {}) },
       });
       const raw = plainAnswer(result.text);
       if (!raw) throw new Error("The assistant returned no answer.");
@@ -130,8 +136,10 @@ export async function askCivicTrust(question: string): Promise<AssistantAnswer> 
       if (lang === "bn") {
         answer = toBanglaAnswer(answer);
         share = banglaShare(answer);
-        if (share < MIN_BANGLA_SHARE && !strictBangla && ASK_TIMEOUT_MS - (Date.now() - started) > LANGUAGE_RETRY_MIN_MS) {
+        if (share < MIN_BANGLA_SHARE && !strictBangla && (!useOpenai || keys.length > 0) && ASK_TIMEOUT_MS - (Date.now() - started) > LANGUAGE_RETRY_MIN_MS) {
           strictBangla = true;
+          // Spend no second paid attempt on a language correction when Groq is available.
+          if (useOpenai && keys.length) useOpenai = false;
           continue;
         }
       }
@@ -139,7 +147,7 @@ export async function askCivicTrust(question: string): Promise<AssistantAnswer> 
         answer,
         tools: toolsUsed(steps),
         ms: Date.now() - started,
-        model: groqEnv().GROQ_TEXT_MODEL,
+        model,
         lang,
         removedIds: cited.removed,
         banglaShare: Math.round(share * 100) / 100,
@@ -147,6 +155,11 @@ export async function askCivicTrust(question: string): Promise<AssistantAnswer> 
     } catch (e) {
       lastError = e;
       if (signal.aborted) break;
+      if (useOpenai) {
+        useOpenai = false;
+        console.warn("OpenAI assistant unavailable, falling back to Groq");
+        continue;
+      }
       if (isMalformedToolCall(e) && malformedRetries < MAX_MALFORMED_RETRIES) {
         malformedRetries++;
         console.warn(`Assistant tool call left out a field; asking again (${malformedRetries}/${MAX_MALFORMED_RETRIES})`);

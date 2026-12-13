@@ -29,6 +29,11 @@ const groqSchema = z.object({
   GROQ_TEXT_MODEL: z.string().default("openai/gpt-oss-120b"),
 });
 
+const openaiSchema = z.object({
+  OPENAI_API_KEY: z.string().trim().min(20),
+  OPENAI_TEXT_MODEL: z.string().trim().min(1).default("gpt-6-luna"),
+});
+
 const glmSchema = z.object({
   GLM_API_KEY: z.string().min(10),
   GLM_API_BASE: z.url().default("https://open.bigmodel.cn/api/paas/v4"),
@@ -82,6 +87,7 @@ function lazyEnv<S extends z.ZodObject>(schema: S, name: string): () => z.infer<
 export const supabaseEnv = lazyEnv(supabaseSchema, "Supabase");
 export const geminiEnv = lazyEnv(geminiSchema, "Gemini");
 export const groqEnv = lazyEnv(groqSchema, "Groq");
+export const openaiEnv = lazyEnv(openaiSchema, "OpenAI text");
 export const glmEnv = lazyEnv(glmSchema, "GLM");
 export const ollamaEnv = lazyEnv(ollamaSchema, "Ollama");
 export const authEnv = lazyEnv(authSchema, "Staff sign-in");
@@ -135,6 +141,7 @@ export function envStatus() {
     auth: authConfigured(),
     gemini: geminiSchema.safeParse(process.env).success,
     groq: groqSchema.safeParse(process.env).success,
+    openai: openaiSchema.safeParse(process.env).success,
     glm: glmSchema.safeParse(process.env).success,
     ollama: ollamaSchema.safeParse(process.env).success,
     privacy: privacyConfigured(),
@@ -157,13 +164,19 @@ export function groqKeys(): string[] {
 /** The model names in use (configured or the defaults above), readable without any API key. */
 export function modelNames() {
   const vision = geminiSchema.shape.GEMINI_VISION_MODEL.parse(process.env.GEMINI_VISION_MODEL);
+  const groq = groqSchema.shape.GROQ_TEXT_MODEL.parse(process.env.GROQ_TEXT_MODEL);
+  const openai = openaiSchema.shape.OPENAI_TEXT_MODEL.parse(process.env.OPENAI_TEXT_MODEL);
+  const useOpenai = openaiSchema.safeParse(process.env).success;
   return {
     vision,
     /** Main vision model first, then the backups. */
     visionChain: parseList(vision, process.env.GEMINI_VISION_FALLBACK_MODELS),
     embedding: geminiSchema.shape.GEMINI_EMBEDDING_MODEL.parse(process.env.GEMINI_EMBEDDING_MODEL),
-    text: groqSchema.shape.GROQ_TEXT_MODEL.parse(process.env.GROQ_TEXT_MODEL),
-    textFallback: glmSchema.shape.GLM_TEXT_MODEL.parse(process.env.GLM_TEXT_MODEL),
+    text: useOpenai ? openai : groq,
+    textProvider: useOpenai ? "OpenAI" : "Groq",
+    textFallback: useOpenai ? groq : glmSchema.shape.GLM_TEXT_MODEL.parse(process.env.GLM_TEXT_MODEL),
+    textGlm: glmSchema.shape.GLM_TEXT_MODEL.parse(process.env.GLM_TEXT_MODEL),
+    openai,
     /** Null when no Ollama server is configured (e.g. on Vercel). */
     textLocal: process.env.OLLAMA_BASE_URL ? ollamaSchema.shape.OLLAMA_MODEL.parse(process.env.OLLAMA_MODEL) : null,
   };

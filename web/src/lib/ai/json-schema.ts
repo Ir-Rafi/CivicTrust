@@ -4,7 +4,7 @@ type JsonSchema = { [k: string]: unknown };
 
 /**
  * Convert a Zod schema to a plain JSON Schema that both Gemini's response_format
- * and Groq's strict json_schema mode accept: no $schema key, every object closed
+ * and OpenAI/Groq's strict json_schema mode accept: no $schema key, every object closed
  * (additionalProperties: false) and every property listed in `required`.
  */
 export function toStrictJsonSchema(schema: z.ZodType): JsonSchema {

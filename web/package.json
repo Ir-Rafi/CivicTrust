@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@ai-sdk/groq": "3.0.81",
+    "@ai-sdk/openai": "3.0.149",
     "@google/genai": "^2.30.0",
     "@mastra/core": "1.82.0",
     "@modelcontextprotocol/sdk": "1.32.2",

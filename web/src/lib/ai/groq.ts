@@ -7,8 +7,7 @@ import { toStrictJsonSchema } from "@/lib/ai/json-schema";
 import { explanationSchema, type Explanation } from "@/lib/ai/schemas";
 import type { SeverityResult } from "@/lib/severity";
 
-// Groq is the primary text provider (fast, strict JSON): bilingual explanations now, the
-// officer copilot later. GLM (glm.ts) is the fallback.
+// Groq provides strict-JSON explanations and is the fallback when OpenAI is configured.
 
 const clients = new Map<string, Groq>();
 function groq(key: string): Groq {

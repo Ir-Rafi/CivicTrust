@@ -424,7 +424,7 @@ function Stack({ tr }: { tr: Tr }) {
         <strong>{tr("Database", "ডেটাবেস")}</strong> — {tr("Supabase Postgres with PostGIS and pgvector, private storage", "Supabase Postgres, PostGIS ও pgvector সহ, সুরক্ষিত সংরক্ষণাগার")}
       </li>
       <li>
-        <strong>AI</strong> — Google Gemini, Groq, Zhipu GLM
+        <strong>AI</strong> — Google Gemini, {tr("optional OpenAI gpt-6-luna", "ঐচ্ছিক OpenAI gpt-6-luna")}, Groq, Zhipu GLM
       </li>
       <li>
         <strong>{tr("Infrastructure", "অবকাঠামো")}</strong> — {tr("Vercel and Supabase in Singapore; GitHub Actions CI", "সিঙ্গাপুরে Vercel ও Supabase; GitHub Actions CI")}

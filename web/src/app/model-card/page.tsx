@@ -144,13 +144,13 @@ async function ModelCard() {
       body: (
         <ul>
           <li>
-            {en ? "One-line Bangla and English reason for each score: Groq " : "প্রতিটি স্কোরের এক লাইনের বাংলা ও ইংরেজি কারণ: Groq "}
+            {en ? `One-line Bangla and English reason for each score: ${m.textProvider} ` : `প্রতিটি স্কোরের এক লাইনের বাংলা ও ইংরেজি কারণ: ${m.textProvider} `}
             <code>{m.text}</code>
-            {en ? ", with GLM " : ", বিকল্প GLM "}
+            {en ? ", with fallback " : ", বিকল্প "}
             <code>{m.textFallback}</code>
             {en
-              ? " as fallback. They receive only computed facts (type, road, distances, score parts), never photos, and are told not to add anything. Display only: they decide nothing."
-              : "। এরা শুধু হিসাব করা তথ্য পায় (ধরন, রাস্তা, দূরত্ব, স্কোরের অংশ), কখনো ছবি নয়, আর কিছু যোগ না করার নির্দেশ থাকে। শুধু দেখানোর জন্য: এরা কোনো সিদ্ধান্ত নেয় না।"}
+              ? ". Adding an OpenAI key enables gpt-6-luna first, with reasoning disabled, a 300-token output cap and a four-second explanation timeout. Groq, GLM and optional Ollama remain available as fallbacks. Text providers receive only computed facts, never photos. These explanations do not make workflow decisions."
+              : "। কী সেট করা থাকলে OpenAI-এর gpt-6-luna আগে ব্যবহার হয়। তখন রিজনিং বন্ধ থাকে, উত্তর সর্বোচ্চ ৩০০ টোকেন এবং সময়সীমা চার সেকেন্ড। Groq ও GLM বিকল্প হিসেবে থাকে। এরা শুধু হিসাব করা তথ্য পায়, কখনো ছবি নয়। ব্যাখ্যা কোনো কাজের সিদ্ধান্ত বদলায় না।"}
           </li>
           <li>
             {en
@@ -173,11 +173,16 @@ async function ModelCard() {
       body: (
         <ul>
           <li>
-            {en ? "The Mastra assistant uses Groq " : "টুল ব্যবহারকারী এজেন্ট (Mastra), Groq "}
+            {en ? `The Mastra assistant uses ${m.textProvider} ` : `Mastra সহকারী ${m.textProvider} `}
             <code>{m.text}</code>
             {en
-              ? " answers officers' questions by choosing and combining 7 read-only tools: issues, timelines, policy search, contractor scorecards, KPIs, audit check and overdue repairs. The same privacy filters as the MCP server apply."
+              ? " to answer officers' questions by choosing and combining 7 read-only tools: issues, timelines, policy search, contractor scorecards, KPIs, audit check and overdue repairs. The same privacy filters as the MCP server apply."
               : "-এ চলে; কর্মকর্তার প্রশ্নের উত্তর দিতে ৭টি শুধু-পড়ার টুল বেছে নেয় আর মেলায়: সমস্যা, ইতিহাস, নীতিমালা খোঁজা, ঠিকাদারদের কাজের হিসাব, KPI, অডিট যাচাই আর সময় পেরোনো মেরামত। MCP সার্ভারের মতো একই গোপনীয়তা-ফিল্টার প্রযোজ্য।"}
+          </li>
+          <li>
+            {en
+              ? "With OpenAI configured, reasoning and response storage are disabled. Each model step has a 600-token output cap, with at most six steps and 12 seconds for the paid attempt. Failed OpenAI requests fall back to Groq without automatic paid retries."
+              : "OpenAI সেট করা থাকলে রিজনিং ও উত্তর সংরক্ষণ বন্ধ থাকে। প্রতি ধাপের উত্তর সর্বোচ্চ ৬০০ টোকেন, মোট ছয় ধাপ এবং OpenAI-এর জন্য ১২ সেকেন্ড সময় থাকে। OpenAI ব্যর্থ হলে বারবার পেইড অনুরোধ না পাঠিয়ে Groq ব্যবহার হয়।"}
           </li>
           <li>
             {en

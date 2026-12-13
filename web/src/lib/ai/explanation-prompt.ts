@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Shared by Groq (primary) and GLM (fallback) so both explain severity the same way.
+ * Shared by OpenAI, Groq and GLM so each provider explains severity from the same facts.
  * Rules and examples are generic patterns: never put values from test cases here (the model
  * copies them, and the test then proves nothing). The Bangla rules exist because a line
  * translated from English reads as machine output ("গর্ত আবাসিক রাস্তায়…"); the examples

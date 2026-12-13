@@ -1,5 +1,5 @@
 /**
- * Ask the officer assistant real questions against the live database and Groq. Read-only:
+ * Ask the officer assistant real questions against the live database and configured text provider. Read-only:
  * every tool only reads, and nothing is written to the audit log (the officer action does that).
  *
  *   pnpm smoke:agent                      # built-in questions
