@@ -176,8 +176,8 @@ async function ModelCard() {
             {en ? `The Mastra assistant uses ${m.textProvider} ` : `Mastra সহকারী ${m.textProvider} `}
             <code>{m.text}</code>
             {en
-              ? " to answer officers' questions by choosing and combining 7 read-only tools: issues, timelines, policy search, contractor scorecards, KPIs, audit check and overdue repairs. The same privacy filters as the MCP server apply."
-              : "-এ চলে; কর্মকর্তার প্রশ্নের উত্তর দিতে ৭টি শুধু-পড়ার টুল বেছে নেয় আর মেলায়: সমস্যা, ইতিহাস, নীতিমালা খোঁজা, ঠিকাদারদের কাজের হিসাব, KPI, অডিট যাচাই আর সময় পেরোনো মেরামত। MCP সার্ভারের মতো একই গোপনীয়তা-ফিল্টার প্রযোজ্য।"}
+              ? " to answer officers' questions by choosing and combining 8 read-only tools: issues, timelines, policy search, contractor scorecards, KPIs, audit check, overdue repairs and the accountability graph (Graph RAG: who did which job, where, payment status and review flags). The same privacy filters as the MCP server apply."
+              : "-এ চলে; কর্মকর্তার প্রশ্নের উত্তর দিতে ৮টি শুধু-পড়ার টুল বেছে নেয় আর মেলায়: সমস্যা, ইতিহাস, নীতিমালা খোঁজা, ঠিকাদারদের কাজের হিসাব, KPI, অডিট যাচাই, সময় পেরোনো মেরামত আর জবাবদিহি গ্রাফ (Graph RAG: কোন কাজ কে করেছে, কোথায়, পেমেন্টের অবস্থা আর পর্যালোচনার ফ্ল্যাগ)। MCP সার্ভারের মতো একই গোপনীয়তা-ফিল্টার প্রযোজ্য।"}
           </li>
           <li>
             {en

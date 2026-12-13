@@ -474,7 +474,7 @@ function AiLayer({ live, lang, tr }: { live: ReturnType<typeof liveSettings>; la
               <td className="mono">{live.models.textLocal ?? tr("not configured on this server", "এই সার্ভারে চালু নেই")}</td>
             </tr>
             <tr>
-              <td>{tr("Officer assistant (Mastra agent, 7 read-only tools)", "কর্মকর্তার সহকারী (Mastra এজেন্ট, ৭টি শুধু-পড়ার টুল)")}</td>
+              <td>{tr("Officer assistant (Mastra agent, 8 read-only tools)", "কর্মকর্তার সহকারী (Mastra এজেন্ট, ৮টি শুধু-পড়ার টুল)")}</td>
               <td className="mono">{live.models.text}</td>
             </tr>
           </tbody>
