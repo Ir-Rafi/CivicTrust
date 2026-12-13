@@ -248,7 +248,7 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
 
   return (
     <div className={activeSelectedId ? "officer-queue officer-queue-with-detail" : "officer-queue"}>
-      <div className="stack" style={{ gap: 24 }}>
+      <div className="stack officer-queue-main" style={{ gap: 24 }}>
         {view === "queue" && (
         <section className="card officer-queue-card">
           {activeSelectedId === null && (
@@ -363,7 +363,7 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
       </div>
 
       {activeSelectedId !== null && (
-        <aside className="card card-high">
+        <aside className="card card-high officer-detail-panel">
           {activeSelectedId === panelIssueId ? children : <DetailPanelSkeleton />}
         </aside>
       )}

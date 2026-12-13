@@ -122,7 +122,7 @@ export function PhasePlanFields({
       drafts.slice(0, i).every((_, previous) => phaseComplete(previous)),
   );
   return (
-    <fieldset className="stack" style={{ gap: 12, marginBottom: 16 }}>
+    <fieldset className="phase-plan-box">
       <legend className="title-medium">
         {b ? "কাজের ধাপ ও সময়সীমা" : "Work phases and deadlines"}
       </legend>
@@ -134,9 +134,9 @@ export function PhasePlanFields({
           {baseline}% {b ? "সম্পন্ন" : "complete"}.
         </p>
       )}
-      <div className="field-grid">
+      <div className="phase-header-grid">
         <label className="input-field-group">
-          {b ? "কাজ শেষ করার সময়" : "Work deadline"}
+          <span className="input-field-label">{b ? "কাজ শেষ করার সময়" : "Work deadline"}</span>
           <input
             className="input-filled"
             type="date"
@@ -147,7 +147,7 @@ export function PhasePlanFields({
           />
         </label>
         <label className="input-field-group">
-          {b ? "ধাপের সংখ্যা" : "Number of phases"}
+          <span className="input-field-label">{b ? "ধাপের সংখ্যা" : "Number of phases"}</span>
           <select
             name="phaseCount"
             className="input-filled"
@@ -170,26 +170,29 @@ export function PhasePlanFields({
       {Array.from({ length: count }, (_, i) => (
         <fieldset
           key={i}
-          className="panel-outline"
-          style={{ padding: 12 }}
+          className="panel-outline phase-fieldset"
           disabled={!enabled[i]}
         >
-          <legend>
-            {b ? "ধাপ" : "Phase"} {i + 1}
-          </legend>
-          {!enabled[i] && (
-            <p className="label-small">
-              {!deadline
-                ? b
-                  ? "আগে কাজের শেষ তারিখ দিন।"
-                  : "Select the work deadline first."
-                : b
-                  ? "আগের ধাপটি পূরণ করার পর এই ধাপ পূরণ করুন।"
-                  : "Complete the previous phase before filling this phase."}
-            </p>
-          )}
+          <div className="phase-fieldset-head">
+            <span className="phase-legend">
+              {b ? "ধাপ" : "Phase"} {num(i + 1, lang)}
+            </span>
+            {!enabled[i] && (
+              <span className="label-small phase-hint">
+                {!deadline
+                  ? b
+                    ? "আগে শেষ তারিখ দিন"
+                    : "Set deadline first"
+                  : b
+                    ? "আগের ধাপ শেষ করে পূরণ করুন"
+                    : "Fill previous phase first"}
+              </span>
+            )}
+          </div>
           <label className="input-field-group">
-            {b ? "এই ধাপে যা শেষ করতে হবে" : "Work to complete in this phase"}
+            <span className="input-field-label">
+              {b ? "এই ধাপে যা শেষ করতে হবে" : "Work to complete in this phase"}
+            </span>
             <input
               className="input-filled"
               name={`phase-${i}-description`}
@@ -200,9 +203,11 @@ export function PhasePlanFields({
               onChange={(e) => update(i, "description", e.target.value)}
             />
           </label>
-          <div className="field-grid">
+          <div className="phase-metrics-grid">
             <label className="input-field-group">
-              {b ? "মোট কাজের কত % শেষ হবে" : "Cumulative completion %"}
+              <span className="input-field-label">
+                {b ? "মোট অগ্রগতি (%)" : "Completion %"}
+              </span>
               <input
                 className="input-filled"
                 name={`phase-${i}-target`}
@@ -221,7 +226,9 @@ export function PhasePlanFields({
               />
             </label>
             <label className="input-field-group">
-              {b ? "শেষ করার সময়" : "Due time"}
+              <span className="input-field-label">
+                {b ? "শেষ করার সময়" : "Due date"}
+              </span>
               <input
                 className="input-filled"
                 name={`phase-${i}-due`}
@@ -255,7 +262,9 @@ export function PhasePlanFields({
               )}
             </label>
             <label className="input-field-group">
-              {b ? "সময়সীমার আগে/পরে ছাড়" : "Threshold ±"}
+              <span className="input-field-label">
+                {b ? "সময়ের ছাড় (±)" : "Grace ±"}
+              </span>
               <input
                 className="input-filled"
                 name={`phase-${i}-threshold`}
@@ -269,7 +278,7 @@ export function PhasePlanFields({
               />
             </label>
             <label className="input-field-group">
-              {b ? "একক" : "Unit"}
+              <span className="input-field-label">{b ? "একক" : "Unit"}</span>
               <select
                 className="input-filled"
                 name={`phase-${i}-unit`}
@@ -295,7 +304,9 @@ export function PhasePlanFields({
       )}
       {unfinished && (
         <label className="input-field-group">
-          {b ? "যাচাই ও হস্তান্তরের কারণ" : "Manual review and handover reason"}
+          <span className="input-field-label">
+            {b ? "যাচাই ও হস্তান্তরের কারণ" : "Manual review and handover reason"}
+          </span>
           <textarea
             name="handoverReason"
             className="input-filled"

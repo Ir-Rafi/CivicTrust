@@ -27,32 +27,57 @@ export function SeverityBadge({ score, lang }: { score: number; lang: Lang }) {
 }
 
 /** Every factor behind the score, so citizens and officers can check it. */
-export function SeverityBreakdown({ severity, lang, t }: { severity: SeverityResult; lang: Lang; t: Dict["issue"] }) {
+export function SeverityBreakdown({
+  severity,
+  lang,
+  t,
+  collapsible = false,
+}: {
+  severity: SeverityResult;
+  lang: Lang;
+  t: Dict["issue"];
+  collapsible?: boolean;
+}) {
+  const list = (
+    <ul className="factor-list">
+      {severity.components.map((c) => (
+        <li key={c.key}>
+          <span>
+            <span style={{ fontWeight: 500 }}>{lang === "bn" ? c.labelBn : c.label}</span>
+            <span className="label-small" style={{ display: "block" }}>
+              {lang === "bn" ? c.detailBn : c.detail}
+            </span>
+          </span>
+          <strong style={{ opacity: c.points > 0 ? 1 : 0.5, fontVariantNumeric: "tabular-nums" }}>
+            +{num(c.points, lang, 2)}
+          </strong>
+        </li>
+      ))}
+      <li className="total">
+        <span>
+          = {num(severity.raw, lang, 2)} → {num(severity.score, lang)} {t.outOf}
+        </span>
+      </li>
+    </ul>
+  );
+
+  if (collapsible) {
+    return (
+      <details className="panel">
+        <summary className="title-medium" style={{ cursor: "pointer" }}>
+          {t.why} ({num(severity.score, lang)}/{num(10, lang)})
+        </summary>
+        <div style={{ marginTop: 8 }}>{list}</div>
+      </details>
+    );
+  }
+
   return (
     <div className="panel">
       <div className="eyebrow" style={{ marginBottom: 6 }}>
         {t.why}
       </div>
-      <ul className="factor-list">
-        {severity.components.map((c) => (
-          <li key={c.key}>
-            <span>
-              <span style={{ fontWeight: 500 }}>{lang === "bn" ? c.labelBn : c.label}</span>
-              <span className="label-small" style={{ display: "block" }}>
-                {lang === "bn" ? c.detailBn : c.detail}
-              </span>
-            </span>
-            <strong style={{ opacity: c.points > 0 ? 1 : 0.5, fontVariantNumeric: "tabular-nums" }}>
-              +{num(c.points, lang, 2)}
-            </strong>
-          </li>
-        ))}
-        <li className="total">
-          <span>
-            = {num(severity.raw, lang, 2)} → {num(severity.score, lang)} {t.outOf}
-          </span>
-        </li>
-      </ul>
+      {list}
     </div>
   );
 }

@@ -189,7 +189,7 @@ export function AssignForm({
 
   return (
     <form onSubmit={submit}>
-      <div className="field-grid">
+      <div className="assign-top-grid">
         <div className="input-field-group">
           <label className="input-field-label" htmlFor="as-type">
             {t.officer.assignTo}

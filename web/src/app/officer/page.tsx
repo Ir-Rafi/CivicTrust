@@ -172,7 +172,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
         </div>
       )}
 
-      <SeverityBreakdown severity={stored} lang={lang} t={t.issue} />
+      <SeverityBreakdown severity={stored} lang={lang} t={t.issue} collapsible />
       {orders.filter(o=>o.phasePlan).map(o=><PhaseProgress key={o.id} plan={o.phasePlan!} lang={lang} officer/>)}
 
       <section className="panel">

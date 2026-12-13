@@ -184,12 +184,12 @@
 body {
   background-color: var(--md-surface);
   color: var(--md-on-surface);
-  /* English in Noto Sans; Bangla glyphs fall through to Noto Sans Bengali. */
+  /* English in Poppins; Bangla glyphs fall through to Hind Siliguri. */
   font-family: var(--font-latin), var(--font-bengali), "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 1rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ---------------- Typography ---------------- */
@@ -308,7 +308,123 @@ body {
 }
 @media (min-width: 1100px) {
   .officer-queue-with-detail {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(480px, 1fr);
+    align-items: start;
+  }
+  .officer-queue-with-detail > .officer-queue-main {
+    position: sticky;
+    top: 80px;
+  }
+  .officer-queue-with-detail > .officer-queue-main > .card {
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .officer-queue-with-detail .officer-queue-card {
+    padding: 18px;
+  }
+  .officer-queue-with-detail .officer-filters {
+    gap: 10px;
+    margin-block-end: 14px;
+  }
+}
+.officer-detail-panel .stack {
+  gap: 12px;
+}
+.officer-detail-panel .panel {
+  padding: 16px;
+}
+.assign-top-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.35fr 0.9fr;
+  gap: 10px 12px;
+  margin-bottom: 14px;
+}
+.assign-top-grid .input-field-group {
+  margin-bottom: 0;
+  gap: 4px;
+}
+.assign-top-grid .input-field-label {
+  font-size: 0.8125rem;
+  padding-left: 0;
+}
+.assign-top-grid .input-filled {
+  height: 38px;
+  padding: 0 10px;
+  font-size: 0.9375rem;
+}
+.phase-plan-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+.phase-plan-box > legend {
+  margin-bottom: 2px;
+}
+.phase-plan-box .input-field-group {
+  margin-bottom: 0;
+  gap: 3px;
+}
+.phase-plan-box .input-field-label {
+  font-size: 0.8125rem;
+  padding-left: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phase-plan-box .input-filled {
+  height: 36px;
+  padding: 0 8px;
+  font-size: 0.875rem;
+}
+.phase-header-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+.phase-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  min-width: 0;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing);
+}
+.phase-fieldset:disabled {
+  opacity: 0.68;
+}
+.phase-fieldset-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.phase-legend {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+.phase-hint {
+  font-size: 0.8125rem;
+}
+.phase-metrics-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.35fr 0.8fr 0.9fr;
+  gap: 6px 8px;
+}
+@media (max-width: 580px) {
+  .assign-top-grid,
+  .phase-header-grid {
+    grid-template-columns: 1fr;
+  }
+  .phase-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .asymmetric-grid {
