@@ -21,6 +21,7 @@
 **AI**
 
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white)](https://developers.openai.com/)
 [![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge)](https://groq.com/)
 [![GLM](https://img.shields.io/badge/GLM_%28Zhipu_AI%29-3859FF?style=for-the-badge)](https://open.bigmodel.cn/)
 [![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)](https://ollama.com/)
@@ -119,12 +120,14 @@ CivicTrust **verifies the outcome**. Automatic approval requires a fresh after-p
 | M2 Severity score | Transparent formula | 1–10 from the photo + road class + distance to schools/hospitals + reports + days open; every factor is shown |
 | M3 Duplicate filter | PostGIS + Gemini | Searches open issues within 25 m and merges confident visual matches |
 | M4 Repair verifier | GPS + time + Gemini | Checks freshness, location and before/after evidence; routes uncertain repairs to officer review |
-| Explanation | Optional OpenAI gpt-6-luna, then Groq, GLM and optional Ollama | One-line reason in Bangla and English, written only from computed facts. Without an OpenAI key, Groq stays primary. |
+| Explanation | OpenAI gpt-6-luna primary; Groq, GLM and optional Ollama fallbacks | One-line reason in Bangla and English, written only from computed facts. Deployments without an OpenAI key use Groq first. |
 | Policy RAG | Gemini embeddings + pgvector | Retrieves the pilot policy citation for repair deadlines |
-| Officer assistant | Mastra agent on configured OpenAI or Groq | "Ask CivicTrust" uses seven read-only tools and verifies cited IDs. A configured OpenAI key enables gpt-6-luna with Groq fallback. It cannot change records. |
+| Officer assistant | Mastra agent on OpenAI gpt-6-luna, with Groq fallback | "Ask CivicTrust" uses seven read-only tools and verifies cited IDs. It cannot change records. Deployments without an OpenAI key use Groq. |
 | Repair quality score | Gemini vision | A predictive 1–5 score for the repair, blended with citizen ratings as they arrive (citizen ratings count for up to 88%) |
 | Photo privacy | YuNet (faces) + YOLOv9-t (number plates), ONNX | Blurs faces and number plates; only the blurred copy can be published, and only after an officer approves it |
 | Road-damage detector | YOLOX-Nano, ONNX | [41.99% mAP@0.5 on 5,716 held-out RDD2022 images](ml-service/yolox/README.md#held-out-rdd2022-results) for potholes and cracks. Dhaka validation is pending. |
+
+Eight was checked on 13 December 2026: OpenAI `gpt-6-luna` is configured as the primary text model, Gemini remains the vision provider, and YOLOX runs in shadow mode. The backup deployment is an older build and does not yet include the OpenAI integration.
 
 The score is computed in code; text models explain its inputs. AI calls have timeouts. If every explanation provider fails, factual observations remain available; an unavailable repair verifier requires officer review.
 
@@ -178,7 +181,7 @@ Use [`TEST.md`](TEST.md) for acceptance scenarios. Measured figures appear on th
 
 ## Hosting
 
-The app runs on Vercel in Singapore (`sin1`), next to the Supabase database in Singapore (`ap-southeast-1`), the closest Supabase region to Bangladesh. Bangladesh's Personal Data Protection Ordinance 2025 requires restricted data to stay in the country, so a real rollout moves the database to Bangladesh-hosted or self-hosted Postgres.
+The app runs on Vercel in Singapore (`sin1`), next to the Supabase database in Singapore (`ap-southeast-1`), the closest Supabase region to Bangladesh. The rollout plan remains Bangladesh-hosted or self-hosted Postgres. The current legal reference is the [Personal Data Protection Act, 2026](https://bdlaws.minlaw.gov.bd/act-print-1692.html); data classification, storage and transfer requirements need to be assessed for the production deployment.
 
 ## Run it locally
 
@@ -187,7 +190,7 @@ Requires Node 24 (`nvm use` reads `.nvmrc`) and pnpm.
 ```bash
 cd web
 pnpm install
-cp .env.example .env.local    # add Supabase (secret and publishable), Gemini, Groq and GLM keys
+cp .env.example .env.local    # add Supabase, Gemini and OpenAI keys; Groq/GLM provide text fallbacks
 pnpm dev                      # http://localhost:3000
 ```
 
@@ -212,9 +215,9 @@ Declared as the Congress rules require.
 | Tool | Used for |
 |---|---|
 | Google Gemini (`gemini-3.8-flash`; backups `gemini-3.6-flash`, `gemini-3-flash-preview`, `gemini-3.1-flash-lite`; `gemini-embedding-001`) | In the product: photo analysis, duplicate check, repair verification, policy search |
-| Groq (`openai/gpt-oss-120b`), GLM (`glm-4.7-flash`, fallback) | In the product: one-line Bangla/English explanations from computed facts |
-| OpenAI (`gpt-6-luna`, optional) | Add `OPENAI_API_KEY` to `web/.env.local` and Vercel production to enable it. Set `OPENAI_TEXT_MODEL=gpt-6-luna`. Reasoning and response storage are disabled, with no automatic paid retries. Explanations allow 300 output tokens and four seconds. The assistant allows 600 output tokens per step, six steps and 12 seconds for the paid attempt, then uses Groq on failure. Total spending also depends on traffic, input size and tool steps. |
-| Mastra agent on OpenAI or Groq | In the product: the "Ask CivicTrust" officer assistant, with read-only tools. OpenAI is selected only when its key is configured. |
+| Groq (`openai/gpt-oss-120b`), GLM (`glm-4.7-flash`) | Text fallbacks: Groq backs up OpenAI for the assistant and explanations; GLM is a further explanation fallback. |
+| OpenAI (`gpt-6-luna`, primary on Eight) | Handles bilingual explanations and the officer assistant. For a new deployment, add `OPENAI_API_KEY` to `web/.env.local` and Vercel production. Set `OPENAI_TEXT_MODEL=gpt-6-luna`. Reasoning and response storage are disabled, with no automatic paid retries. Explanations allow 300 output tokens and four seconds. The assistant allows 600 output tokens per step, six steps and 12 seconds for the paid attempt, then uses Groq on failure. Total spending also depends on traffic, input size and tool steps. |
+| Mastra agent on OpenAI with Groq fallback | In the product: the "Ask CivicTrust" officer assistant, with read-only tools. Groq is primary on deployments without an OpenAI key. |
 | Ollama with Qwen 2.5 3B (optional, local) | In the product: last fallback for explanations where configured; Llama 3.2 3B and Gemma 2/3 were compared with `pnpm eval:local-models` |
 | OpenStreetMap Nominatim | In the product: road and area names for a location (not AI) |
 | Claude Code (Anthropic) | In development: writing and reviewing code, tests, database migrations and documentation, with team review |
