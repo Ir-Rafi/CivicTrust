@@ -1,0 +1,1705 @@
+{
+ "url": "http://localhost:3005",
+ "at": "2026-12-13T20:09:05.829Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 4,
+   "filled": [
+    0.79,
+    0.6,
+    0.54,
+    0.68
+   ],
+   "motion": {
+    "elements": 46,
+    "css": 33,
+    "transitions": 0,
+    "scripted": 13,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 3495,
+     "screens": 3.9,
+     "words": 413,
+     "img": 14,
+     "video": 0,
+     "canvas": 0,
+     "svg": 23,
+     "sections": 7,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 3,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 3,
+     "pictureSamples": [
+      "dhaka-road-repair-2024-jpg.jpg",
+      "pothole.jpg",
+      "garbage.jpg",
+      "open_drain.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+     "words": 4,
+     "chars": 24,
+     "lines": 2,
+     "size": 69.6,
+     "vw": 4.8,
+     "font": "Poppins",
+     "weight": 700,
+     "tracking": -0.025,
+     "leading": 1.04,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.47,
+     "top": 227,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+     "words": 4,
+     "lines": 2,
+     "size": 69.6,
+     "font": "Poppins"
+    },
+    "headings": [
+     {
+      "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+      "words": 4,
+      "chars": 24,
+      "lines": 2,
+      "size": 69.6,
+      "vw": 4.8,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.04,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.47,
+      "top": 227,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "৭",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.11,
+      "top": 328,
+      "tag": "b",
+      "kind": "heading"
+     },
+     {
+      "text": "৳ ৮৫,০০০",
+      "words": 2,
+      "chars": 8,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.11,
+      "top": 328,
+      "tag": "b",
+      "kind": "heading"
+     },
+     {
+      "text": "৩",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.11,
+      "top": 450,
+      "tag": "b",
+      "kind": "heading"
+     },
+     {
+      "text": "০",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 31.7,
+      "vw": 2.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.11,
+      "top": 450,
+      "tag": "b",
+      "kind": "heading"
+     },
+     {
+      "text": "A",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Poppins",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.03,
+      "top": 887,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "B",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 52,
+      "vw": 3.6,
+      "font": "Poppins",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.02,
+      "top": 887,
+      "tag": "div",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 7,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 1,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Poppins",
+       "share": 0.99,
+       "mono": false
+      },
+      {
+       "family": "Helvetica Neue",
+       "share": 0.01,
+       "mono": false
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      22,
+      24,
+      52,
+      70
+     ],
+     "sizeCount": 10,
+     "notLoaded": [],
+     "body": {
+      "font": "Poppins",
+      "size": 15,
+      "leading": 1.5,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 7.6
+     },
+     "measureChars": 63,
+     "max": {
+      "size": 69.6,
+      "vw": 4.8,
+      "font": "Poppins",
+      "text": "আগে প্রমাণ,"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.04,
+     "centerShare": 0.01,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#fbfcfa",
+     "bodyBgHsl": {
+      "h": 90,
+      "s": 0.25,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#0a120e",
+       "top": 76,
+       "hsl": {
+        "h": 150,
+        "s": 0.29,
+        "l": 0.05
+       }
+      },
+      {
+       "color": "#f3f6f4",
+       "top": 1179,
+       "hsl": {
+        "h": 140,
+        "s": 0.14,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#151a17",
+       "top": 3118,
+       "hsl": {
+        "h": 144,
+        "s": 0.11,
+        "l": 0.09
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#4f5350",
+       "share": 0.51
+      },
+      {
+       "color": "#151a17",
+       "share": 0.17
+      },
+      {
+       "color": "#fbfcfa",
+       "share": 0.08
+      },
+      {
+       "color": "#b7c2bc",
+       "share": 0.08
+      },
+      {
+       "color": "#c9d4ce",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#ecf1ee",
+      "hsl": {
+       "h": 144,
+       "s": 0.15,
+       "l": 0.94
+      },
+      "fg": "#151a17"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 4,
+     "inHero": 4,
+     "radius": 4,
+     "height": 45,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "English",
+      "সাইন-ইন",
+      "সমস্যা জানান",
+      "মেরামত দেখুন"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 1,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 8,
+     "roundedMedia": 5,
+     "mediaRadius": 2,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": false,
+       "top": 312
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.72
+     }
+    ],
+    "nav": {
+     "links": 7,
+     "fixed": true,
+     "height": 64,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "hind siliguri",
+     "poppins",
+     "poppins fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 3495,
+    "margins": {
+     "left": 32,
+     "right": 49
+    },
+    "sections": [
+     {
+      "sel": "main.container.flex-1",
+      "tag": "main",
+      "top": 64,
+      "height": 2958,
+      "words": 368,
+      "media": 14,
+      "middle": 0,
+      "heading": {
+       "text": "আগে প্রমাণ,",
+       "size": 70,
+       "tag": "h1"
+      },
+      "left": 0,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 51,
+      "fullBleed": true,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer.site-footer",
+      "tag": "footer",
+      "top": 3118,
+      "height": 377,
+      "words": 41,
+      "media": 0,
+      "middle": 294,
+      "heading": null,
+      "left": 32,
+      "right": 52,
+      "textLeft": 32,
+      "textRight": 52,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+      "size": 70,
+      "top": 227,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 32,
+      "n": 4
+     },
+     {
+      "x": 84,
+      "n": 3
+     },
+     {
+      "x": 766,
+      "n": 2
+     },
+     {
+      "x": 66,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 10,
+    "bodySize": 15,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0.1,
+    "voidBox": {
+     "x": 360,
+     "y": 780,
+     "w": 1080,
+     "h": 120
+    }
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 5,
+   "filled": [
+    0.9,
+    0.76,
+    0.5,
+    0.64,
+    0.91
+   ],
+   "motion": {
+    "elements": 55,
+    "css": 41,
+    "transitions": 0,
+    "scripted": 14,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 4878,
+     "screens": 4.8,
+     "words": 403,
+     "img": 15,
+     "video": 0,
+     "canvas": 0,
+     "svg": 23,
+     "sections": 7,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 3,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 3,
+     "pictureSamples": [
+      "dhaka-road-repair-2024-jpg.jpg",
+      "pothole.jpg",
+      "garbage.jpg",
+      "open_drain.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+     "words": 4,
+     "chars": 24,
+     "lines": 2,
+     "size": 38.4,
+     "vw": 5,
+     "font": "Poppins",
+     "weight": 700,
+     "tracking": -0.025,
+     "leading": 1.04,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.49,
+     "top": 112,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+     "words": 4,
+     "lines": 2,
+     "size": 38.4,
+     "font": "Poppins"
+    },
+    "headings": [
+     {
+      "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+      "words": 4,
+      "chars": 24,
+      "lines": 2,
+      "size": 38.4,
+      "vw": 5,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.04,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.49,
+      "top": 112,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "A",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 36,
+      "vw": 4.7,
+      "font": "Poppins",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.04,
+      "top": 910,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "B",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 36,
+      "vw": 4.7,
+      "font": "Poppins",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.03,
+      "top": 1126,
+      "tag": "div",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 3,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 1,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Poppins",
+       "share": 0.99,
+       "mono": false
+      },
+      {
+       "family": "Helvetica Neue",
+       "share": 0.01,
+       "mono": false
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      22,
+      24,
+      36,
+      38
+     ],
+     "sizeCount": 10,
+     "notLoaded": [],
+     "body": {
+      "font": "Poppins",
+      "size": 15,
+      "leading": 1.5,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 7.6
+     },
+     "measureChars": 63,
+     "max": {
+      "size": 38.4,
+      "vw": 5,
+      "font": "Poppins",
+      "text": "আগে প্রমাণ,"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.04,
+     "centerShare": 0.01,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#fbfcfa",
+     "bodyBgHsl": {
+      "h": 90,
+      "s": 0.25,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#0a120e",
+       "top": 76,
+       "hsl": {
+        "h": 150,
+        "s": 0.29,
+        "l": 0.05
+       }
+      },
+      {
+       "color": "#f3f6f4",
+       "top": 1354,
+       "hsl": {
+        "h": 140,
+        "s": 0.14,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#151a17",
+       "top": 4266,
+       "hsl": {
+        "h": 144,
+        "s": 0.11,
+        "l": 0.09
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#4f5350",
+       "share": 0.5
+      },
+      {
+       "color": "#151a17",
+       "share": 0.18
+      },
+      {
+       "color": "#fbfcfa",
+       "share": 0.08
+      },
+      {
+       "color": "#b7c2bc",
+       "share": 0.08
+      },
+      {
+       "color": "#c9d4ce",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#f3f6f4",
+      "hsl": {
+       "h": 140,
+       "s": 0.14,
+       "l": 0.96
+      },
+      "fg": "#151a17"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 9,
+     "inHero": 4,
+     "radius": 2,
+     "height": 81,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "English",
+      "সাইন-ইন",
+      "সমস্যা জানান",
+      "মেরামত দেখুন"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 1,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 9,
+     "roundedMedia": 5,
+     "mediaRadius": 2,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": false,
+       "top": 499
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.71
+     }
+    ],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 64,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "hind siliguri",
+     "poppins",
+     "poppins fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 4878,
+    "margins": {
+     "left": 17,
+     "right": 23
+    },
+    "sections": [
+     {
+      "sel": "main.container.flex-1",
+      "tag": "main",
+      "top": 64,
+      "height": 4141,
+      "words": 368,
+      "media": 15,
+      "middle": 0,
+      "heading": {
+       "text": "আগে প্রমাণ,",
+       "size": 38,
+       "tag": "h1"
+      },
+      "left": 0,
+      "right": 17,
+      "textLeft": 17,
+      "textRight": 40,
+      "fullBleed": true,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer.site-footer",
+      "tag": "footer",
+      "top": 4266,
+      "height": 612,
+      "words": 41,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": 17,
+      "right": 356,
+      "textLeft": 17,
+      "textRight": 356,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+      "size": 38,
+      "top": 112,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 39,
+      "n": 6
+     },
+     {
+      "x": 17,
+      "n": 4
+     }
+    ],
+    "leftBlocks": 10,
+    "bodySize": 15,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 7,
+   "filled": [
+    0.9,
+    0.83,
+    0.73,
+    0.5,
+    0.7,
+    0.8,
+    0.9
+   ],
+   "motion": {
+    "elements": 55,
+    "css": 41,
+    "transitions": 0,
+    "scripted": 14,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 5395,
+     "screens": 6.4,
+     "words": 402,
+     "img": 15,
+     "video": 0,
+     "canvas": 0,
+     "svg": 23,
+     "sections": 7,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 3,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 3,
+     "pictureSamples": [
+      "dhaka-road-repair-2024-jpg.jpg",
+      "pothole.jpg",
+      "garbage.jpg",
+      "open_drain.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+     "words": 4,
+     "chars": 24,
+     "lines": 2,
+     "size": 37.6,
+     "vw": 9.6,
+     "font": "Poppins",
+     "weight": 700,
+     "tracking": -0.025,
+     "leading": 1.04,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "center",
+     "widthRatio": 0.83,
+     "top": 104,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+     "words": 4,
+     "lines": 2,
+     "size": 37.6,
+     "font": "Poppins"
+    },
+    "headings": [
+     {
+      "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+      "words": 4,
+      "chars": 24,
+      "lines": 2,
+      "size": 37.6,
+      "vw": 9.6,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.04,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.83,
+      "top": 104,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "৭",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.27,
+      "top": 582,
+      "tag": "b",
+      "kind": "heading"
+     },
+     {
+      "text": "৳ ৮৫,০০০",
+      "words": 2,
+      "chars": 8,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.27,
+      "top": 582,
+      "tag": "b",
+      "kind": "heading"
+     },
+     {
+      "text": "৩",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.27,
+      "top": 711,
+      "tag": "b",
+      "kind": "heading"
+     },
+     {
+      "text": "০",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.27,
+      "top": 711,
+      "tag": "b",
+      "kind": "heading"
+     },
+     {
+      "text": "প্রতিটি মেরামত বাজেটের দুটি পথ",
+      "words": 5,
+      "chars": 30,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 903,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "A",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 36,
+      "vw": 9.2,
+      "font": "Poppins",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.07,
+      "top": 974,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "আগে পেমেন্ট",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.31,
+      "top": 1061,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "B",
+      "words": 1,
+      "chars": 1,
+      "lines": 1,
+      "size": 36,
+      "vw": 9.2,
+      "font": "Poppins",
+      "weight": 800,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.06,
+      "top": 1214,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "আগে প্রমাণ",
+      "words": 2,
+      "chars": 10,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.27,
+      "top": 1302,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "কোথায় সমস্যার রিপোর্ট আসছে",
+      "words": 4,
+      "chars": 27,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.83,
+      "top": 1485,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "একটি ছবি থেকে পেমেন্ট পর্যন্ত",
+      "words": 5,
+      "chars": 29,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 2415,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "বাসিন্দাদের জানানো সমস্যার উদাহরণ",
+      "words": 4,
+      "chars": 33,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3370,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "প্রোটোটাইপটি ব্যবহার করুন",
+      "words": 3,
+      "chars": 25,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Poppins",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3989,
+      "tag": "h2",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 14,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 2,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Poppins",
+       "share": 0.99,
+       "mono": false
+      },
+      {
+       "family": "Helvetica Neue",
+       "share": 0.01,
+       "mono": false
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      22,
+      24,
+      36,
+      38
+     ],
+     "sizeCount": 10,
+     "notLoaded": [],
+     "body": {
+      "font": "Poppins",
+      "size": 15,
+      "leading": 1.5,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 7.6
+     },
+     "measureChars": 36,
+     "max": {
+      "size": 37.6,
+      "vw": 9.6,
+      "font": "Poppins",
+      "text": "আগে প্রমাণ,"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.04,
+     "centerShare": 0,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#fbfcfa",
+     "bodyBgHsl": {
+      "h": 90,
+      "s": 0.25,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#0a120e",
+       "top": 76,
+       "hsl": {
+        "h": 150,
+        "s": 0.29,
+        "l": 0.05
+       }
+      },
+      {
+       "color": "#0f1713",
+       "top": 480,
+       "hsl": {
+        "h": 150,
+        "s": 0.21,
+        "l": 0.07
+       }
+      },
+      {
+       "color": "#f3f6f4",
+       "top": 1467,
+       "hsl": {
+        "h": 140,
+        "s": 0.14,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#151a17",
+       "top": 4783,
+       "hsl": {
+        "h": 144,
+        "s": 0.11,
+        "l": 0.09
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#4f5350",
+       "share": 0.5
+      },
+      {
+       "color": "#151a17",
+       "share": 0.17
+      },
+      {
+       "color": "#fbfcfa",
+       "share": 0.08
+      },
+      {
+       "color": "#b7c2bc",
+       "share": 0.08
+      },
+      {
+       "color": "#c9d4ce",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#0b6e3f",
+      "hsl": {
+       "h": 152,
+       "s": 0.82,
+       "l": 0.24
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": [
+      {
+       "text": "Trust",
+       "ratio": 3.3,
+       "need": 4.5,
+       "size": 16,
+       "fg": "#12a05c",
+       "bg": "#fbfcfa"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 2,
+     "inHero": 2,
+     "radius": 4,
+     "height": 45,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "সমস্যা জানান",
+      "মেরামত দেখুন"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 1,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 9,
+     "roundedMedia": 3,
+     "mediaRadius": 2,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.88
+     }
+    ],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 64,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "hind siliguri",
+     "poppins",
+     "poppins fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 5395,
+    "margins": {
+     "left": 16,
+     "right": 16
+    },
+    "sections": [
+     {
+      "sel": "main.container.flex-1",
+      "tag": "main",
+      "top": 64,
+      "height": 4663,
+      "words": 368,
+      "media": 14,
+      "middle": 0,
+      "heading": {
+       "text": "আগে প্রমাণ,",
+       "size": 38,
+       "tag": "h1"
+      },
+      "left": 0,
+      "right": 0,
+      "textLeft": 16,
+      "textRight": 18,
+      "fullBleed": true,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer.site-footer",
+      "tag": "footer",
+      "top": 4783,
+      "height": 612,
+      "words": 41,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": 16,
+      "right": 28,
+      "textLeft": 16,
+      "textRight": 28,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "আগে প্রমাণ, পরে পেমেন্ট।",
+      "size": 38,
+      "top": 104,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 34,
+      "n": 6
+     },
+     {
+      "x": 16,
+      "n": 4
+     }
+    ],
+    "leftBlocks": 10,
+    "bodySize": 15,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "size-count",
+   "width": 1440,
+   "message": "10 different font sizes (14, 15, 16, 17, 18, 20, 22, 24, 52, 70).",
+   "fix": "A page needs about five: display, heading, lead, body, small.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "body-size",
+   "width": 1440,
+   "message": "Body text is 15px.",
+   "fix": "Body copy 16–20px.",
+   "alsoAt": [
+    768
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "no-footage",
+   "width": 1440,
+   "message": "No video anywhere on the page.",
+   "fix": "Look for one honest clip with scripts/assets.mjs --video (the place, the material, the process) and use it as a muted loop with a poster frame. Defend its absence only if no clip fits the subject."
+  },
+  {
+   "level": "WARN",
+   "id": "off-centre",
+   "width": 1440,
+   "message": "The margins differ: 32px on the left, 49px on the right, at 1440px.",
+   "fix": "Put the navigation and the content on one pair of margins; check for padding on one side only, a scrollbar gutter, or a header on another inset than the page."
+  },
+  {
+   "level": "WARN",
+   "id": "contrast",
+   "width": 390,
+   "message": "Low-contrast text: \"Trust\" 3.3:1 needs 4.5:1",
+   "fix": "Darken or lighten the text colour."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "/home/sajid/Hackathon/CivicTrust/.taste-skill/after-prod/desktop-fold.jpg",
+   "pages": [
+    "/home/sajid/Hackathon/CivicTrust/.taste-skill/after-prod/desktop-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "/home/sajid/Hackathon/CivicTrust/.taste-skill/after-prod/tablet-fold.jpg",
+   "pages": [
+    "/home/sajid/Hackathon/CivicTrust/.taste-skill/after-prod/tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "/home/sajid/Hackathon/CivicTrust/.taste-skill/after-prod/mobile-fold.jpg",
+   "pages": [
+    "/home/sajid/Hackathon/CivicTrust/.taste-skill/after-prod/mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

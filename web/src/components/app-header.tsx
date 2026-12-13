@@ -11,11 +11,20 @@ import { authConfigured } from "@/lib/env";
 import { dict, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/session";
 
-function Brand({ name }: { name: string }) {
+function Brand({ name, inverted = false }: { name: string; inverted?: boolean }) {
+  const split = name === "CivicTrust";
   return (
     <Link href="/" className="brand-group">
       <Image src="/brand/civictrust-mark.png" alt="" width={40} height={40} priority className="brand-logo" />
-      <span className="brand-name">{name}</span>
+      <span className={`brand-name${inverted ? " brand-name-inverted" : ""}`}>
+        {split ? (
+          <>
+            Civic<span className="brand-name-accent">Trust</span>
+          </>
+        ) : (
+          name
+        )}
+      </span>
     </Link>
   );
 }
@@ -88,14 +97,16 @@ export async function AppFooter() {
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <div style={{ fontWeight: 600, fontSize: "1.1rem", color: "var(--md-primary)", marginBottom: 6 }}>CivicTrust</div>
-          <p className="label-small">{t.footer.about}</p>
+          <div className="brand-name brand-name-inverted" style={{ fontSize: "1.35rem", marginBottom: 8 }}>
+            Civic<span className="brand-name-accent">Trust</span>
+          </div>
+          <p className="footer-about">{t.footer.about}</p>
         </div>
         <div>
-          <div className="label-small" style={{ fontWeight: 600, marginBottom: 6 }}>
+          <div className="footer-heading">
             {t.footer.pages}
           </div>
-          <ul style={{ listStyle: "none", fontSize: "0.9375rem", lineHeight: 2 }}>
+          <ul className="footer-links">
             <li>
               <Link prefetch={false} href="/docs">{t.nav.docs}</Link>
             </li>
@@ -123,10 +134,10 @@ export async function AppFooter() {
           </ul>
         </div>
         <div>
-          <div className="label-small" style={{ fontWeight: 600, marginBottom: 6 }}>
+          <div className="footer-heading">
             {t.footer.attribution}
           </div>
-          <p className="label-small">{t.footer.osm}</p>
+          <p className="footer-about">{t.footer.osm}</p>
         </div>
       </div>
     </footer>

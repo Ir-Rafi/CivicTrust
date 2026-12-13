@@ -1,31 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_Da_2, Noto_Sans, Noto_Sans_Bengali } from "next/font/google";
+import { Hind_Siliguri, Poppins } from "next/font/google";
 import { Suspense } from "react";
 import { AppFooter, AppHeader, AppHeaderFallback } from "@/components/app-header";
 import "./globals.css";
 
-// Bengali subset only, no metric fallback: Latin text falls through to Segoe UI / system-ui,
-// matching the design's font stack.
-const bengali = Noto_Sans_Bengali({
+// Pitch-deck typography: Hind Siliguri for Bangla and Poppins for Latin display + UI text.
+const bengali = Hind_Siliguri({
   variable: "--font-bengali",
   subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
   preload: false,
   adjustFontFallback: false,
   fallback: [],
 });
 
-// Headings: one rounded family that covers both Bangla and English, so a Bangla title and its
-// English twin look like the same product.
-const display = Baloo_Da_2({
+const display = Poppins({
   variable: "--font-display",
-  subsets: ["bengali", "latin"],
-  preload: false,
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
-// Body text in English: Noto Sans, the Latin sibling of Noto Sans Bengali.
-const latin = Noto_Sans({
+const latin = Poppins({
   variable: "--font-latin",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -36,7 +34,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#17804a",
+  themeColor: "#0B6E3F",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

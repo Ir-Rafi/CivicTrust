@@ -1,6 +1,24 @@
-import { ArrowRight, Camera, CheckCircle2, Droplets, MapPin, Trash2, Waves, Construction, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  Banknote,
+  Camera,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  Construction,
+  Droplets,
+  GitMerge,
+  MapPin,
+  ScanEye,
+  ShieldCheck,
+  Trash2,
+  UserCheck,
+  Waves,
+  type LucideIcon,
+} from "lucide-react";
 import { Suspense } from "react";
 import { DensityMapLazy } from "@/components/home/density-map-lazy";
+import { HomeScrollReveal } from "@/components/home/scroll-reveal";
 import { RoleLink } from "@/components/role-link";
 import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
 import type { IssueType } from "@/lib/ai/schemas";
@@ -20,6 +38,9 @@ const ISSUE_ICON: Record<IssueType, LucideIcon> = {
   waterlogging: Droplets,
   other: MapPin,
 };
+
+const STEP_ICONS: LucideIcon[] = [Camera, ClipboardList, ScanEye, UserCheck, Banknote];
+const ANTI_FRAUD_ICONS: LucideIcon[] = [Clock, MapPin, GitMerge, ShieldCheck];
 const HOME_EXAMPLE_TYPES: IssueType[] = ["pothole", "garbage", "open_drain"];
 
 export default function Home() {
@@ -35,14 +56,29 @@ async function HomeView() {
   const t = dict(lang);
   return (
     <div className="home">
+      <HomeScrollReveal />
+
+      {/* Slide 1 + Slide 4: Full-bleed Dhaka street hero with protective scrim + live payment gate */}
       <section className="home-hero">
+        {/* eslint-disable-next-line @next/next/no-img-element -- credited hero photograph */}
+        <img
+          src="/homepage/dhaka-road-repair-2024-jpg.jpg"
+          alt=""
+          aria-hidden="true"
+          width={1920}
+          height={1440}
+          fetchPriority="high"
+          className="home-hero-bg"
+        />
+        <div className="home-hero-scrim" aria-hidden="true" />
+
         <div className="home-hero-copy">
           <h1 className="display-large rise rise-1">
             {t.home.heroA} <span className="home-accent">{t.home.heroB}</span>
           </h1>
           <p className="home-sub rise rise-2">{t.home.heroSub}</p>
           <div className="flex flex-wrap gap-3 rise rise-3">
-            <RoleLink role="citizen" className="btn btn-filled">
+            <RoleLink role="citizen" className="btn btn-filled btn-hero-primary">
               <Camera size={19} aria-hidden /> {t.home.ctaReport}
             </RoleLink>
             <RoleLink role="public" className="btn btn-tonal">
@@ -61,13 +97,36 @@ async function HomeView() {
             by Aashaa · CC BY-SA 4.0
           </p>
         </div>
-        <Suspense fallback={<CardSkeleton height={120} />}>
+
+        <Suspense fallback={<CardSkeleton height={240} />}>
           <LiveTiles lang={lang} />
         </Suspense>
       </section>
 
+      {/* Slide 3: Every repair budget has two options — Pay, then check vs Check, then pay */}
+      <section className="home-choice" aria-labelledby="choice-heading">
+        <h2 id="choice-heading" className="headline-small" data-reveal="">
+          {t.home.choiceTitle}
+        </h2>
+        <div className="home-choice-grid">
+          <div className="home-choice-col home-choice-old" data-reveal="" data-reveal-delay="40">
+            <div className="home-choice-letter display-font" aria-hidden="true">A</div>
+            <div className="home-choice-tag home-choice-tag-muted">{t.home.choiceOldLabel}</div>
+            <h3 className="headline-small home-choice-title">{t.home.choiceOldTitle}</h3>
+            <p className="body-medium">{t.home.choiceOldNote}</p>
+          </div>
+          <div className="home-choice-col home-choice-new" data-reveal="" data-reveal-delay="110">
+            <div className="home-choice-letter home-choice-letter-emerald display-font" aria-hidden="true">B</div>
+            <div className="home-choice-tag home-choice-tag-emerald">{t.home.choiceNewLabel}</div>
+            <h3 className="headline-small home-choice-title">{t.home.choiceNewTitle}</h3>
+            <p className="body-medium">{t.home.choiceNewNote}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Live Pilot Map + Latest Report */}
       <div className="home-live-grid">
-        <section className="home-map card rise rise-2" data-ui="density-map">
+        <section className="home-map" data-ui="density-map" data-reveal="">
           <div className="home-map-head">
             <div>
               <h2 className="headline-small">{t.home.mapTitle}</h2>
@@ -76,7 +135,7 @@ async function HomeView() {
             <div className="home-legend label-small" aria-label={t.home.mapLegend}>
               <span><i style={{ background: "#f25f4c" }} /> 8–10</span>
               <span><i style={{ background: "#f2a93b" }} /> 5–7</span>
-              <span><i style={{ background: "#1f9d55" }} /> 1–4</span>
+              <span><i style={{ background: "#12A05C" }} /> 1–4</span>
             </div>
           </div>
           <div className="home-map-frame">
@@ -90,27 +149,54 @@ async function HomeView() {
         </Suspense>
       </div>
 
-      <section className="home-steps">
-        <h2 className="headline-small">{t.home.stepsTitle}</h2>
-        <ol>
-          {t.home.steps.map(([title, sub], i) => (
-            <li key={title} className={`rise rise-${Math.min(i + 1, 4)}`}>
-              <span className="home-step-n display-font">{num(i + 1, lang)}</span>
-              <strong>{title}</strong>
-              <span className="label-small">{sub}</span>
-            </li>
-          ))}
+      {/* Slide 5: From one photo to payment + Hard to fake anti-fraud strip */}
+      <section className="home-steps" aria-labelledby="steps-heading">
+        <h2 id="steps-heading" className="headline-small" data-reveal="">
+          {t.home.stepsTitle}
+        </h2>
+        <ol className="home-step-list">
+          {t.home.steps.map(([title, sub], i) => {
+            const StepIcon = STEP_ICONS[i] ?? Camera;
+            const verb = t.home.stepVerbs[i] ?? title;
+            return (
+              <li key={title} className="home-step-col" data-reveal="" data-reveal-delay={String(i * 65)}>
+                <div className="home-step-icon">
+                  <StepIcon size={26} strokeWidth={1.8} aria-hidden />
+                </div>
+                <div className="home-step-bar">{verb}</div>
+                <p className="home-step-desc">{sub}</p>
+              </li>
+            );
+          })}
         </ol>
+
+        <div className="home-antifraud" data-reveal="" data-reveal-delay="120">
+          <div className="home-antifraud-stamp">{t.home.hardToFakeTitle}</div>
+          <ul className="home-antifraud-list">
+            {t.home.hardToFake.map((rule, i) => {
+              const GuardIcon = ANTI_FRAUD_ICONS[i] ?? ShieldCheck;
+              return (
+                <li key={rule}>
+                  <GuardIcon size={18} strokeWidth={2} aria-hidden className="home-antifraud-icon" />
+                  <span>{rule}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </section>
 
-      <section className="home-examples">
-        <h2 className="headline-small">{t.home.examplesTitle}</h2>
+      {/* Slide 2: Real credited pilot & problem examples */}
+      <section className="home-examples" aria-labelledby="examples-heading">
+        <h2 id="examples-heading" className="headline-small" data-reveal="">
+          {t.home.examplesTitle}
+        </h2>
         <div className="home-example-grid">
           {HOME_EXAMPLE_TYPES.map((issue, index) => {
             const photo = EXAMPLE_PHOTOS[issue];
             if (!photo) return null;
             return (
-              <figure key={issue} className={`home-example rise rise-${index + 1}`}>
+              <figure key={issue} className="home-example" data-reveal="" data-reveal-delay={String(index * 80)}>
                 <div className="home-example-image">
                   {/* eslint-disable-next-line @next/next/no-img-element -- bundled, credited issue examples */}
                   <img src={photo.src} alt={t.issueType[issue]} loading="lazy" decoding="async" />
@@ -133,21 +219,23 @@ async function HomeView() {
         </div>
       </section>
 
-      <section>
-        <h2 className="headline-small" style={{ marginBottom: 16 }}>
-          {t.chooseRole}
-        </h2>
+      {/* Asymmetric Editorial Role Directory */}
+      <section className="home-roles-section" aria-labelledby="roles-heading">
+        <div className="home-roles-lead" data-reveal="">
+          <h2 id="roles-heading" className="headline-small">
+            {t.chooseRole}
+          </h2>
+          <p className="body-medium" style={{ marginTop: 8 }}>
+            {t.home.roleIntro}
+          </p>
+        </div>
         <ul className="home-roles">
-          {ROLES.map((r) => (
-            <li key={r}>
-              <RoleLink role={r} className="card card-link block h-full w-full text-left">
-                <span className="title-medium" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                  {t.roles[r]}
-                  <ArrowRight size={18} aria-hidden style={{ color: "var(--md-primary)", flexShrink: 0 }} />
-                </span>
-                <span className="body-medium" style={{ display: "block", marginTop: 6 }}>
-                  {t.roleBlurb[r]}
-                </span>
+          {ROLES.map((r, i) => (
+            <li key={r} data-reveal="" data-reveal-delay={String(i * 60)}>
+              <RoleLink role={r} className="home-role-row">
+                <span className="home-role-title">{t.roles[r]}</span>
+                <span className="home-role-blurb">{t.roleBlurb[r]}</span>
+                <ArrowRight size={18} aria-hidden className="home-role-arrow" />
               </RoleLink>
             </li>
           ))}
@@ -171,7 +259,7 @@ async function LatestReportCard({ lang }: { lang: Lang }) {
   const example = ownPhoto ? null : EXAMPLE_PHOTOS[r.issue_type];
   const photo = ownPhoto ?? example?.src ?? null;
   return (
-    <article className="home-latest-report rise rise-2" aria-label={t.home.latest} data-ui="latest-report">
+    <article className="home-latest-report" aria-label={t.home.latest} data-ui="latest-report" data-reveal="" data-reveal-delay="80">
       <div className="home-latest-content">
         <div className="label-small">{t.home.latest} · #CT-{r.id}</div>
         <div className={`home-latest-photo ${tone}`}>
@@ -223,13 +311,19 @@ async function LiveTiles({ lang }: { lang: Lang }) {
     ["plain", num(s.verified, lang), t.home.tileVerified],
   ];
   return (
-    <section className="home-tiles" aria-label={t.home.gateLabel}>
-      {tiles.map(([tone, value, label], i) => (
-        <div key={label} className={`home-tile ${tone} rise rise-${i + 1}`}>
-          <b className="display-font">{value}</b>
-          <span>{label}</span>
-        </div>
-      ))}
+    <section className="home-gate" aria-label={t.home.gateLabel} data-ui="live-gate">
+      <div className="home-gate-head">
+        <span className="home-gate-title">{t.home.gateHeadline}</span>
+        <span className="home-gate-sub">{t.home.gateSub}</span>
+      </div>
+      <div className="home-tiles">
+        {tiles.map(([tone, value, label], i) => (
+          <div key={label} className={`home-tile ${tone} rise rise-${i + 1}`}>
+            <b className="display-font">{value}</b>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
