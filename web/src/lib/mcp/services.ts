@@ -26,7 +26,8 @@ export const civicTrustServices: McpServices = {
   async search_repair_policy({ query, limit }) {
     return {
       policy_status: "Team-authored pilot policy; not an official city regulation.",
-      matches: await searchPilotPolicy(query, limit),
+      // Officers and assistants ask in Bangla or conversationally: rewrite into an English search query.
+      matches: await searchPilotPolicy(query, limit, { rewrite: true }),
       deadline_rules: [[1, 2], [3, 4], [5, 7], [8, 10]].map(([minimum_severity, maximum_severity]) => ({
         minimum_severity, maximum_severity, ...deadlineHoursFor(minimum_severity),
       })),
