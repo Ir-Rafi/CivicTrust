@@ -36,7 +36,6 @@
 [![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-005CED?style=for-the-badge&logo=onnx&logoColor=white)](https://onnxruntime.ai/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)](https://opencv.org/)
 [![YOLOX](https://img.shields.io/badge/YOLOX-555555?style=for-the-badge)](https://github.com/Megvii-BaseDetection/YOLOX)
-[![Render](https://img.shields.io/badge/Render-000000?style=for-the-badge&logo=render&logoColor=white)](https://render.com/)
 
 **Data and maps**
 
@@ -88,6 +87,7 @@
 | [`Docs/KPI_SUMMARY.md`](Docs/KPI_SUMMARY.md) | Expected outcomes, KPIs and how they are measured |
 | [`Docs/MCP_GUIDE.md`](Docs/MCP_GUIDE.md) | Six read-only MCP tools, client setup and the verification record |
 | [`ml-service/README.md`](ml-service/README.md) | Face and number-plate blurring and the YOLOX road-damage detector: models, licences, setup |
+| [YOLOX training and evaluation](ml-service/yolox/README.md#kaggle-evidence) | [Kaggle notebook](https://www.kaggle.com/code/abdullah790/civictrust-yolox-nano-rdd2022) (private), 30 epochs, ONNX checks and [test chart](web/public/evidence/yolox-v4/training_and_evaluation.png) |
 | [`automation/`](automation) | n8n workflow for the daily overdue check; token-checked gateway and Cloudflare Tunnel for the local model |
 | [`TEST.md`](TEST.md) | How to test and debug: acceptance criteria, scenarios per role, troubleshooting, operating notes |
 | [`AIBC_Participants_Guide_261015_143157.pdf`](AIBC_Participants_Guide_261015_143157.pdf) | Participant guide for the AI Builders Congress |
@@ -172,7 +172,7 @@ Road and facility data come from OpenStreetMap. Public figures use official ward
 | Automation | Daily overdue-repair check (`/api/automation/overdue`), run by Vercel Cron or the self-hosted n8n workflow in [`automation/n8n`](automation/n8n); records each late work order once in the audit log and public update log, with a dry-run mode |
 | Local model | Optional Ollama fallback for explanations (`qwen2.5:3b`, chosen with `pnpm eval:local-models`); reachable from the hosted app through the token-checked tunnel in [`automation/ollama-tunnel`](automation/ollama-tunnel) |
 
-**Before enabling YOLOX for repair decisions**, evaluate it on 30–60 labelled Dhaka photos and review shadow-mode results. The separate manual check of face and plate blurring on 20–30 Dhaka photos is also open. Payment release is recorded as a status. Official ward boundaries, bank transfers and city-wide deployment are the next stage of the rollout. See the [finals checklist](Docs/FINALS_CHECKLIST.md).
+**Before enabling YOLOX for repair decisions**, evaluate it on 30–60 labelled Dhaka photos and review shadow-mode results. A separate [review of 23 public Dhaka photos](Docs/DHAKA_BLUR_REVIEW.md) identified two missed motorcycle plates. The updated blur service obscured both on retest. Officers still review each photo before publication. Payment release is recorded as a status. Official ward boundaries, bank transfers and city-wide deployment are the next stage of the rollout. See the [finals checklist](Docs/FINALS_CHECKLIST.md).
 
 Use [`TEST.md`](TEST.md) for acceptance scenarios. Measured figures appear on the `/impact` page with their sample sizes; the method is described in [`Docs/KPI_SUMMARY.md`](Docs/KPI_SUMMARY.md). Classification accuracy, repair accuracy and real-world impact will be reported from the city pilot on representative data. Scope and remaining work are tracked in [`PROTOTYPE_PLAN.md`](PROTOTYPE_PLAN.md).
 

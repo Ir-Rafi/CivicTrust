@@ -1,0 +1,118 @@
+{
+  "source": "abdullah790/civictrust-yolox-nano-rdd2022/3",
+  "completed_epochs": 30,
+  "original_status": {
+    "completed_epochs": 30,
+    "state": "export_or_evaluation_failed",
+    "elapsed_seconds": 22063
+  },
+  "training_files_sha256": {
+    "training.log": "b276d981ceed618734f5221084de1bc88bfdddbf55ef5aa23b8e1c5c8036e089",
+    "yolox_rdd2022_exp/best_ckpt.pth": "481207c38ef85c174d23c16520db9e5381556235bea8063e0e90ba90c3a8fc7b",
+    "models/yolox_nano_rdd2022.onnx": "6553b869a5cb9ad22326fb016bb43aec03b7b66de31ab21ccee8e12a89885bb8",
+    "split_manifest.json": "678e51fb7a91eac98b1520b28ac3478830e6a3b21fb8802cf53d6cb4c941cb64",
+    "status.json": "9fd6b28bc724c15af43f0e3fe248283ca4baa45e59e36e24b7f0d1193a00e57b"
+  },
+  "best_epoch": 30,
+  "validation_ap_50_95": 0.1688628887715474,
+  "verified_export": {
+    "model_version": "yolox-nano-rdd2022-v1",
+    "architecture": "YOLOX-Nano (Apache-2.0)",
+    "dataset": "RDD2022 (licence to be confirmed from the official release before sharing weights; outside Bangladesh; Dhaka sample strictly held out)",
+    "mapping_version": "rdd2022_v1",
+    "classes": [
+      "road_crack",
+      "pothole"
+    ],
+    "input_size": [
+      416,
+      416
+    ],
+    "decode_in_inference": true,
+    "preprocessing": {
+      "color": "BGR",
+      "letterbox_pad": 114.0,
+      "scale_0_255": true
+    },
+    "conf_threshold": 0.2,
+    "nms_threshold": 0.45,
+    "onnx_sha256": "6553b869a5cb9ad22326fb016bb43aec03b7b66de31ab21ccee8e12a89885bb8",
+    "checkpoint_sha256": "481207c38ef85c174d23c16520db9e5381556235bea8063e0e90ba90c3a8fc7b",
+    "export_parity_max_abs_diff": 0.00497437,
+    "parity": {
+      "samples": 5,
+      "max_box_error_px": 0.004974365234375,
+      "max_score_error": 1.0818243026733398e-05
+    },
+    "verified_at": "2026-12-13T05:16:27.481581+00:00"
+  },
+  "fresh_export": {
+    "model_version": "yolox-nano-rdd2022-v1",
+    "architecture": "YOLOX-Nano (Apache-2.0)",
+    "dataset": "RDD2022 (licence to be confirmed from the official release before sharing weights; outside Bangladesh; Dhaka sample strictly held out)",
+    "mapping_version": "rdd2022_v1",
+    "classes": [
+      "road_crack",
+      "pothole"
+    ],
+    "input_size": [
+      416,
+      416
+    ],
+    "decode_in_inference": true,
+    "preprocessing": {
+      "color": "BGR",
+      "letterbox_pad": 114.0,
+      "scale_0_255": true
+    },
+    "conf_threshold": 0.2,
+    "nms_threshold": 0.45,
+    "onnx_sha256": "77f45cb626f337f6a980a315a05f6fe06d47c6ca3044daf690b3f80209dac392",
+    "checkpoint_sha256": "481207c38ef85c174d23c16520db9e5381556235bea8063e0e90ba90c3a8fc7b",
+    "export_parity_max_abs_diff": 0.00534058,
+    "parity": {
+      "samples": 5,
+      "max_box_error_px": 0.005340576171875,
+      "max_score_error": 1.0460615158081055e-05
+    },
+    "exported_at": "2026-12-13T05:16:34.356454+00:00"
+  },
+  "test": {
+    "dataset": "rdd2022-test",
+    "evaluated_at": "2026-12-13T05:19:55.563005+00:00",
+    "model_version": "yolox-nano-rdd2022-v1",
+    "model_sha": "6553b869a5cb",
+    "conf_threshold": 0.001,
+    "nms_threshold": 0.45,
+    "images_evaluated": 5716,
+    "images_missing": 0,
+    "map50": 0.4199,
+    "per_class": {
+      "road_crack": {
+        "gt_count": 7208,
+        "pred_count": 153911,
+        "tp": 5655,
+        "fp": 148256,
+        "ap50": 0.4783,
+        "precision": 0.0367,
+        "recall": 0.7845,
+        "f1": 0.0702
+      },
+      "pothole": {
+        "gt_count": 988,
+        "pred_count": 19640,
+        "tp": 707,
+        "fp": 18933,
+        "ap50": 0.3615,
+        "precision": 0.036,
+        "recall": 0.7156,
+        "f1": 0.0685
+      }
+    },
+    "latency_ms": {
+      "p50": 22.38,
+      "p95": 30.95
+    }
+  },
+  "dhaka_validation": "pending"
+}

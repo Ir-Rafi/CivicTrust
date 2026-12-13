@@ -88,8 +88,8 @@ async function Architecture() {
               </li>
               <li>
                 {en
-                  ? "An optional ONNX service blurs faces and number plates. The YOLOX road damage detector was trained on RDD2022 and tested locally. It still needs validation on Dhaka photos before it can inform repair decisions."
-                  : "ঐচ্ছিক ONNX সেবা মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি করে। রাস্তার ক্ষতি শনাক্ত করতে RDD2022 দিয়ে YOLOX মডেলকে প্রশিক্ষণ দেওয়া হয়েছে। মেরামতের সিদ্ধান্তে এটি ব্যবহারের আগে ঢাকার ছবি দিয়ে যাচাই করতে হবে।"}
+                  ? "An optional ONNX service blurs faces and number plates. We trained YOLOX-Nano on RDD2022 and verified its ONNX export on Kaggle. It still needs validation on Dhaka photos before it can inform repair decisions."
+                  : "ঐচ্ছিক ONNX সেবা মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি করে। রাস্তার ক্ষতি শনাক্ত করতে RDD2022 দিয়ে YOLOX-Nano মডেলকে প্রশিক্ষণ দিয়ে ক্যাগলে এর ONNX সংস্করণ যাচাই করা হয়েছে। মেরামতের সিদ্ধান্তে এটি ব্যবহারের আগে ঢাকার ছবি দিয়ে যাচাই করতে হবে।"}
               </li>
             </ul>
           ),

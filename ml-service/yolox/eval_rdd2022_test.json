@@ -1,7 +1,7 @@
 {
   "dataset": "rdd2022-test",
-  "evaluated_at": "2026-12-13T04:57:08.119966+00:00",
-  "model_version": "yolox-nano-yolox_nano_rdd2022",
+  "evaluated_at": "2026-12-13T05:19:55.563005+00:00",
+  "model_version": "yolox-nano-rdd2022-v1",
   "model_sha": "6553b869a5cb",
   "conf_threshold": 0.001,
   "nms_threshold": 0.45,
@@ -31,7 +31,7 @@
     }
   },
   "latency_ms": {
-    "p50": 20.48,
-    "p95": 30.24
+    "p50": 22.38,
+    "p95": 30.95
   }
 }

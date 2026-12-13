@@ -1,33 +1,45 @@
 # YOLOX-Nano Road-Damage Training & Evaluation Pipeline
 
-## Verified model
+## Kaggle evidence
 
-Both 30-epoch runs used 26,835 training images and 5,680 validation images. The selected checkpoint scored 16.89% validation AP over IoU thresholds 0.50–0.95, compared with 16.59% for the other run. Selection used validation scores only.
+Open the [private CivicTrust notebook](https://www.kaggle.com/code/abdullah790/civictrust-yolox-nano-rdd2022) with an authorised account. Under **Version 4 → Output → civictrust-yolox**, the original training log and the new evaluation are separate files. The links below also work from this repository without Kaggle access.
 
-| Artifact | SHA-256 |
-| --- | --- |
-| Selected best checkpoint | `481207c38ef85c174d23c16520db9e5381556235bea8063e0e90ba90c3a8fc7b` |
-| Verified ONNX | `6553b869a5cb9ad22326fb016bb43aec03b7b66de31ab21ccee8e12a89885bb8` |
+| Run | What happened | Evidence |
+| --- | --- | --- |
+| Version 3 · Tesla T4 | Trained for 30 epochs on 26,835 images. The best checkpoint scored **16.89% validation AP** across IoU thresholds 0.50–0.95 on 5,680 images. The original export check failed after training. | [Epoch history](../../web/public/evidence/yolox-v4/training_history.csv) · [Training split](evidence/kaggle-v4/original_split_manifest.json) |
+| Version 4 · CPU | Read version 3’s training history and verified its file hashes. Checked the saved ONNX and a fresh export against the same checkpoint, then tested the original ONNX. No retraining. | [Verification log](evidence/kaggle-v4/evidence.log) · [Hashes and results](../../web/data/docs/yolox-v4/evidence.json) · [Test report](eval_rdd2022_test.json) |
 
-On three synthetic inputs and the two road examples in `web/public/examples/`, the largest PyTorch vs ONNX differences were 0.00452 pixels and 0.0000185 in probability. Both runtimes agreed on which predictions qualified at 20% and 35% confidence. These checks measure export consistency.
+The [reconstructed evaluation split](evidence/kaggle-v4/split_manifest.json) matches the training manifest except for its creation time. The public CSV uses LF line endings. We selected the better of two 30-epoch GPU runs by validation AP (16.89% versus 16.59%) before testing. The validation score averages several overlap thresholds. The test score below uses one overlap threshold of 0.50.
+
+![The last logged loss per epoch, validation AP and held-out AP for road cracks and potholes](../../web/public/evidence/yolox-v4/training_and_evaluation.png)
+
+### Export verification
+
+Version 3 used a single tolerance for coordinates and probabilities. Version 4 checked those separately on three synthetic inputs and two training images. Both exports agreed with PyTorch on which classes met the 20% and 35% confidence cutoffs. The test used the saved model with SHA-256 prefix `6553b869a5cb`.
+
+| Maximum absolute difference | Original ONNX | Fresh ONNX | Limit |
+| --- | ---: | ---: | ---: |
+| Box coordinates (pixels) | 0.004975 | 0.005341 | 0.02 |
+| Probability | 0.00001082 | 0.00001047 | 0.0001 |
 
 ### Held-out RDD2022 results
 
-The [Kaggle CPU evaluation](eval_rdd2022_test.json) covered all 5,716 test images with none missing. The model achieved **41.99% mAP@0.5** across two classes. Median detection time was 20.48 ms per image on the evaluation worker.
+The [Kaggle CPU evaluation](eval_rdd2022_test.json) covered all 5,716 test images with none missing. The model achieved **41.99% mAP@0.5** across two classes. On the Kaggle CPU worker, median detection time was 22.38 ms per image and the 95th percentile was 30.95 ms. These timings exclude network and page loading time.
 
 | Class | Labelled boxes | AP@0.5 |
 | --- | ---: | ---: |
 | Road crack | 7,208 | 47.83% |
 | Pothole | 988 | 36.15% |
 
-The evaluation used the original exported model with a 0.001 confidence cutoff and 0.45 NMS threshold. AP integrates the precision–recall curve. The JSON precision and recall values describe the 0.001 cutoff only. The evaluation predates the fix to include detections exactly at the cutoff. The report uses a filename-derived model version because the original export lacked metadata. Its hash matches the verified ONNX above.
+The evaluation used the original exported model with a 0.001 confidence cutoff and 0.45 NMS threshold. AP integrates the precision–recall curve. The JSON precision and recall values describe the 0.001 cutoff only.
 
-The local web client in shadow mode detected the example road crack at 68.73% confidence and missed the example pothole at the 20% cutoff. These two examples are a smoke test. The separate Dhaka evaluation and shadow review remain open. Keep YOLOX out of live approval decisions until both are complete.
+The web client detected the example road crack at 68.73% confidence with local inference and 69.02% with Vercel inference. Both missed the example pothole at the 20% cutoff. These two examples are a smoke test. The separate Dhaka evaluation and shadow review remain open. Keep YOLOX out of live approval decisions until both are complete.
 
 ## Dataset Attribution & Licence
-- **Training/Validation/Test Dataset**: **RDD2022** (Road Damage Dataset 2022, released through IEEE BigData CRDDC 2022 — Arya et al., *sekilab/RoadDamageDetector*, Figshare `21431547`).
-  - Licence: **to be confirmed.** The official figshare record (DOI 10.6084/m9.figshare.21431547) states no licence, and the authors' GitHub licence (MIT) covers their code, not the images. Confirm the terms with the dataset authors before sharing trained weights or derived data.
-  - Source countries in full release: Japan, India, Czech, Norway, United States, China_MotorBike, China_Drone.
+[Arya et al., RDD2022](https://doi.org/10.6084/m9.figshare.21431547.v1) covers Japan, India, the Czech Republic, Norway, the United States and China. CivicTrust grouped the original labels into two classes and created a separate split of the labelled images.
+
+The [DOI metadata](https://api.datacite.org/dois/10.6084/m9.figshare.21431547.v1) lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [authors’ repository](https://github.com/sekilab/RoadDamageDetector#license) specifies [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) for images. Neither source explicitly states terms for trained weights. Keep the notebook, weights and source images private pending clarification. The archived logs preserve the licence information available at training time.
+
 - **Model Architecture**: **YOLOX-Nano** (`Megvii-BaseDetection/YOLOX`, **Apache-2.0** licence).
 - **Held-out Local Evaluation**: 30–60 consented Dhaka photos (Stream B). **Never** used for training, early stopping, or threshold tuning.
 
@@ -126,8 +138,8 @@ python yolox/eval_yolox.py \
   --out eval_dhaka_heldout.json
 ```
 
-### 5. Rollout Policy (Render / Cloud Run)
-1. Keep the model and its metadata private. Once the terms permit sharing, configure controlled storage and set `ROAD_DAMAGE_MODEL_URL`, `ROAD_DAMAGE_MODEL_SHA256`, `ROAD_DAMAGE_META_URL`, and `ROAD_DAMAGE_META_SHA256` in the ML service environment. The container verifies both SHA-256 digests on startup.
+### 5. Rollout Policy (Vercel)
+1. Follow the [Vercel deployment instructions](../README.md#vercel-deployment) to bundle the verified model in the private function filesystem. Keep model files out of Git and public directories.
 2. Verify `GET https://<ml-service>/health` returns `"road_damage_model_loaded": true` with the expected SHA.
 3. Run `YOLOX_MODE=shadow` in `web` first (Gemini still controls workflow decisions; no boxes shown in UI).
 4. Review shadow-mode logs + `eval_dhaka_heldout.json`, then switch `YOLOX_MODE=active` to enable the road-repair agreement gate and live boxes on officer report photos.

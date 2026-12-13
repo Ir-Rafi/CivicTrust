@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 from pathlib import Path
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
@@ -65,11 +66,35 @@ def test_blur_endpoint_processes_clean_road_scene() -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["uncertain"] is False
-    assert body["detector_version"] == "yunet-2023mar+yolov9t-640-plate"
+    assert body["detector_version"] == "yunet-2023mar+yolov9t-640-plate-v2"
     assert body["boxes"] == []
     out_bytes = base64.b64decode(body["blurred_image_base64"])
     decoded = cv2.imdecode(np.frombuffer(out_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
     assert decoded is not None and decoded.shape == img.shape
+
+
+@pytest.mark.parametrize("height,width,calls", [(800, 1000, 5), (1000, 500, 3), (500, 1000, 3), (480, 640, 1)])
+def test_plate_crop_offsets_and_duplicate_coverage(monkeypatch, height, width, calls):
+    windows = []
+
+    def predict(crop):
+        h, w = crop.shape[:2]
+        windows.append((h, w))
+        if len(windows) not in (1, calls):
+            return []
+        offset = 0 if len(windows) == 1 else 5
+        return [SimpleNamespace(
+            bounding_box=SimpleNamespace(x1=w - 80 - offset, y1=h - 50, x2=w - 10, y2=h - 10),
+            confidence=0.8 if not offset else 0.4,
+        )]
+
+    monkeypatch.setattr(main, "_get_plate_detector", lambda: SimpleNamespace(predict=predict))
+    boxes, missing = main._detect_plates_yolov9(np.zeros((height, width, 3), dtype=np.uint8))
+    assert len(windows) == calls
+    assert not missing and len(boxes) == 1
+    assert boxes[0].confidence == (0.8 if calls == 1 else 0.4)
+    left = width - (80 if calls == 1 else 85)
+    assert boxes[0].bbox == pytest.approx((left / width, 1 - 50 / height, 1 - 10 / width, 1 - 10 / height))
 
 
 def test_blur_image_regions_obscures_target_pixels_only() -> None:

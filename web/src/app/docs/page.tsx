@@ -17,6 +17,7 @@ import type { Kpis } from "@/lib/kpi";
 import { KPI_MIN_SAMPLE, sampleStatus } from "@/lib/kpi-math";
 import { getLang } from "@/lib/session";
 import changelog from "../../../data/docs/changelog.json";
+import roadEvidence from "../../../data/docs/yolox-v4/evidence.json";
 
 // One page for judges and partners: the pitch, the technical documentation and live system figures.
 // Numbers come from the database and the deployment's settings when the page opens; claims that
@@ -68,8 +69,24 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
     { id: "apis", title: tr("APIs", "API"), body: <Apis tr={tr} /> },
     { id: "security", title: tr("Security and privacy", "নিরাপত্তা ও গোপনীয়তা"), body: <Security tr={tr} /> },
   ];
+  const roadTest = roadEvidence.test;
   const results = [
     { id: "analytics", title: tr("Analytics (live KPIs)", "বিশ্লেষণ (লাইভ KPI)"), body: <Suspense fallback={<CardSkeleton height={220} />}><Analytics live={live} lang={lang} tr={tr} /></Suspense> },
+    {
+      id: "yolox",
+      title: tr("Road damage test", "রাস্তার ক্ষতি শনাক্তের পরীক্ষা"),
+      body: (
+        <p>
+          {tr(
+            `YOLOX-Nano scored ${num(roadTest.map50 * 100, lang, 2)}% mAP@0.5 on ${num(roadTest.images_evaluated, lang)} held-out RDD2022 images. We still need to measure performance in Dhaka.`,
+            `RDD2022-এর আলাদা রাখা ${num(roadTest.images_evaluated, lang)}টি ছবিতে YOLOX-Nano মডেলের গড় স্কোর (mAP@0.5) ছিল ${num(roadTest.map50 * 100, lang, 2)}%। ঢাকার ছবিতে পরীক্ষা এখনও বাকি।`,
+          )}{" "}
+          <a className="text-link" href="/evidence/yolox-v4/training_and_evaluation.png">{tr("View chart", "চার্ট দেখুন")}</a>
+          {" · "}
+          <Link className="text-link" href="/model-card#repair">{tr("Training and verification", "প্রশিক্ষণ ও যাচাই")}</Link>
+        </p>
+      ),
+    },
     { id: "roadmap", title: tr("Roadmap", "পরিকল্পনা"), body: <Roadmap tr={tr} /> },
     { id: "changelog", title: tr("Changelog", "পরিবর্তনের ইতিহাস"), body: <Changelog lang={lang} /> },
   ];
@@ -617,7 +634,7 @@ function Roadmap({ tr }: { tr: Tr }) {
       </p>
       <ul>
         <li>{tr("A field pilot with real reports and measured KPIs.", "আসল রিপোর্ট আর মাপা KPI নিয়ে মাঠ পর্যায়ের পাইলট।")}</li>
-        <li>{tr("Evaluate YOLOX on labelled Dhaka road photos and separately check face and plate blurring.", "ঢাকার রাস্তার চিহ্নিত ছবিতে YOLOX কতটা সঠিকভাবে ক্ষতি শনাক্ত করে তা যাচাই করা। মুখ ও নম্বর প্লেট ঠিকমতো ঝাপসা হচ্ছে কি না, তা আলাদাভাবে পরীক্ষা করা।")}</li>
+        <li>{tr("Evaluate YOLOX on labelled Dhaka road photos. Extend the separate blur review to night scenes.", "ঢাকার রাস্তার চিহ্নিত ছবিতে YOLOX কতটা সঠিকভাবে ক্ষতি শনাক্ত করে তা যাচাই করা। রাতের ছবিতেও মুখ ও নম্বর প্লেট ঠিকমতো ঝাপসা হচ্ছে কি না, তা আলাদাভাবে পরীক্ষা করা।")}</li>
         <li>{tr("Extend the \"Ask CivicTrust\" officer assistant: follow-up questions and a weekly area summary.", "\"Ask CivicTrust\" সহকারী আরও বাড়ানো: পরের প্রশ্ন মনে রাখা আর সাপ্তাহিক এলাকাভিত্তিক সারাংশ।")}</li>
         <li>{tr("Connect an authorised city system to the read-only Open311 API during a pilot.", "পাইলটে শহরের অনুমোদিত সফটওয়্যারকে শুধু-পড়ার Open311 API-এর সঙ্গে যুক্ত করা।")}</li>
       </ul>

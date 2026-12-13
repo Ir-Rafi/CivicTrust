@@ -5,6 +5,10 @@ The preliminary submission presents **expected outcomes with their KPIs**, as Se
 outcomes"). Figures are reported only when the live system has measured them, with their sample
 size and date window. Field accuracy, time savings and financial savings will be measured in the city pilot.
 
+## Road damage detection benchmark
+
+[Kaggle version 4](../ml-service/yolox/README.md#kaggle-evidence) evaluated 5,716 held-out RDD2022 images. The detector scored **41.99% mAP@0.5** across road cracks (47.83% AP) and potholes (36.15% AP). This measures how well the model finds and locates damage in the benchmark. Dhaka accuracy and real repair outcomes still need separate measurement.
+
 ## Where the figures come from
 
 | Source | What it measures | How to run it |

@@ -208,16 +208,36 @@ def _detect_plates_yolov9(img: np.ndarray) -> tuple[list[PrivacyBox], bool]:
         return [], True
 
     h, w = img.shape[:2]
-    detections = detector.predict(img)
+    # The plate model resizes the entire frame to 640. Also inspect overlapping
+    # corners on larger uploads so small motorcycle plates retain detail.
+    windows = [(0, 0, w, h)]
+    if max(w, h) > 640:
+        side = round(0.60 * max(w, h))
+        tw, th = min(w, side), min(h, side)
+        windows.extend((x, y, tw, th) for y in sorted({0, h - th}) for x in sorted({0, w - tw}))
     boxes: list[PrivacyBox] = []
-    for det in detections:
-        bb = det.bounding_box
-        x1 = max(0.0, min(1.0, float(bb.x1) / w))
-        y1 = max(0.0, min(1.0, float(bb.y1) / h))
-        x2 = max(0.0, min(1.0, float(bb.x2) / w))
-        y2 = max(0.0, min(1.0, float(bb.y2) / h))
-        if x2 > x1 and y2 > y1:
-            boxes.append(PrivacyBox(kind="license_plate", bbox=(x1, y1, x2, y2), confidence=round(float(det.confidence), 4)))
+    for x, y, tw, th in windows:
+        crop = np.ascontiguousarray(img[y:y + th, x:x + tw])
+        for det in detector.predict(crop):
+            bb = det.bounding_box
+            x1 = (x + max(0, bb.x1)) / w
+            y1 = (y + max(0, bb.y1)) / h
+            x2 = (x + min(tw, bb.x2)) / w
+            y2 = (y + min(th, bb.y2)) / h
+            if x2 <= x1 or y2 <= y1:
+                continue
+            confidence = round(float(det.confidence), 4)
+            # Preserve coverage and the lower confidence for officer review.
+            for other in boxes:
+                a, b, c, d = other.bbox
+                overlap = max(0, min(c, x2) - max(a, x1)) * max(0, min(d, y2) - max(b, y1))
+                smaller = min((c - a) * (d - b), (x2 - x1) * (y2 - y1))
+                if overlap >= 0.6 * smaller:
+                    other.bbox = (min(a, x1), min(b, y1), max(c, x2), max(d, y2))
+                    other.confidence = min(confidence, other.confidence)
+                    break
+            else:
+                boxes.append(PrivacyBox(kind="license_plate", bbox=(x1, y1, x2, y2), confidence=confidence))
     return boxes, False
 
 
@@ -257,7 +277,7 @@ def process_image_bytes(raw_bytes: bytes) -> tuple[bytes, list[PrivacyBox], bool
         raise ValueError("failed to encode blurred jpeg")
 
     face_tag = "yunet-2023mar" if not face_missing else "face-missing"
-    plate_tag = "yolov9t-640-plate" if not plate_missing else "plate-missing"
+    plate_tag = "yolov9t-640-plate-v2" if not plate_missing else "plate-missing"
     return encoded.tobytes(), all_boxes, uncertain, f"{face_tag}+{plate_tag}"
 
 

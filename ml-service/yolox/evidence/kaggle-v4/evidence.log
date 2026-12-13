@@ -1,0 +1,125 @@
+CIVICTRUST | YOLOX-Nano | Kaggle CPU verification 2026-12-13T05:09:05.463077+00:00
+GPU training source: abdullah790/civictrust-yolox-nano-rdd2022/3
+Original training history is read from saved files. All verification and test metrics are computed in this run.
+SHA-256 OK training.log b276d981ceed618734f5221084de1bc88bfdddbf55ef5aa23b8e1c5c8036e089
+SHA-256 OK yolox_rdd2022_exp/best_ckpt.pth 481207c38ef85c174d23c16520db9e5381556235bea8063e0e90ba90c3a8fc7b
+SHA-256 OK models/yolox_nano_rdd2022.onnx 6553b869a5cb9ad22326fb016bb43aec03b7b66de31ab21ccee8e12a89885bb8
+SHA-256 OK split_manifest.json 678e51fb7a91eac98b1520b28ac3478830e6a3b21fb8802cf53d6cb4c941cb64
+SHA-256 OK status.json 9fd6b28bc724c15af43f0e3fe248283ca4baa45e59e36e24b7f0d1193a00e57b
+Original status {'completed_epochs': 30, 'state': 'export_or_evaluation_failed', 'elapsed_seconds': 22063}
+Original export check failed after training. Rechecking pixels and scores independently below.
+Loading trainer 2.11.0+cu130 Tesla T4
+22:09:38 | args: Namespace(experiment_name='yolox_rdd2022_exp', name=None, dist_backend='nccl', dist_url=None, batch_size=32, devices=1, exp_file='yolox/yolox_rdd2022_exp.py', resume=False, ckpt='/tmp/civictrust-yolox/yolox_nano.pth', start_epoch=None, num_machines=1, machine_rank=0, fp16=True, cache=None, occupy=False, logger='tensorboard', opts=[])
+22:09:38 | Model Summary: 896949 parameters
+22:24:25 | epoch: 1/30, iter: 800/839, gpu mem: 4152Mb, mem: 3.4Gb, iter_time: 1.065s, data_time: 0.718s, total_loss: 8.4, iou_loss: 3.1, l1_loss: 0.0, conf_loss: 4.6, cls_loss: 0.7, lr: 1.818e-04, size: 640, ETA: 7:27:02
+22:39:27 | epoch: 2/30, iter: 800/839, gpu mem: 4152Mb, mem: 3.7Gb, iter_time: 1.044s, data_time: 0.724s, total_loss: 7.6, iou_loss: 3.1, l1_loss: 0.0, conf_loss: 3.9, cls_loss: 0.6, lr: 7.632e-04, size: 384, ETA: 7:06:07
+22:54:28 | epoch: 3/30, iter: 800/839, gpu mem: 4152Mb, mem: 3.7Gb, iter_time: 1.098s, data_time: 0.760s, total_loss: 7.5, iou_loss: 3.0, l1_loss: 0.0, conf_loss: 3.8, cls_loss: 0.6, lr: 1.745e-03, size: 544, ETA: 6:49:08
+23:09:34 | epoch: 4/30, iter: 800/839, gpu mem: 4152Mb, mem: 3.8Gb, iter_time: 1.083s, data_time: 0.753s, total_loss: 7.7, iou_loss: 3.2, l1_loss: 0.0, conf_loss: 3.7, cls_loss: 0.8, lr: 3.126e-03, size: 480, ETA: 6:33:44
+23:24:35 | epoch: 5/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.6Gb, iter_time: 1.072s, data_time: 0.724s, total_loss: 8.1, iou_loss: 3.3, l1_loss: 0.0, conf_loss: 4.1, cls_loss: 0.6, lr: 4.907e-03, size: 512, ETA: 6:17:58
+Validation AP@[.50:.95] 0.03 AP@.50 0.094
+23:40:35 | epoch: 6/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.9Gb, iter_time: 1.056s, data_time: 0.699s, total_loss: 7.5, iou_loss: 3.2, l1_loss: 0.0, conf_loss: 3.6, cls_loss: 0.7, lr: 4.953e-03, size: 448, ETA: 6:02:23
+23:55:36 | epoch: 7/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.9Gb, iter_time: 1.085s, data_time: 0.694s, total_loss: 7.3, iou_loss: 3.0, l1_loss: 0.0, conf_loss: 3.7, cls_loss: 0.6, lr: 4.804e-03, size: 608, ETA: 5:47:05
+00:10:48 | epoch: 8/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.8Gb, iter_time: 1.106s, data_time: 0.750s, total_loss: 7.1, iou_loss: 3.1, l1_loss: 0.0, conf_loss: 3.3, cls_loss: 0.7, lr: 4.560e-03, size: 416, ETA: 5:32:20
+00:25:49 | epoch: 9/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.8Gb, iter_time: 1.057s, data_time: 0.692s, total_loss: 7.3, iou_loss: 3.2, l1_loss: 0.0, conf_loss: 3.5, cls_loss: 0.6, lr: 4.231e-03, size: 608, ETA: 5:17:04
+00:40:47 | epoch: 10/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.8Gb, iter_time: 1.087s, data_time: 0.767s, total_loss: 7.3, iou_loss: 3.1, l1_loss: 0.0, conf_loss: 3.5, cls_loss: 0.7, lr: 3.832e-03, size: 544, ETA: 5:01:47
+Validation AP@[.50:.95] 0.074 AP@.50 0.24
+00:56:49 | epoch: 11/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.9Gb, iter_time: 1.073s, data_time: 0.753s, total_loss: 7.2, iou_loss: 3.1, l1_loss: 0.0, conf_loss: 3.5, cls_loss: 0.6, lr: 3.381e-03, size: 512, ETA: 4:46:34
+01:11:56 | epoch: 12/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.8Gb, iter_time: 1.086s, data_time: 0.751s, total_loss: 6.9, iou_loss: 2.9, l1_loss: 0.0, conf_loss: 3.4, cls_loss: 0.6, lr: 2.896e-03, size: 480, ETA: 4:31:36
+01:27:02 | epoch: 13/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.8Gb, iter_time: 1.058s, data_time: 0.703s, total_loss: 6.8, iou_loss: 3.0, l1_loss: 0.0, conf_loss: 3.1, cls_loss: 0.6, lr: 2.400e-03, size: 384, ETA: 4:16:35
+01:42:05 | epoch: 14/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.9Gb, iter_time: 1.076s, data_time: 0.753s, total_loss: 6.9, iou_loss: 3.2, l1_loss: 0.0, conf_loss: 3.0, cls_loss: 0.7, lr: 1.913e-03, size: 320, ETA: 4:01:30
+01:57:19 | epoch: 15/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.7Gb, iter_time: 1.081s, data_time: 0.755s, total_loss: 7.0, iou_loss: 3.4, l1_loss: 0.0, conf_loss: 3.1, cls_loss: 0.5, lr: 1.458e-03, size: 320, ETA: 3:46:37
+Validation AP@[.50:.95] 0.097 AP@.50 0.303
+02:13:29 | epoch: 16/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.9Gb, iter_time: 1.103s, data_time: 0.753s, total_loss: 6.4, iou_loss: 2.9, l1_loss: 0.0, conf_loss: 2.9, cls_loss: 0.6, lr: 1.053e-03, size: 448, ETA: 3:31:36
+02:28:52 | epoch: 17/30, iter: 800/839, gpu mem: 4155Mb, mem: 4.0Gb, iter_time: 1.084s, data_time: 0.730s, total_loss: 5.8, iou_loss: 2.6, l1_loss: 0.0, conf_loss: 2.7, cls_loss: 0.5, lr: 7.173e-04, size: 576, ETA: 3:16:46
+02:44:11 | epoch: 18/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.9Gb, iter_time: 1.114s, data_time: 0.771s, total_loss: 6.6, iou_loss: 3.0, l1_loss: 0.0, conf_loss: 3.0, cls_loss: 0.6, lr: 4.648e-04, size: 352, ETA: 3:01:49
+02:59:43 | epoch: 19/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.9Gb, iter_time: 1.102s, data_time: 0.785s, total_loss: 6.2, iou_loss: 2.9, l1_loss: 0.0, conf_loss: 2.8, cls_loss: 0.5, lr: 3.068e-04, size: 576, ETA: 2:46:58
+03:05:32 | epoch: 20/30, iter: 800/839, gpu mem: 4155Mb, mem: 4.0Gb, iter_time: 0.378s, data_time: 0.077s, total_loss: 6.9, iou_loss: 2.7, l1_loss: 0.9, conf_loss: 2.6, cls_loss: 0.6, lr: 2.501e-04, size: 320, ETA: 2:27:10
+Validation AP@[.50:.95] 0.127 AP@.50 0.356
+03:11:54 | epoch: 21/30, iter: 800/839, gpu mem: 4155Mb, mem: 4.0Gb, iter_time: 0.376s, data_time: 0.050s, total_loss: 7.1, iou_loss: 2.5, l1_loss: 1.0, conf_loss: 3.0, cls_loss: 0.6, lr: 2.500e-04, size: 640, ETA: 2:08:29
+Validation AP@[.50:.95] 0.139 AP@.50 0.377
+03:18:08 | epoch: 22/30, iter: 800/839, gpu mem: 4155Mb, mem: 4.1Gb, iter_time: 0.374s, data_time: 0.041s, total_loss: 6.2, iou_loss: 2.3, l1_loss: 0.8, conf_loss: 2.5, cls_loss: 0.6, lr: 2.500e-04, size: 512, ETA: 1:51:00
+Validation AP@[.50:.95] 0.146 AP@.50 0.389
+03:24:22 | epoch: 23/30, iter: 800/839, gpu mem: 4155Mb, mem: 4.2Gb, iter_time: 0.372s, data_time: 0.061s, total_loss: 6.4, iou_loss: 2.4, l1_loss: 0.9, conf_loss: 2.4, cls_loss: 0.7, lr: 2.500e-04, size: 608, ETA: 1:34:34
+Validation AP@[.50:.95] 0.152 AP@.50 0.397
+03:30:35 | epoch: 24/30, iter: 800/839, gpu mem: 4155Mb, mem: 3.9Gb, iter_time: 0.371s, data_time: 0.070s, total_loss: 6.3, iou_loss: 2.3, l1_loss: 0.8, conf_loss: 2.5, cls_loss: 0.6, lr: 2.500e-04, size: 640, ETA: 1:19:04
+Validation AP@[.50:.95] 0.156 AP@.50 0.402
+03:36:49 | epoch: 25/30, iter: 800/839, gpu mem: 4158Mb, mem: 4.1Gb, iter_time: 0.380s, data_time: 0.045s, total_loss: 6.9, iou_loss: 2.6, l1_loss: 0.9, conf_loss: 2.8, cls_loss: 0.6, lr: 2.500e-04, size: 576, ETA: 1:04:24
+Validation AP@[.50:.95] 0.159 AP@.50 0.406
+03:43:01 | epoch: 26/30, iter: 800/839, gpu mem: 4158Mb, mem: 4.2Gb, iter_time: 0.372s, data_time: 0.057s, total_loss: 7.1, iou_loss: 2.8, l1_loss: 0.9, conf_loss: 2.7, cls_loss: 0.7, lr: 2.500e-04, size: 416, ETA: 0:50:28
+Validation AP@[.50:.95] 0.162 AP@.50 0.41
+03:49:16 | epoch: 27/30, iter: 800/839, gpu mem: 4158Mb, mem: 4.1Gb, iter_time: 0.392s, data_time: 0.081s, total_loss: 6.1, iou_loss: 2.4, l1_loss: 0.9, conf_loss: 2.2, cls_loss: 0.6, lr: 2.500e-04, size: 480, ETA: 0:37:10
+Validation AP@[.50:.95] 0.164 AP@.50 0.414
+03:55:32 | epoch: 28/30, iter: 800/839, gpu mem: 4158Mb, mem: 4.0Gb, iter_time: 0.386s, data_time: 0.052s, total_loss: 6.2, iou_loss: 2.4, l1_loss: 0.7, conf_loss: 2.3, cls_loss: 0.7, lr: 2.500e-04, size: 352, ETA: 0:24:28
+Validation AP@[.50:.95] 0.165 AP@.50 0.415
+04:01:46 | epoch: 29/30, iter: 800/839, gpu mem: 4158Mb, mem: 4.0Gb, iter_time: 0.370s, data_time: 0.082s, total_loss: 6.1, iou_loss: 2.5, l1_loss: 0.8, conf_loss: 2.2, cls_loss: 0.6, lr: 2.500e-04, size: 448, ETA: 0:12:16
+Validation AP@[.50:.95] 0.167 AP@.50 0.417
+04:08:02 | epoch: 30/30, iter: 800/839, gpu mem: 4158Mb, mem: 4.0Gb, iter_time: 0.381s, data_time: 0.062s, total_loss: 6.5, iou_loss: 2.5, l1_loss: 0.9, conf_loss: 2.5, cls_loss: 0.6, lr: 2.500e-04, size: 576, ETA: 0:00:32
+Validation AP@[.50:.95] 0.169 AP@.50 0.421
+04:09:16 | Training of experiment is done and the best AP is 16.89
+TRAINING CONFIRMED | 30/30 epochs | best checkpoint epoch 30 | validation AP@[.50:.95] 16.89%
+Source yolox/prepare_rdd2022.py 2cc3160035e63f8454fdeb3f5bfc0f091ea318391548833a1b0dd7ed49765819
+Source yolox/yolox_rdd2022_exp.py 9a6c407fc1185ea2bf4a38c5db4cc02ca83e9b1a396c3b52c7023c88d96de1b2
+Source yolox/export_and_verify_onnx.py ef0bdd6e00dc77faba0b56a1338265c888a68b4769a612d9af6a578e97f6dbf6
+Source yolox/eval_yolox.py 927710e4adddbddbde1c19d4308e7d1781d9c8b61b71a9f6298f66ad79dc9698
+Source app/road_damage.py f92199814dec09a4f971e0fac5d05c389c7fa07fb8df40e8518dddd49e356200
+CPU environment 3.13.18 torch 2.11.0+cpu onnx 1.23.2 onnxruntime 1.32.0 cv2 4.14.0 numpy 2.1.3
+YOLOX revision 6ddff4824372906469a7fae2dc3206c7aa4bbaee
+mapping_version rdd2022_v1
+split_images {'train': 26835, 'val': 5680, 'test': 5716}
+split_boxes {'train': {'road_crack': 33780, 'pothole': 4540}, 'val': {'road_crack': 7288, 'pothole': 987}, 'test': {'road_crack': 7208, 'pothole': 988}}
+countries {'China_Drone': 2379, 'China_MotorBike': 1955, 'Czech': 2807, 'India': 7684, 'Japan': 10484, 'Norway': 8139, 'United_States': 4783}
+split_rule gap-based connected components (max_frame_gap=20) or contiguous chronological split with boundary_guard=10 per (country, prefix); train=0.70, val=0.15, test=0.15
+source_labels {'D10': 11789, 'D00': 25907, 'D20': 10580, 'D40': 6515}
+boundary_guard_dropped 154
+Annotation SHA-256 train 94fcb6f6b4934f528f542736bc7266cd18b9b4c88ead139bfc436da9ca6f13a1
+Annotation SHA-256 val 884b46d619379e4b3b9f3529eecefbc20a85d4153d1d70ae5649f7ef769f2f37
+Annotation SHA-256 test 211b86c2ccb17f770f369543a62b80b8a4f23d503dd8067c57a13c37c33d313f
+SPLIT VERIFIED | counts match original | no common filenames
+Parity inputs: seeded noise, constant 114, random pixels, two training images China_Drone__China_Drone_000000.jpg China_Drone__China_Drone_000048.jpg
+ONNX VERIFIED original 6553b869a5cb9ad22326fb016bb43aec03b7b66de31ab21ccee8e12a89885bb8 {'samples': 5, 'max_box_error_px': 0.004974365234375, 'max_score_error': 1.0818243026733398e-05} thresholds 0.20 and 0.35 agree
+ONNX VERIFIED fresh export 77f45cb626f337f6a980a315a05f6fe06d47c6ca3044daf690b3f80209dac392 {'samples': 5, 'max_box_error_px': 0.005340576171875, 'max_score_error': 1.0460615158081055e-05} thresholds 0.20 and 0.35 agree
+The next stage evaluates the verified original ONNX file from version 3.
+{
+  "dataset": "rdd2022-test",
+  "evaluated_at": "2026-12-13T05:19:55.563005+00:00",
+  "model_version": "yolox-nano-rdd2022-v1",
+  "model_sha": "6553b869a5cb",
+  "conf_threshold": 0.001,
+  "nms_threshold": 0.45,
+  "images_evaluated": 5716,
+  "images_missing": 0,
+  "map50": 0.4199,
+  "per_class": {
+    "road_crack": {
+      "gt_count": 7208,
+      "pred_count": 153911,
+      "tp": 5655,
+      "fp": 148256,
+      "ap50": 0.4783,
+      "precision": 0.0367,
+      "recall": 0.7845,
+      "f1": 0.0702
+    },
+    "pothole": {
+      "gt_count": 988,
+      "pred_count": 19640,
+      "tp": 707,
+      "fp": 18933,
+      "ap50": 0.3615,
+      "precision": 0.036,
+      "recall": 0.7156,
+      "f1": 0.0685
+    }
+  },
+  "latency_ms": {
+    "p50": 22.38,
+    "p95": 30.95
+  }
+}
+CIVICTRUST | FINAL EVIDENCE SUMMARY
+Source abdullah790/civictrust-yolox-nano-rdd2022/3 | GPU training confirmed 30 / 30 epochs | saved weights verified
+Original ONNX and fresh export passed on Kaggle CPU | input 416 x 416 | 2 classes
+Test images 5716 missing 0 CPU latency (ms) {'p50': 22.38, 'p95': 30.95}
+Road crack AP@0.5 47.83% | Pothole AP@0.5 36.15% | Overall mAP@0.5 41.99%
+RDD2022 only. Dhaka validation remains pending. No live repair decisions were changed.
+Evidence stored under /kaggle/working/civictrust-yolox | CPU run seconds 651

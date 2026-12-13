@@ -387,8 +387,8 @@ delete from issues where id = <ID>;   -- also removes its reports, work orders, 
 ### On the roadmap
 
 - Official ward boundaries: OpenStreetMap areas are used until then.
-- YOLOX road-damage model: code is done; train it, report mAP@0.5 and keep shadow mode until it is checked on Dhaka photos.
-- Blurring check on 20–30 real Dhaka photos before release.
+- YOLOX achieved [41.99% mAP@0.5 on RDD2022](ml-service/yolox/README.md#held-out-rdd2022-results). Check that the ML health endpoint reports model hash `6553b869a5cb`. Keep YOLOX off or in shadow mode until the Dhaka evaluation and shadow review are complete.
+- Repeat the [23-photo Dhaka blur review](Docs/DHAKA_BLUR_REVIEW.md) after privacy model changes. Check the motorcycle plates in samples 21 and 27 and inspect new night scenes separately.
 - Field KPIs: `/impact` computes them live today; the city pilot adds real-use data
   (see `Docs/KPI_SUMMARY.md`).
 

@@ -12,9 +12,9 @@ import { YOLOX_AFTER_RESIDUAL_CONF, YOLOX_BEFORE_MIN_CONF } from "@/lib/road-dam
 import { REPORT_BONUS_CAP } from "@/lib/severity";
 import { getLang } from "@/lib/session";
 
-// Every number and model name on this page comes from the code and configuration that run the
-// app, so the card can't drift from what the app actually does.
+import evidence from "../../../data/docs/yolox-v4/evidence.json";
 
+// Live configuration and the fixed Kaggle benchmark are displayed separately.
 export default function Page() {
   return (
     <Suspense fallback={<PageSkeleton cards={4} />}>
@@ -32,6 +32,9 @@ async function ModelCard() {
   const m = modelNames();
   const rd = roadDamageConfig();
   const n = (v: number) => num(v, lang);
+
+  const test = evidence.test;
+  const ap = (score: number) => num(100 * score, lang, 2) + "%";
 
   const sections = {
     detector: {
@@ -191,20 +194,30 @@ async function ModelCard() {
           <li>
             <strong>{en ? "Training and validation." : "প্রশিক্ষণ ও যাচাই।"}</strong>{" "}
             {en
-              ? "We trained YOLOX-Nano for 30 epochs on 26,835 RDD2022 images and selected the model using 5,680 validation images. We verified the ONNX export locally."
-              : "RDD2022-এর ২৬,৮৩৫টি ছবি দিয়ে YOLOX-Nano মডেলকে ৩০ ইপক প্রশিক্ষণ দেওয়া হয়েছে। আরও ৫,৬৮০টি ছবির ফল দেখে মডেলের সংস্করণ বেছে নেওয়া হয়েছে। ONNX সংস্করণটি স্থানীয়ভাবে যাচাই করা হয়েছে।"}
+              ? `Kaggle version 3 trained YOLOX-Nano for ${n(evidence.completed_epochs)} epochs on a Tesla T4 using 26,835 RDD2022 images. We selected the checkpoint using 5,680 validation images. Version 4 checked the original ONNX model and a fresh export against PyTorch on CPU. Both passed.`
+              : `ক্যাগলের ৩য় সংস্করণে Tesla T4 জিপিইউতে RDD2022-এর ২৬,৮৩৫টি ছবি দিয়ে YOLOX-Nano মডেলকে ${n(evidence.completed_epochs)} ইপক প্রশিক্ষণ দেওয়া হয়েছে। আরও ৫,৬৮০টি ছবির ফল দেখে মডেল বেছে নেওয়া হয়েছে। ৪র্থ সংস্করণে সিপিইউতে আগের ও নতুন দুইটি ONNX মডেলের ফল PyTorch-এর সঙ্গে মিলিয়ে দেখা হয়েছে। দুটিই পরীক্ষায় পাস করেছে।`}
           </li>
           <li>
             <strong>{en ? "RDD2022 test results." : "RDD2022 পরীক্ষার ফলাফল।"}</strong>{" "}
             {en
-              ? "On 5,716 held-out images, the model scored 41.99% mAP@0.5 overall. AP@0.5 was 47.83% for road cracks and 36.15% for potholes. These results cover images from outside Bangladesh. We still need to evaluate the model on labelled Dhaka photos before using it for repair decisions."
-              : "পরীক্ষার জন্য আলাদা রাখা ৫,৭১৬টি ছবিতে মডেলের গড় স্কোর (mAP@0.5) ছিল ৪১.৯৯%। রাস্তার ফাটলের ক্ষেত্রে AP@0.5 ছিল ৪৭.৮৩% এবং গর্তের ক্ষেত্রে ৩৬.১৫%। সব ছবিই বাংলাদেশের বাইরের। মেরামতের সিদ্ধান্তে ব্যবহারের আগে ঢাকার ছবিতে মডেলটি কতটা ভালো কাজ করে তা যাচাই করতে হবে।"}
+              ? `On ${n(test.images_evaluated)} held-out images, the model scored ${ap(test.map50)} mAP@0.5 overall. AP@0.5 was ${ap(test.per_class.road_crack.ap50)} for cracks and ${ap(test.per_class.pothole.ap50)} for potholes. All images came from outside Bangladesh. Validation on Dhaka photos is still pending.`
+              : `পরীক্ষার জন্য আলাদা রাখা ${n(test.images_evaluated)}টি ছবিতে মডেলের গড় স্কোর (mAP@0.5) ছিল ${ap(test.map50)}। রাস্তার ফাটলের ক্ষেত্রে AP@0.5 ছিল ${ap(test.per_class.road_crack.ap50)} এবং গর্তের ক্ষেত্রে ${ap(test.per_class.pothole.ap50)}। সব ছবিই বাংলাদেশের বাইরের। ঢাকার ছবিতে যাচাই বাকি।`}
+          </li>
+          <li>
+            <a className="text-link" href="/evidence/yolox-v4/training_and_evaluation.png">{en ? "Training and test chart" : "প্রশিক্ষণ ও পরীক্ষার চার্ট"}</a>
+            {" · "}
+            <a className="text-link" href="/evidence/yolox-v4/training_history.csv" download>{en ? "Epoch history (CSV)" : "প্রতি ইপকের ফল (CSV)"}</a>
+            {" · "}
+            <a className="text-link" href="https://www.kaggle.com/code/abdullah790/civictrust-yolox-nano-rdd2022">{en ? "Kaggle notebook (private)" : "ক্যাগল নোটবুক (অনুমতি প্রয়োজন)"}</a>
           </li>
           <li>
             <strong>{en ? "Scope, mapping & licences" : "পরিধি, ম্যাপিং ও লাইসেন্স"}:</strong>{" "}
             {en
-              ? "Runs in the external ONNX inference service (no database write access) for potholes and road cracks only (RDD2022 D00/D10/D20 → road_crack, D40 → pothole; Gemini handles other civic types). Architecture: Megvii YOLOX-Nano (Apache-2.0). Dataset: RDD2022 (IEEE BigData CRDDC 2022 — Japan, India, Czech Republic, Norway, United States, China). Its official figshare record states no licence, so the terms are being confirmed with the dataset authors before any trained weights are shared."
-              : "শুধু গর্ত ও রাস্তার ফাটলের জন্য বাইরের ONNX সার্ভিসে চলে (ডেটাবেস লেখার ক্ষমতা নেই; RDD2022 D00/D10/D20 → road_crack, D40 → pothole; অন্য ধরন জেমিনি দেখে)। সিস্টেমের কাঠামো: Megvii YOLOX-Nano (Apache-2.0)। ডেটাসেট: RDD2022 (IEEE BigData CRDDC 2022)। এর অফিশিয়াল figshare রেকর্ডে কোনো লাইসেন্স উল্লেখ নেই, তাই প্রশিক্ষিত মডেল শেয়ার করার আগে ডেটাসেটের লেখকদের কাছ থেকে শর্ত নিশ্চিত করা হচ্ছে।"}{" "}
+              ? "The external service has no database write access. YOLOX-Nano (Apache-2.0) groups D00, D10 and D20 as road cracks and D40 as potholes. Gemini handles other issue types. The weights remain private. "
+              : "বাইরের সেবা ডেটাবেসে লিখতে পারে না। YOLOX-Nano (Apache-2.0) মডেলে D00, D10 ও D20 রাস্তার ফাটল এবং D40 গর্ত বোঝায়। অন্য ধরনের সমস্যা জেমিনি দেখে। প্রশিক্ষিত মডেলটি সবার জন্য উন্মুক্ত নয়। "}
+            <a className="text-link" href="https://doi.org/10.6084/m9.figshare.21431547.v1">RDD2022 (Arya et al.)</a>
+            {" · "}
+            <a className="text-link" href="https://github.com/sekilab/RoadDamageDetector#license">{en ? "Image licence" : "ছবির লাইসেন্স"}</a>{" "}
             <strong>{en ? "Current mode" : "বর্তমান মোড"}:</strong> <code>{rd.mode}</code>.
           </li>
           <li>
@@ -256,6 +269,11 @@ async function ModelCard() {
             {en
               ? `Original photos remain private. When configured, the privacy service uses OpenCV YuNet and the YOLOv9t-640 plate model (both MIT) to create separate blurred copies. Public display requires officer approval. GPS is accepted as reported; the form aims for ±${n(GPS_TARGET_ACCURACY_M)} m and lets the citizen place the pin by hand, which is recorded.`
               : `মূল ছবি ব্যক্তিগত থাকে। সেবাটি সেট করা থাকলে OpenCV YuNet ও YOLOv9t-640 (দুটিই MIT) দিয়ে মুখ ও নম্বর প্লেট ঝাপসা করে আলাদা কপি তৈরি হয়। প্রকাশের আগে কর্মকর্তার অনুমোদন লাগে। জিপিএস যেমন আসে তেমনই নেওয়া হয়; ফর্ম ±${n(GPS_TARGET_ACCURACY_M)} মিটার লক্ষ্য রাখে আর নাগরিককে নিজে পিন বসাতে দেয়, যা রেকর্ড থাকে।`}
+          </li>
+          <li>
+            {en
+              ? "A review of 23 public Dhaka photos found two readable motorcycle plates after blurring. An additional scan of overlapping areas obscured both on retest. The review also found a traffic signal blurred by mistake. Officers still need to inspect every image."
+              : "উন্মুক্ত উৎস থেকে সংগ্রহ করা ঢাকার ২৩টি ছবি পরীক্ষা করে দেখা যায়, ঝাপসা করার পরও দুটি মোটরসাইকেলের নম্বর প্লেট পড়া যাচ্ছিল। ছবির বিভিন্ন অংশ আলাদা করে আবার পরীক্ষা করায় দুটি প্লেটই ঝাপসা হয়েছে। তবে একটি ট্রাফিক সিগন্যালও ভুল করে ঝাপসা হয়েছে। তাই প্রকাশের আগে কর্মকর্তাকে প্রতিটি ছবি দেখতে হবে।"}
           </li>
           <li>
             {en
