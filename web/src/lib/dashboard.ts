@@ -6,6 +6,8 @@ import { signedPublicDisplayUrl } from "@/lib/privacy";
 import type { PrivacyStatus } from "@/lib/privacy-rules";
 import { signedPhotoUrl } from "@/lib/reports";
 import { db } from "@/lib/supabase/server";
+import { getPhasePlan } from "@/lib/phases";
+import type { PhasePlan } from "@/lib/phase-rules";
 
 // Read-only queries behind the role screens. Writes go through the actions in BACKEND_CONTRACT.md.
 
@@ -44,6 +46,7 @@ export type RepairProof = {
 };
 
 export type WorkOrderDetail = {
+  phasePlan?: PhasePlan | null;
   id: number;
   issue_id: number;
   assignee_type: "contractor" | "ngo";
@@ -74,6 +77,12 @@ export async function getPaymentSummary() {
     if (o.payment_status === "released") released += cost;
     else if (o.payment_status === "withheld") withheld += cost;
     if (o.status === "approved") verified += 1;
+  }
+  const {data:partials,error:partialError}=await db().from("work_order_phase_plans").select("partial_amount,partial_status").eq("state","stopped").not("settlement_reviewed_at","is",null);
+  if(partialError) throw new Error(`Partial settlements: ${partialError.message}`);
+  for(const p of partials??[]) {
+    if(p.partial_status==='released') released+=Number(p.partial_amount);
+    else withheld+=Number(p.partial_amount);
   }
   return { withheld, released, verified, rejectedProofs: rejected.count ?? 0 };
 }
@@ -125,6 +134,7 @@ async function hydrateOrder(row: OrderRow): Promise<WorkOrderDetail> {
   void _proofs;
   return {
     ...order,
+    phasePlan: await getPhasePlan(row.id),
     agreed_cost: order.agreed_cost === null ? null : Number(order.agreed_cost),
     assignee_name: contractors?.name ?? ngos?.name ?? null,
     overdue: isOverdue(order, Date.now()),
@@ -272,7 +282,7 @@ export async function listVolunteerCandidates(ngoId?: number): Promise<Volunteer
   return rows.map((r) => ({ ...r, offered: offered.has(r.id) }));
 }
 
-export type OrderFlag = "review" | "payable" | "overdue";
+export type OrderFlag = "review" | "payable" | "overdue" | "unfinished" | "phase_late" | "phase_review";
 
 /**
  * Issues whose work order needs an officer: a repair to review, a verified repair to pay, or a job
@@ -296,5 +306,18 @@ export async function listOrderFlags(): Promise<Map<number, OrderFlag>> {
   const flags = new Map<number, OrderFlag>();
   for (const o of actionable.data ?? []) flags.set(o.issue_id, o.status === "submitted" ? "review" : "payable");
   for (const o of late.data ?? []) if (!flags.has(o.issue_id) && isOverdue(o, now)) flags.set(o.issue_id, "overdue");
+  const [unfinished,phases]=await Promise.all([
+    db().from("issues").select("id").not("unfinished_work_order_id","is",null),
+    db().from("work_order_phase_plans").select("state,work_orders!work_order_phase_plans_work_order_id_fkey(issue_id,status),work_order_phases(target,approved_percent,due_at,work_order_phase_evidence(reviewed_at))").eq("state","active"),
+  ]);
+  if(unfinished.error||phases.error) throw new Error("Could not load phase priorities.");
+  for(const p of phases.data??[]) {
+    const order=(Array.isArray(p.work_orders)?p.work_orders[0]:p.work_orders) as {issue_id:number;status:string}|null;
+    if(!order||['approved','cancelled'].includes(order.status)) continue;
+    const pending=p.work_order_phases.filter(f=>Number(f.approved_percent??0)<f.target);
+    if(pending.some(f=>Date.parse(f.due_at)<now)) flags.set(order.issue_id,'phase_late');
+    else if(pending.some(f=>f.work_order_phase_evidence.some(e=>!e.reviewed_at))) flags.set(order.issue_id,'phase_review');
+  }
+  for(const issue of unfinished.data??[]) flags.set(issue.id,'unfinished');
   return flags;
 }

@@ -1,4 +1,6 @@
 import "server-only";
+import { expirePhases, getPhasePlan, contractorCompletionScores } from "@/lib/phases";
+import { phasePlanSchema, validatePhasePlan } from "@/lib/phase-rules";
 
 import { z } from "zod";
 import { verifyRepairPhotos, type ImageInput } from "@/lib/ai/gemini";
@@ -170,6 +172,8 @@ const assignmentSchema = z.object({
   agreedCost: z.number().finite().nonnegative().optional(),
   deadline: z.coerce.date().optional(),
   createdBy: z.string().trim().min(1).max(120),
+  phases: phasePlanSchema.optional(),
+  handoverReason: z.string().trim().min(3).max(1000).optional(),
 });
 
 export async function assignWorkOrder(input: z.input<typeof assignmentSchema>) {
@@ -177,7 +181,8 @@ export async function assignWorkOrder(input: z.input<typeof assignmentSchema>) {
   if (values.assigneeType === "contractor" && !values.contractorId) throw new Error("contractorId is required");
   if (values.assigneeType === "ngo" && !values.ngoId) throw new Error("ngoId is required");
 
-  const { data: issue, error: issueError } = await db().from("issues").select("id, severity, status").eq("id", values.issueId).single();
+  await expirePhases();
+  const { data: issue, error: issueError } = await db().from("issues").select("id, severity, status, unfinished_work_order_id").eq("id", values.issueId).single();
   if (issueError || !issue) throw new Error(`load issue: ${issueError?.message ?? "not found"}`);
   if (["fixed", "confirmed", "rejected"].includes(issue.status)) throw new Error("closed issues cannot be assigned");
 
@@ -193,6 +198,25 @@ export async function assignWorkOrder(input: z.input<typeof assignmentSchema>) {
   const basis = await deadlineBasis(issue.severity);
   const deadline = values.deadline ?? new Date(Date.now() + basis.hours * 60 * 60 * 1000);
   if (deadline.getTime() <= Date.now()) throw new Error("deadline must be in the future");
+
+  if (issue.unfinished_work_order_id && !values.phases) throw new Error("Unfinished work requires a phase plan and manual handover review.");
+  if (values.phases) {
+    const previous = issue.unfinished_work_order_id ? await getPhasePlan(issue.unfinished_work_order_id) : null;
+    validatePhasePlan(values.phases, deadline.toISOString(), previous?.completed_percent ?? 0);
+    const phaseBasis = {
+      band: "officer-defined phases",
+      hours: Math.round((deadline.getTime()-Date.now())/36_000)/100,
+      source: "pilot-sla-policy.md",
+      title: "Officer-defined progress phases",
+      default_severity_rule: basis,
+    };
+    const {data,error} = await db().rpc("civic_phase_assign",{
+      v_issue:values.issueId,v_kind:values.assigneeType,v_assignee:values.assigneeType==='contractor'?values.contractorId:values.ngoId,
+      v_cost:values.agreedCost ?? 0,v_deadline:deadline.toISOString(),v_basis:phaseBasis,v_phases:values.phases,v_actor:values.createdBy,v_handover:values.handoverReason ?? null,
+    });
+    if(error) throw new Error(error.message);
+    return data as {id:number;issue_id:number;deadline:string;deadline_basis:unknown;agreed_cost:number|null;payment_status:string;status:string};
+  }
 
   // Reassigning after a rejected repair: close the old order so only one can be worked on or paid.
   for (const old of existing ?? []) {
@@ -284,6 +308,9 @@ async function originalPhotoPath(issueId: number): Promise<string> {
 
 export async function submitRepairProof(input: z.input<typeof repairSchema>) {
   const values = repairSchema.parse(input);
+  await expirePhases(values.workOrderId);
+  const plan = await getPhasePlan(values.workOrderId);
+  if(plan && (plan.state==='stopped' || plan.phases.some(f=>(f.approved_percent??0)<f.target))) throw new Error("Complete all officer-approved phases before submitting final repair evidence.");
   const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
   if (!allowed.has(values.photo.type) || values.photo.size === 0 || values.photo.size > MAX_REPAIR_BYTES) {
     throw new Error("repair photo must be JPEG, PNG, or WebP and no larger than 4 MB");
@@ -672,6 +699,8 @@ type ContractorScorecardRow = {
 };
 
 export type ContractorScorecard = {
+  completion_score: number | null;
+  completion_jobs: number;
   contractor_id: number;
   contractor_name: string;
   company: string | null;
@@ -689,6 +718,7 @@ export type ContractorScorecard = {
 };
 
 export async function listContractorScorecards(): Promise<ContractorScorecard[]> {
+  const completion = await contractorCompletionScores();
   const { data, error } = await db().rpc("contractor_scorecards");
   if (error) throw new Error(`contractor scorecards: ${error.message}`);
   return ((data ?? []) as ContractorScorecardRow[]).map((row) => {
@@ -696,6 +726,8 @@ export async function listContractorScorecards(): Promise<ContractorScorecard[]>
     const citizenAvg = row.citizen_rating_avg == null ? null : Number(row.citizen_rating_avg);
     const citizenCount = Number(row.citizen_rating_count ?? 0);
     return {
+      completion_score: completion.get(Number(row.contractor_id))?.score ?? null,
+      completion_jobs: completion.get(Number(row.contractor_id))?.jobs ?? 0,
       contractor_id: Number(row.contractor_id),
       contractor_name: row.contractor_name,
       company: row.company ?? null,
@@ -727,6 +759,7 @@ const startWorkSchema = z.object({
  */
 export async function startWork(input: z.input<typeof startWorkSchema>) {
   const values = startWorkSchema.parse(input);
+  await expirePhases(values.workOrderId);
   // Conditional update: two clicks, or a click after the photo was sent, change nothing.
   const { data: started, error } = await db()
     .from("work_orders")
@@ -760,7 +793,7 @@ export async function listWorkOrdersForAssignee(input: { contractorId?: number; 
   if (!input.contractorId && !input.ngoId) throw new Error("contractorId or ngoId is required");
   let query = db()
     .from("work_orders")
-    .select("id, issue_id, assignee_type, contractor_id, ngo_id, agreed_cost, deadline, deadline_basis, status, payment_status, created_at, updated_at, issues(issue_type, severity, status, road_name)")
+    .select("id, issue_id, assignee_type, contractor_id, ngo_id, agreed_cost, deadline, deadline_basis, status, payment_status, created_at, updated_at, issues!work_orders_issue_id_fkey(issue_type, severity, status, road_name), phase:work_order_phase_plans!work_order_phase_plans_work_order_id_fkey(state)")
     .order("deadline", { ascending: true });
   if (input.contractorId) query = query.eq("contractor_id", input.contractorId);
   if (input.ngoId) query = query.eq("ngo_id", input.ngoId);

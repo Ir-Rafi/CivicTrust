@@ -6,6 +6,8 @@ import { uiCorrectIssue, uiCreateWorkOrder, uiReleasePayment, uiReviewRepair, ty
 import { ISSUE_TYPES, VISUAL_CLASSES, type IssueType, type VisualClass } from "@/lib/issue-types";
 import type { Assignee } from "@/lib/dashboard";
 import type { Dict } from "@/lib/i18n";
+import type { Lang } from "@/lib/i18n";
+import { PhasePlanFields, readPhaseForm } from "@/components/work-orders/phase-plan-fields";
 
 type T = Pick<Dict, "officer" | "issueType" | "visualClass" | "common">;
 
@@ -147,11 +149,15 @@ export function AssignForm({
   contractors,
   ngos,
   t,
+  lang,
+  unfinished,
 }: {
   issueId: number;
   contractors: Assignee[];
   ngos: Assignee[];
   t: T;
+  lang: Lang;
+  unfinished?: {baseline:number;remainingCost:number};
 }) {
   const { pending, error, setError, run } = useAction();
   const [type, setType] = useState<"contractor" | "ngo">(contractors.length ? "contractor" : "ngo");
@@ -167,6 +173,8 @@ export function AssignForm({
     if (!id) return setError(t.officer.noAssignees);
     const agreedCost = cost.trim() ? Number(cost.replace(/[,\s৳]/g, "")) : undefined;
     if (agreedCost !== undefined && !(agreedCost >= 0)) return setError(t.common.error);
+    let plan: ReturnType<typeof readPhaseForm>;
+    try {plan=readPhaseForm(e.currentTarget as HTMLFormElement, lang, unfinished?.baseline ?? 0);} catch(e) {return setError(e instanceof Error ? e.message : (lang==='bn'?'সব ধাপের তারিখ দিন।':'Enter all phase due dates.'));}
     run(() =>
       uiCreateWorkOrder({
         issueId,
@@ -174,6 +182,7 @@ export function AssignForm({
         contractorId: type === "contractor" ? id : undefined,
         ngoId: type === "ngo" ? id : undefined,
         agreedCost,
+        ...plan,
       }),
     );
   }
@@ -221,9 +230,12 @@ export function AssignForm({
             placeholder="35000"
             value={cost}
             onChange={(e) => setCost(e.target.value)}
+            disabled={!!unfinished}
           />
         </div>
       </div>
+      {unfinished&&<p>{lang==='bn'?'অবশিষ্ট বাজেট':'Remaining budget'}: ৳{unfinished.remainingCost}</p>}
+      <PhasePlanFields lang={lang} baseline={unfinished?.baseline} unfinished={!!unfinished}/>
       <ErrorNote error={error} />
       <button type="submit" className="btn btn-filled" disabled={pending}>
         {t.officer.assignSave}

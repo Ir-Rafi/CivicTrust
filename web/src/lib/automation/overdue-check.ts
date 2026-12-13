@@ -1,4 +1,5 @@
 import "server-only";
+import { expirePhases } from "@/lib/phases";
 import { audit } from "@/lib/audit";
 import { hoursLate, newlyOverdue } from "@/lib/overdue";
 import { db } from "@/lib/supabase/server";
@@ -24,9 +25,10 @@ export async function listOverdueOrders(now = Date.now()) {
  * A dry run reports what would be recorded and writes nothing (for testing schedulers).
  */
 export async function runOverdueCheck({ now = Date.now(), dryRun = false }: { now?: number; dryRun?: boolean } = {}) {
+  const phases_stopped = await expirePhases(undefined,dryRun);
   const checkedAt = new Date(now).toISOString();
   const overdue = await listOverdueOrders(now);
-  if (overdue.length === 0) return { checked_at: checkedAt, dry_run: dryRun, overdue: 0, to_record: 0, newly_recorded: 0 };
+  if (overdue.length === 0) return { checked_at: checkedAt, dry_run: dryRun, overdue: 0, to_record: 0, newly_recorded: 0,phases_stopped };
 
   const { data: logged, error: logError } = await db()
     .from("audit_log")
@@ -40,7 +42,7 @@ export async function runOverdueCheck({ now = Date.now(), dryRun = false }: { no
   if (logError) throw new Error(`overdue audit entries: ${logError.message}`);
 
   const fresh = newlyOverdue(overdue, new Set((logged ?? []).map((r) => r.entity_id as number)), now);
-  if (dryRun) return { checked_at: checkedAt, dry_run: true, overdue: overdue.length, to_record: fresh.length, newly_recorded: 0 };
+  if (dryRun) return { checked_at: checkedAt, dry_run: true, overdue: overdue.length, to_record: fresh.length, newly_recorded: 0,phases_stopped };
   // One at a time: the audit trigger chains each row to the previous one.
   for (const order of fresh) {
     await audit({
@@ -52,5 +54,5 @@ export async function runOverdueCheck({ now = Date.now(), dryRun = false }: { no
       payload: { issue_id: order.issue_id, deadline: order.deadline, hours_late: hoursLate(order.deadline, now), assignee_type: order.assignee_type },
     });
   }
-  return { checked_at: checkedAt, dry_run: false, overdue: overdue.length, to_record: fresh.length, newly_recorded: fresh.length };
+  return { checked_at: checkedAt, dry_run: false, overdue: overdue.length, to_record: fresh.length, newly_recorded: fresh.length,phases_stopped };
 }

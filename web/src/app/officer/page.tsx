@@ -27,6 +27,7 @@ import { getIssue } from "@/lib/issues";
 import { OFFICER_VIEWS, readQueueSelection, type OfficerView } from "@/lib/officer-queue";
 import { getSession } from "@/lib/session";
 import { listIssueHistory, listOffers } from "@/lib/workflow";
+import { PhaseProgress, PhaseDeadlineRefresh } from "@/components/work-orders/phase-progress";
 
 // Assigning cites the policy via an embedding lookup; leave headroom.
 export const maxDuration = 60;
@@ -59,6 +60,7 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
   return (
     <>
       <PageHead title={t.officer.title} intro={t.officer.subtitle} />
+      <PhaseDeadlineRefresh/>
       <SectionTabs tabs={tabs} current={view} base="/officer" keep={keep} label={t.officer.sections} />
       {(view === "queue" || view === "map") && (
         <Suspense fallback={<AsymmetricSkeleton />}>
@@ -125,6 +127,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
   const active = orders.find((o) => ["open", "in_progress", "submitted", "approved"].includes(o.status));
   const closedIssue = ["fixed", "confirmed", "rejected"].includes(issue.status);
   const canAssign = !closedIssue && !orders.some((o) => ["open", "in_progress", "submitted"].includes(o.status));
+  const unfinished=orders.find(o=>o.phasePlan?.state==='stopped');
   const reason = lang === "bn" ? (issue.ai_reason_bn ?? issue.ai_reason_en) : issue.ai_reason_en;
   const formT = { officer: t.officer, issueType: t.issueType, visualClass: t.visualClass, common: t.common };
 
@@ -170,6 +173,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
       )}
 
       <SeverityBreakdown severity={stored} lang={lang} t={t.issue} />
+      {orders.filter(o=>o.phasePlan).map(o=><PhaseProgress key={o.id} plan={o.phasePlan!} lang={lang} officer/>)}
 
       <section className="panel">
         <div className="eyebrow" style={{ marginBottom: 8 }}>
@@ -249,7 +253,8 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
           <p className="body-medium" style={{ fontSize: "0.9375rem", margin: "4px 0 12px" }}>
             {t.officer.assignHelp}
           </p>
-          <AssignForm issueId={issue.id} contractors={assignees.contractors} ngos={assignees.ngos} t={formT} />
+          <AssignForm issueId={issue.id} contractors={assignees.contractors} ngos={assignees.ngos} t={formT} lang={lang}
+            unfinished={!active&&unfinished?{baseline:unfinished.phasePlan!.completed_percent,remainingCost:(unfinished.agreed_cost??0)-unfinished.phasePlan!.partial_amount}:undefined}/>
         </section>
       )}
 

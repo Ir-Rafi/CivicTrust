@@ -240,6 +240,7 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
   const filterLabel: Record<Filter, string> = {
     open: t.officer.filterOpen,
     new: t.officer.filterNew,
+    unfinished: lang==='bn'?"অসমাপ্ত কাজ · সর্বোচ্চ অগ্রাধিকার":"Unfinished · highest priority",
     critical: t.officer.filterCritical,
     action: t.officer.filterAction,
     all: t.officer.filterAll,
@@ -328,8 +329,11 @@ export function OfficerQueue({ all, flagEntries, hotspots, panelIssueId, view, l
                         <td>
                           <span className={`tag ${statusTone(i.status)}`}>{t.status[i.status as keyof typeof t.status] ?? i.status}</span>
                           {flag && (
-                            <span className={`tag ${flag === "overdue" ? "critical" : "warning"}`} style={{ display: "flex", marginTop: 4 }}>
-                              {flag === "review" ? t.officer.flagReview : flag === "payable" ? t.officer.flagPayable : t.officer.flagOverdue}
+                            <span className={`tag ${["overdue","unfinished","phase_late"].includes(flag) ? "critical" : "warning"}`} style={{ display: "flex", marginTop: 4 }}>
+                              {flag==='unfinished'?(lang==='bn'?"অসমাপ্ত · আবার বরাদ্দ দিন":"Unfinished · reassign"):
+                                flag==='phase_late'?(lang==='bn'?"ধাপের সময় পার হয়েছে":"Phase past due"):
+                                flag==='phase_review'?(lang==='bn'?"ধাপের অগ্রগতি যাচাই করুন":"Review phase progress"):
+                                flag === "review" ? t.officer.flagReview : flag === "payable" ? t.officer.flagPayable : t.officer.flagOverdue}
                             </span>
                           )}
                         </td>

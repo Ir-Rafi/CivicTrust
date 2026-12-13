@@ -19,6 +19,8 @@ import { getLang } from "@/lib/session";
 
 type WardRow = { ward_id: number; ward_name_en: string | null; ward_name_bn: string | null; open_count: number; fixed_count: number; avg_fix_hours: number | null };
 type Scorecard = {
+  completion_score: number | null;
+  completion_jobs: number;
   contractor_id: number;
   contractor_name: string;
   company: string | null;
@@ -123,6 +125,7 @@ async function Scorecards({ lang }: { lang: Lang }) {
                 <th className="num">{t.publicPortal.colDisputed}</th>
                 <th className="num">{t.publicPortal.colOnTime}</th>
                 <th className="num">{t.rating.colRating}</th>
+                <th className="num">{lang==='bn'?'কাজ সম্পাদন / ১০০':'Completion / 100'}</th>
                 <th className="num">{t.accountability.publicFlags}</th>
               </tr>
             </thead>
@@ -161,6 +164,10 @@ async function Scorecards({ lang }: { lang: Lang }) {
                           </span>
                         </>
                       )}
+                    </td>
+                    <td className="num" style={{ color: flagCounts[`contractor:${r.contractor_id}`] ? "var(--md-error)" : undefined }}>
+                      {r.completion_score===null?'—':num(r.completion_score,lang,1)}
+                      <span className="label-small" style={{display:'block'}}>{num(r.completion_jobs,lang)} {lang==='bn'?'টি ধাপভিত্তিক কাজ':'phased jobs'}</span>
                     </td>
                     <td className="num" style={{ color: flagCounts[`contractor:${r.contractor_id}`] ? "var(--md-error)" : undefined }}>
                       {num(flagCounts[`contractor:${r.contractor_id}`] ?? 0, lang)}

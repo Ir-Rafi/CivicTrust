@@ -1,5 +1,5 @@
 import type { RepairProof, WorkOrderDetail } from "@/lib/dashboard";
-import { dateTime, statusTone, taka } from "@/lib/format";
+import { dateOnly, dateTime, statusTone, taka } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
 
 const STEP_KEYS = ["assigned", "started", "proof", "verify", "citizen", "paid"] as const;
@@ -7,6 +7,7 @@ const STEP_KEYS = ["assigned", "started", "proof", "verify", "citizen", "paid"] 
 /** Where the job is: assigned → work started → repair photo → AI verification → citizen check → payment. */
 export function WorkOrderStepper({ order, citizenConfirmed, lang }: { order: WorkOrderDetail; citizenConfirmed?: boolean; lang: Lang }) {
   const t = dict(lang);
+  if(order.phasePlan?.state==='stopped') return <p className="notice error">{lang==='bn'?'অসমাপ্ত কাজ · সময়সীমা পার হওয়ায় বন্ধ':'Unfinished work · stopped after phase cutoff'}</p>;
   // An open order waits for the crew to start; any later status means work has started.
   let current = order.status === "open" ? 1 : 2;
   let problem: number | null = null;
@@ -55,6 +56,7 @@ export function ProofChecks({ proof, lang }: { proof: RepairProof; lang: Lang })
 
 export function PaymentLine({ order, lang }: { order: WorkOrderDetail; lang: Lang }) {
   const t = dict(lang);
+  if(order.phasePlan?.state==='stopped') return <p>{lang==='bn'?'আংশিক পাওনা':'Partial settlement'}: {taka(order.phasePlan.partial_amount,lang)} · {t.payment[order.phasePlan.partial_status]}</p>;
   const color =
     order.payment_status === "released"
       ? "var(--md-success)"
@@ -82,10 +84,10 @@ export function WorkOrderSummary({ order, lang, showProof = true }: { order: Wor
           #WO-{order.id}
           {order.assignee_name ? ` · ${order.assignee_name}` : ""}
         </span>
-        <span className={`tag ${statusTone(order.status)}`}>{t.workOrderStatus[order.status]}</span>
+        <span className={`tag ${statusTone(order.status)}`}>{order.phasePlan?.state==='stopped'?(lang==='bn'?'অসমাপ্ত':'Unfinished'):t.workOrderStatus[order.status]}</span>
       </div>
       <div className="label-small">
-        {t.common.deadline}: {dateTime(order.deadline, lang)}
+        {t.common.deadline}: {order.phasePlan ? dateOnly(order.deadline, lang) : dateTime(order.deadline, lang)}
         {order.overdue && <strong style={{ color: "var(--md-error)" }}> · {t.common.overdue}</strong>}
         {" · "}
         {t.common.cost}: {taka(order.agreed_cost, lang)}

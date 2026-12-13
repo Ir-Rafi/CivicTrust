@@ -1,5 +1,67 @@
 # CivicTrust Backend Contract
 
+## Phased work and unfinished handovers
+
+New assignments default to an officer-defined phase plan (1–10 phases); existing jobs and the explicit
+"No phases" option retain the previous repair workflow. `createWorkOrder` additionally accepts `phases`
+(`description`, cumulative `target` percentage, ISO `dueAt`, integer `threshold`, `unit`: day/week/month),
+an officer-selected `deadline`, and `handoverReason` when taking over unfinished work. Targets and due
+times must increase; the last phase reaches 100% at the work deadline. Thresholds are elapsed durations:
+one week is 7 days and one month is 30 days. The displayed window is due ± threshold; earlier evidence
+is accepted. A phase must be officer-approved at its target by due + threshold. Pending evidence does
+not extend this cutoff.
+
+The assignment form uses dates only. Dates serialize to the end of the selected day in Bangladesh
+(23:59:59.999, UTC+06:00), preserving the existing timestamp API and database schema. The last phase's
+date and 100% target follow the task deadline automatically. Each earlier phase must have a later date
+than its predecessor and an earlier date than the task deadline. Later phases unlock after the preceding
+phase is complete; invalid dates show immediate bilingual errors and block submission in the browser.
+
+`src/app/actions/phases.ts` authenticates every action. Crews upload a fresh photo and measured GPS
+(within 15 m, accuracy ≤15 m) for their own next unfinished phase. Gemini estimates cumulative completion
+from the original photo, current photo, and phase descriptions. An unavailable/uncertain model never
+approves progress: the officer reviews the evidence and records a percentage and reason. Images remain
+private and are never added to the public gallery. All phases need officer approval before the existing
+final-repair verification can run; phase approval alone never marks an issue fixed or releases full payment.
+
+Migration `20261213120000_work_order_phases.sql` adds three tables and one nullable issue marker.
+`20261213123000_phase_handover_integrity.sql` preserves normal cascading issue deletion for linked
+orders and prevents stale evidence reviews/submissions when requests wait on another officer's lock.
+It does not change existing status enums, the full-payment trigger, existing rows, or quality ratings.
+Database functions lock each order and audit every phase mutation in its transaction. Supabase `pg_cron`
+runs `civic_phase_expire()` every minute, independently of browsers. The existing overdue endpoint and
+authenticated screen refresh also enforce cutoffs. Scheduler precision is one minute; write paths
+reject late evidence immediately. Only jobs with phases are eligible for automatic phase stopping.
+
+Stopped orders retain their history as `cancelled` internally, and appear as **Unfinished** in crew
+screens and the officer's new highest-priority Unfinished filter. The original issue severity is preserved.
+Officer queue priority is unfinished → phases past due → timely phase evidence awaiting review → normal queue.
+
+Before reassignment, the officer inspects and finalizes cumulative completion with a recorded reason.
+Partial settlement = agreed cost × (completion − starting completion) / (100 − starting completion),
+rounded to currency precision. NGO jobs receive no partial payment. Release is a separate, audited
+officer action; it records payment status, not a bank transfer. Zero-progress jobs receive zero.
+The separate 0–100 completion score uses the same fraction of that contractor's assigned scope;
+the existing 1–5 quality rating and Bayesian blend are unchanged.
+
+A replacement organisation receives a linked work order on the same issue, starting at the confirmed
+completion percentage, with the remaining original budget and a new manual phase schedule. A reason,
+completed settlement review, and a different organisation are required. The issue and original contract
+budget are not re-evaluated; each predecessor keeps its own evidence, settlement and completion score.
+
+Database verification: `scripts/verify-phase-db.mjs` exercises atomic assignment, invalid plans,
+cutoff/dry-run/idempotency, final-repair blocking, settlement, payment release, successor budget,
+permissions, audit integrity and legacy repair compatibility in a transaction that is rolled back.
+It requires a temporary installation of `pg` via `CIVICTRUST_TEST_TOOLS`, and `DATABASE_URL` from `.env`.
+`--apply` applies this migration and records its version only after the assertions pass.
+The live `scripts/smoke-phases.mjs` check uses temporary staff sign-ins, a real Gemini phase assessment,
+officer review, the database scheduler with browser pages closed, proportional settlement, linked
+reassignment, cross-contractor action denial, Bangla and phone layouts. Start a fresh production server
+on port 3210 first; fixtures created directly in the test database bypass the admin cache invalidation.
+The script removes its demo accounts, organisations, issues and private photos in `finally`; permanent
+audit records remain and explicitly identify demo activity. Test-only `pg` and `playwright` are loaded
+from `CIVICTRUST_TEST_TOOLS`; neither changes the application's dependencies.
+
 The frontend can build against the server actions below. They are server-only and use the Supabase service connection; browser code must not import `db()` or expose secret keys.
 
 ## Officer actions

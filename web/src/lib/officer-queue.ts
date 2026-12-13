@@ -2,7 +2,7 @@ import { ISSUE_TYPES, type IssueType } from "@/lib/issue-types";
 import type { OrderFlag } from "@/lib/dashboard";
 import type { OfficerQueueItem } from "@/lib/workflow";
 
-export const FILTERS = ["open", "new", "critical", "action", "all"] as const;
+export const FILTERS = ["open", "new", "unfinished", "critical", "action", "all"] as const;
 export type Filter = (typeof FILTERS)[number];
 
 export type QueueSelection = {
@@ -27,7 +27,9 @@ export function applyQueueFilters<T extends Pick<OfficerQueueItem, "id" | "statu
       case "open":
         return !CLOSED.has(item.status) || flags.has(item.id);
       case "new":
-        return item.status === "reported" || item.status === "verified";
+        return item.status === "reported" || item.status === "verified" || flags.get(item.id)==='unfinished';
+      case "unfinished":
+        return flags.get(item.id)==='unfinished';
       case "critical":
         return item.severity >= 8 && !CLOSED.has(item.status);
       case "action":
@@ -35,7 +37,11 @@ export function applyQueueFilters<T extends Pick<OfficerQueueItem, "id" | "statu
       default:
         return true;
     }
-  });
+  }).sort((a,b)=>phasePriority(flags.get(a.id))-phasePriority(flags.get(b.id)));
+}
+
+function phasePriority(flag:OrderFlag|undefined) {
+  return flag==='unfinished'?0:flag==='phase_late'?1:flag==='phase_review'?2:3;
 }
 
 /** Read the same validated selection on initial render and browser Back/Forward. */

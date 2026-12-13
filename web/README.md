@@ -6,6 +6,9 @@ Plan and judging alignment:
 [`../PROTOTYPE_PLAN.md`](../PROTOTYPE_PLAN.md).
 
 Backend service contracts for the officer, contractor, citizen, public, and audit flows are documented in [`BACKEND_CONTRACT.md`](BACKEND_CONTRACT.md).
+Officer-defined progress phases, automatic cutoff, partial settlements and unfinished-work handovers
+are documented in [the phase contract](BACKEND_CONTRACT.md#phased-work-and-unfinished-handovers).
+Existing work orders without phases keep their original workflow and full-payment verification gate.
 The system architecture diagram and prototype limits are in the [root README](../README.md#architecture).
 
 ## Stack

@@ -5,7 +5,23 @@ When a city partner signs on, their official maintenance rules replace this docu
 
 ## Severity bands and repair deadlines
 
-Every issue gets a severity score from 1 to 10. The repair deadline is set automatically when an officer assigns the job:
+### Officer-defined progress phases
+
+An officer may set a phase plan and explicit work deadline during assignment. Each phase describes
+the work, cumulative completion target, due time and a threshold measured in days, weeks or 30-day
+months. Targets increase to 100% at the final deadline. Evidence may be submitted early. Each phase
+must have officer-approved progress at its target by due time plus threshold; pending AI or officer
+review does not extend this cutoff. Missed cutoffs automatically stop phased work, with unfinished
+work receiving highest reassignment priority. Existing jobs without phases keep their original rules.
+
+Vision estimates progress from photos; an officer confirms or corrects it. Before an unfinished job
+changes contractors, the officer inspects and records its actual completion with a reason. Partial
+payment is proportional to the completed share of that contractor's assigned scope; NGO work has
+no partial payment. The original assessment and remaining budget transfer to a new organisation.
+Completion scores (0–100) are separate from quality ratings (1–5). Final repair verification and
+the original full-payment approval rules still apply after all phases have been approved.
+
+Every issue gets a severity score from 1 to 10. Without an officer-defined phase plan, the default repair deadline is set automatically when an officer assigns the job:
 
 - Critical (severity 8 to 10): repair within 48 hours.
 - High (severity 5 to 7): repair within 7 days.

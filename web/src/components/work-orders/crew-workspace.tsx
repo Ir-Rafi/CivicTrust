@@ -4,19 +4,21 @@ import { getMyWorkOrders } from "@/app/contractor/actions";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
 import { DetailPanelSkeleton } from "@/components/skeletons";
 import { RepairUpload } from "@/components/work-orders/repair-upload";
+import { PhaseProgress, PhaseDeadlineRefresh } from "@/components/work-orders/phase-progress";
 import { StartWorkButton } from "@/components/work-orders/start-work-button";
 import { PaymentLine, ProofChecks, WorkOrderStepper, WorkOrderSummary } from "@/components/work-orders/work-order-card";
 import type { IssueType } from "@/lib/ai/schemas";
 import { assigneeOf, type StaffAccount } from "@/lib/auth/permissions";
 import { getStaffOrganisation } from "@/lib/auth/server";
 import { getWorkSite, type PaymentStatus, type WorkOrderStatus } from "@/lib/dashboard";
-import { dateTime, statusTone, taka } from "@/lib/format";
+import { dateOnly, dateTime, statusTone, taka } from "@/lib/format";
 import { googleMapsUrl } from "@/lib/geo";
 import { dict, type Lang } from "@/lib/i18n";
 
 type Kind = "contractor" | "ngo";
 
 type OrderRow = {
+  phase: {state:string}|null;
   id: number;
   agreed_cost: number | null;
   deadline: string;
@@ -44,12 +46,13 @@ export async function CrewWorkspace({
   const assignee = assigneeOf(staff);
   const [orgName, rawOrders] = await Promise.all([getStaffOrganisation(), getMyWorkOrders()]);
   const orders = rawOrders as unknown as OrderRow[];
-  const visible = orders.filter((o) => o.status !== "cancelled");
+  const visible = orders.filter((o) => o.status !== "cancelled" || o.phase?.state==='stopped');
   const selectedId = Number(query.wo) || visible.find((o) => SUBMITTABLE.includes(o.status))?.id || visible[0]?.id || null;
   const link = (wo: number) => `${base}?wo=${wo}`;
 
   return (
     <div className="asymmetric-grid">
+      <PhaseDeadlineRefresh/>
       <section className="card">
         <div className="card-head" style={{ flexWrap: "wrap" }}>
           <h1 className="headline-small">{t.repair.title}</h1>
@@ -77,10 +80,10 @@ export async function CrewWorkspace({
                     {o.issues && <SeverityScore score={o.issues.severity} lang={lang} />}
                   </div>
                   <p className="label-small" style={{ marginTop: 2 }}>
-                    {o.issues?.road_name ?? t.common.noRoad} · {t.common.deadline}: {dateTime(o.deadline, lang)} · {taka(o.agreed_cost, lang)}
+                    {o.issues?.road_name ?? t.common.noRoad} · {t.common.deadline}: {o.phase ? dateOnly(o.deadline, lang) : dateTime(o.deadline, lang)} · {taka(o.agreed_cost, lang)}
                   </p>
                   <div className="flex flex-wrap gap-x-4 gap-y-1" style={{ marginTop: 8 }}>
-                    <span className={`tag ${statusTone(o.status)}`}>{t.workOrderStatus[o.status]}</span>
+                    <span className={`tag ${statusTone(o.status)}`}>{o.phase?.state==='stopped'?(lang==='bn'?'অসমাপ্ত':'Unfinished'):t.workOrderStatus[o.status]}</span>
                     <span className={`tag ${statusTone(o.payment_status === "withheld" ? "rejected" : o.payment_status)}`}>
                       {t.common.payment}: {t.payment[o.payment_status]}
                     </span>
@@ -162,6 +165,7 @@ async function WorkSitePanel({
       <div className="panel">
         <PaymentLine order={order} lang={lang} />
       </div>
+      {order.phasePlan&&<PhaseProgress plan={order.phasePlan} lang={lang}/>}
 
       {order.status === "open" && (
         <div className="panel">
@@ -171,7 +175,7 @@ async function WorkSitePanel({
       {order.status === "in_progress" && <p className="notice">{t.repair.started}</p>}
 
       <div className="panel">
-        {SUBMITTABLE.includes(order.status) ? (
+        {SUBMITTABLE.includes(order.status) && (!order.phasePlan || order.phasePlan.phases.every(f=>(f.approved_percent??0)>=f.target)) ? (
           <RepairUpload workOrderId={order.id} site={{ lat: issue.lat, lng: issue.lng }} t={{ repair: t.repair, verdict: t.verdict, errors: t.errors }} />
         ) : (
           <p className="body-medium">{order.status === "submitted" ? t.repair.waiting : t.repair.noLonger}</p>

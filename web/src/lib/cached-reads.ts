@@ -122,9 +122,8 @@ export async function cachedOfficerQueueSummary(): Promise<OfficerQueueSummaryIt
 }
 
 export async function cachedOrderFlagEntries(): Promise<[number, OrderFlag][]> {
-  "use cache";
-  cacheLife(SHORT_LIVE);
-  cacheTag(TAGS.workOrders, TAGS.repairProofs);
+  // Deadline flags must reflect database cron writes immediately; those writes cannot expire Next tags.
+  // Keep the existing caller interface, while reading these small, time-sensitive flags per request.
   return [...(await listOrderFlags())];
 }
 
