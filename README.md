@@ -124,7 +124,7 @@ CivicTrust **verifies the outcome**. Automatic approval requires a fresh after-p
 | Officer assistant | Mastra agent on Groq | "Ask CivicTrust" answers officers' questions with seven read-only tools and cites the records it used; issue and work-order numbers not returned by a tool are removed; it cannot change anything |
 | Repair quality score | Gemini vision | A predictive 1–5 score for the repair, blended with citizen ratings as they arrive (citizen ratings count for up to 88%) |
 | Photo privacy | YuNet (faces) + YOLOv9-t (number plates), ONNX | Blurs faces and number plates; only the blurred copy can be published, and only after an officer approves it |
-| Road-damage detector | YOLOX-Nano, ONNX | Pothole and crack detection on the after-photo. Code, export and evaluation are built; **the model is not trained yet**, so it runs in shadow mode and decides nothing |
+| Road-damage detector | YOLOX-Nano, ONNX | [41.99% mAP@0.5 on 5,716 held-out RDD2022 images](ml-service/yolox/README.md#held-out-rdd2022-results) for potholes and cracks. Dhaka validation is pending. |
 
 The score is computed in code; text models explain its inputs. AI calls have timeouts. If every explanation provider fails, factual observations remain available; an unavailable repair verifier requires officer review.
 
@@ -172,7 +172,7 @@ Road and facility data come from OpenStreetMap. Public figures use official ward
 | Automation | Daily overdue-repair check (`/api/automation/overdue`), run by Vercel Cron or the self-hosted n8n workflow in [`automation/n8n`](automation/n8n); records each late work order once in the audit log and public update log, with a dry-run mode |
 | Local model | Optional Ollama fallback for explanations (`qwen2.5:3b`, chosen with `pnpm eval:local-models`); reachable from the hosted app through the token-checked tunnel in [`automation/ollama-tunnel`](automation/ollama-tunnel) |
 
-**Not finished yet:** the YOLOX road-damage model is not trained (shadow mode only) and the manual check of blurring on 20–30 Dhaka photos is still open. Payment release is recorded as a status; official ward boundaries, bank transfers and city-wide deployment are the next stage of the rollout. Status of every finals item: [`Docs/FINALS_CHECKLIST.md`](Docs/FINALS_CHECKLIST.md).
+**Before enabling YOLOX for repair decisions**, evaluate it on 30–60 labelled Dhaka photos and review shadow-mode results. The separate manual check of face and plate blurring on 20–30 Dhaka photos is also open. Payment release is recorded as a status. Official ward boundaries, bank transfers and city-wide deployment are the next stage of the rollout. See the [finals checklist](Docs/FINALS_CHECKLIST.md).
 
 Use [`TEST.md`](TEST.md) for acceptance scenarios. Measured figures appear on the `/impact` page with their sample sizes; the method is described in [`Docs/KPI_SUMMARY.md`](Docs/KPI_SUMMARY.md). Classification accuracy, repair accuracy and real-world impact will be reported from the city pilot on representative data. Scope and remaining work are tracked in [`PROTOTYPE_PLAN.md`](PROTOTYPE_PLAN.md).
 

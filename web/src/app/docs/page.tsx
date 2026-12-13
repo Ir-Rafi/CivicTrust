@@ -617,7 +617,7 @@ function Roadmap({ tr }: { tr: Tr }) {
       </p>
       <ul>
         <li>{tr("A field pilot with real reports and measured KPIs.", "আসল রিপোর্ট আর মাপা KPI নিয়ে মাঠ পর্যায়ের পাইলট।")}</li>
-        <li>{tr("Train and evaluate YOLOX for road damage and validate face and plate blurring on Dhaka photos.", "রাস্তার ক্ষতি শনাক্ত করতে YOLOX প্রশিক্ষণ ও মূল্যায়ন এবং ঢাকার ছবিতে মুখ ও নম্বর প্লেট ঝাপসা করার পরীক্ষা।")}</li>
+        <li>{tr("Evaluate YOLOX on labelled Dhaka road photos and separately check face and plate blurring.", "ঢাকার রাস্তার চিহ্নিত ছবিতে YOLOX কতটা সঠিকভাবে ক্ষতি শনাক্ত করে তা যাচাই করা। মুখ ও নম্বর প্লেট ঠিকমতো ঝাপসা হচ্ছে কি না, তা আলাদাভাবে পরীক্ষা করা।")}</li>
         <li>{tr("Extend the \"Ask CivicTrust\" officer assistant: follow-up questions and a weekly area summary.", "\"Ask CivicTrust\" সহকারী আরও বাড়ানো: পরের প্রশ্ন মনে রাখা আর সাপ্তাহিক এলাকাভিত্তিক সারাংশ।")}</li>
         <li>{tr("Connect an authorised city system to the read-only Open311 API during a pilot.", "পাইলটে শহরের অনুমোদিত সফটওয়্যারকে শুধু-পড়ার Open311 API-এর সঙ্গে যুক্ত করা।")}</li>
       </ul>

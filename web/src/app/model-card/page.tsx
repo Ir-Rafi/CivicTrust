@@ -189,10 +189,16 @@ async function ModelCard() {
       body: (
         <ul>
           <li>
-            <strong>{en ? "Status: not trained yet" : "অবস্থা: এখনো প্রশিক্ষণ হয়নি"}:</strong>{" "}
+            <strong>{en ? "Training and validation." : "প্রশিক্ষণ ও যাচাই।"}</strong>{" "}
             {en
-              ? "The training and evaluation pipeline is built, but no model has been trained yet. The plan: fine-tune YOLOX-Nano on RDD2022 road images from outside Bangladesh, report mAP@0.5 on a held-out RDD2022 test split, then evaluate on a held-out sample of Dhaka photos that is never used for training or threshold tuning. Until a trained model is loaded, the detector stays off or in shadow mode, and no accuracy figures are claimed."
-              : "প্রশিক্ষণ ও মূল্যায়নের ব্যবস্থা তৈরি, কিন্তু এখনো কোনো মডেল প্রশিক্ষণ দেওয়া হয়নি। পরিকল্পনা: বাংলাদেশের বাইরের RDD2022 রাস্তার ছবিতে YOLOX-Nano ফাইন-টিউন করা, আলাদা রাখা RDD2022 টেস্ট অংশে mAP@0.5 জানানো, তারপর ঢাকার আলাদা রাখা ছবির নমুনায় মূল্যায়ন করা, যা প্রশিক্ষণ বা থ্রেশহোল্ড ঠিক করতে কখনো ব্যবহার হয় না। প্রশিক্ষিত মডেল চালু না হওয়া পর্যন্ত শনাক্তকারী বন্ধ বা শ্যাডো মোডে থাকে, এবং কোনো নির্ভুলতার দাবি করা হয় না।"}
+              ? "We trained YOLOX-Nano for 30 epochs on 26,835 RDD2022 images and selected the model using 5,680 validation images. We verified the ONNX export locally."
+              : "RDD2022-এর ২৬,৮৩৫টি ছবি দিয়ে YOLOX-Nano মডেলকে ৩০ ইপক প্রশিক্ষণ দেওয়া হয়েছে। আরও ৫,৬৮০টি ছবির ফল দেখে মডেলের সংস্করণ বেছে নেওয়া হয়েছে। ONNX সংস্করণটি স্থানীয়ভাবে যাচাই করা হয়েছে।"}
+          </li>
+          <li>
+            <strong>{en ? "RDD2022 test results." : "RDD2022 পরীক্ষার ফলাফল।"}</strong>{" "}
+            {en
+              ? "On 5,716 held-out images, the model scored 41.99% mAP@0.5 overall. AP@0.5 was 47.83% for road cracks and 36.15% for potholes. These results cover images from outside Bangladesh. We still need to evaluate the model on labelled Dhaka photos before using it for repair decisions."
+              : "পরীক্ষার জন্য আলাদা রাখা ৫,৭১৬টি ছবিতে মডেলের গড় স্কোর (mAP@0.5) ছিল ৪১.৯৯%। রাস্তার ফাটলের ক্ষেত্রে AP@0.5 ছিল ৪৭.৮৩% এবং গর্তের ক্ষেত্রে ৩৬.১৫%। সব ছবিই বাংলাদেশের বাইরের। মেরামতের সিদ্ধান্তে ব্যবহারের আগে ঢাকার ছবিতে মডেলটি কতটা ভালো কাজ করে তা যাচাই করতে হবে।"}
           </li>
           <li>
             <strong>{en ? "Scope, mapping & licences" : "পরিধি, ম্যাপিং ও লাইসেন্স"}:</strong>{" "}
@@ -268,7 +274,7 @@ async function ModelCard() {
   ];
   const overview = [
     { label: en ? "Photo assessment" : "ছবি মূল্যায়ন", value: m.vision, detail: en ? "Gemini vision model" : "জেমিনির ছবি বিশ্লেষণকারী মডেল" },
-    { label: en ? "YOLOX road damage" : "YOLOX রাস্তার ক্ষতি", value: en ? "Training pending" : "প্রশিক্ষণ বাকি", detail: en ? `Configured mode: ${rd.mode}` : `সেট করা মোড: ${rd.mode}` },
+    { label: en ? "YOLOX road damage" : "YOLOX রাস্তার ক্ষতি", value: en ? "Trained on RDD2022" : "RDD2022 দিয়ে প্রশিক্ষিত", detail: en ? `Configured mode: ${rd.mode}` : `সেট করা মোড: ${rd.mode}` },
     { label: en ? "Photo blurring" : "ছবি ঝাপসা করা", value: privacyConfigured() ? (en ? "Configured" : "সেট করা আছে") : (en ? "Unconfigured" : "সেট করা নেই"), detail: en ? "Faces and number plates" : "মুখ ও নম্বর প্লেট" },
   ];
 

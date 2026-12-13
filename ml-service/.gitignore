@@ -2,3 +2,4 @@
 __pycache__/
 .pytest_cache/
 models/*.onnx
+models/yolox_nano_rdd2022.meta.json

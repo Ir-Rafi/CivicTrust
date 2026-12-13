@@ -122,7 +122,9 @@ def postprocess_yolox(
         c_x1, c_y1, c_x2, c_y2 = x1[mask], y1[mask], x2[mask], y2[mask]
         c_scores = kept_confs[mask].tolist()
         xywh = [[float(a), float(b), float(max(1.0, c - a)), float(max(1.0, d - b))] for a, b, c, d in zip(c_x1, c_y1, c_x2, c_y2)]
-        indices = cv2.dnn.NMSBoxes(xywh, c_scores, conf_threshold, nms_threshold)
+        # The inclusive cutoff was applied above. OpenCV uses a strict > and
+        # would otherwise drop residual damage scored exactly 0.20.
+        indices = cv2.dnn.NMSBoxes(xywh, c_scores, 0.0, nms_threshold)
         for idx in np.array(indices).flatten().tolist():
             nx1 = max(0.0, min(1.0, float(c_x1[idx]) / orig_w))
             ny1 = max(0.0, min(1.0, float(c_y1[idx]) / orig_h))

@@ -38,6 +38,6 @@ Road and facility data come from OpenStreetMap. Public figures use official ward
 - The server applies the scoring formula, workflow rules and payment eligibility checks. Officers can correct AI assessments, and the audit log records those corrections.
 - The officer assistant uses read-only tools. The MCP endpoint exposes authenticated read-only tools to compatible clients. Open311 exposes authenticated GeoReport v2 reads in JSON and XML.
 - Vercel Cron or n8n can call the authenticated overdue check to record missed deadlines.
-- The YOLOX road-damage pipeline is implemented. Model training and evaluation are pending.
+- YOLOX-Nano was trained on RDD2022 and its ONNX export was verified locally. Keep it off or in shadow mode until the [Dhaka evaluation and shadow review](ml-service/yolox/README.md) are complete.
 
 [MCP guide](Docs/MCP_GUIDE.md) · [Open311 guide](Docs/OPEN311_GUIDE.md) · [Developer setup](web/README.md)
