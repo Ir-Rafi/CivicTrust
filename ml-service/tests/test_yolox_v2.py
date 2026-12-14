@@ -348,3 +348,36 @@ def test_evaluation_is_cpu_only(tmp_path, monkeypatch):
     cells = ["".join(c["source"]) for c in json.loads(path.read_text())["cells"]]
     assert "nvidia-smi" not in cells[2] and '"--resume"' not in cells[5]
     assert "export_and_verify_onnx" in cells[6] and "instances_val" in cells[7] and "instances_test" in cells[8]
+
+
+@pytest.mark.parametrize("flat", [True, False])
+def test_resume_input_layout(tmp_path, monkeypatch, flat):
+    import hashlib
+
+    monkeypatch.syspath_prepend(str(ML_ROOT / "yolox"))
+    from resume_v2 import HASHES, package
+
+    root = tmp_path / "input"
+    weights = root if flat else root / "yolox_s_rdd2022_exp"
+    weights.mkdir(parents=True)
+    for rel, data in [("split_manifest.json", b"{}"),
+                      ("yolox_s_rdd2022_exp/best_ckpt.pth", b"best"),
+                      ("yolox_s_rdd2022_exp/resume_ckpt.pth", b"resume")]:
+        monkeypatch.setitem(HASHES, rel, hashlib.sha256(data).hexdigest())
+        (root / (Path(rel).name if flat else rel)).write_bytes(data)
+    digest = HASHES["yolox_s_rdd2022_exp/resume_ckpt.pth"]
+    path = package(tmp_path / "nb", "team", "team/saved", 20, digest, dataset=flat, hours=11)
+    meta = json.loads((path.parent / "kernel-metadata.json").read_text())
+    assert meta["dataset_sources" if flat else "kernel_sources"] == ["team/saved"]
+    cell = "".join(json.loads(path.read_text())["cells"][1]["source"])
+    cell = cell.replace("/kaggle/input", str(root)).replace("/kaggle/working", str(tmp_path / "out"))
+    cell = cell.replace("/tmp/civictrust-yolox", str(tmp_path / "work"))
+    state = dict(start_epoch=20, model={}, optimizer={}, ema={}, ema_updates=1, scaler={}, best_ap=0)
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(load=lambda *a, **kw: state))
+    env = {}
+    exec(cell, env)
+    assert env["resume"] == env["OUT"] / "yolox_s_rdd2022_exp" / "resume_ckpt.pth"
+    assert env["resume"].read_bytes() == b"resume" and env["training_hours"] == 11
+    (root / "split_manifest.json").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="manifest digest"):
+        exec(cell, {})

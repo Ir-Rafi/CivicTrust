@@ -153,7 +153,7 @@ The pipeline supports higher-capacity models and pothole-balanced training witho
 
 ## Continue YOLOX-S v2
 
-**14 December 2026** · [Session 1](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2) version 1 saved [20 of 40 epochs](evidence/v2-epoch20/status.json). Best validation AP at IoU 0.50–0.95 was 19.40%. Held-out evaluation is pending. Check [session 2](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-from-20) before spending GPU hours. Only one teammate should run training at a time. Keep v1 in shadow mode.
+**14 December 2026** · [Session 1](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2) version 1 saved [20 of 40 epochs](evidence/v2-epoch20/status.json). Best validation AP at IoU 0.50–0.95 was 19.40%. Held-out evaluation is pending. Check both private continuations on [swarlok](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-from-20) and [abdullah790](https://www.kaggle.com/code/abdullah790/civictrust-yolox-s-v2-from-20) before scheduling more GPU time. They resume independently from epoch 20. Never add their epoch counts together. Use validation AP to choose a finished checkpoint before held-out testing. Keep v1 in shadow mode.
 
 From the repository root on branch `yolox-v2`, use Python 3.10+ and an authenticated Kaggle CLI. The command below uses the original private notebook output if your account can read it.
 
@@ -166,6 +166,14 @@ kaggle kernels status YOUR_USERNAME/civictrust-yolox-s-v2-from-20
 ```
 
 **Access** · The notebook owner must grant each teammate access to the private Kaggle output. Git access alone cannot read it. Use your own Kaggle credentials. Check your access before scheduling a GPU session with `kaggle kernels files swarlok/civictrust-yolox-s-v2/1 --page-size 100`. Look for both `yolox_s_rdd2022_exp/resume_ckpt.pth` and `yolox_s_rdd2022_exp/best_ckpt.pth` under `civictrust-yolox/`. Keep the source notebook unchanged. Never put tokens, datasets or model weights into Git.
+
+The [private epoch-20 dataset](https://www.kaggle.com/datasets/abdullah790/civictrust-yolox-s-epoch20) keeps `resume_ckpt.pth`, `best_ckpt.pth` and `split_manifest.json` in one folder. With access to this dataset, generate the alternative notebook as follows. Leave at least 15 minutes between the training budget and the Kaggle timeout to save output.
+
+```bash
+python3 ml-service/yolox/resume_v2.py --owner YOUR_USERNAME --out /tmp/ct-dataset20 \
+  --dataset --source abdullah790/civictrust-yolox-s-epoch20 --hours 11
+kaggle kernels push -p /tmp/ct-dataset20 --timeout 41400 --accelerator NvidiaTeslaT4
+```
 
 The generator pins upstream YOLOX and verifies the five training modules and original runner against [session hashes](evidence/v2-epoch20/SHA256SUMS). It checks the attached checkpoint before downloading RDD2022, then compares split and sampling details. The full `resume_ckpt.pth` restores model, optimizer, EMA, scaler and best AP for epoch 21. Keep `best_ckpt.pth` alongside it for export. The generic builder's `latest_ckpt.pth` path does not restore all this state. The run uses YOLOX-S 640, FP16, batch 16, 3× pothole sampling, mixup and 8 final epochs without augmentation.
 

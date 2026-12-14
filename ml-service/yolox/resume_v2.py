@@ -16,13 +16,15 @@ PIN = "6ddff4824372906469a7fae2dc3206c7aa4bbaee"
 HASHES = dict(line.split()[::-1] for line in (HERE / "evidence/v2-epoch20/SHA256SUMS").read_text().splitlines())
 
 
-def package(out, owner, source, epoch, digest, dataset=False):
+def package(out, owner, source, epoch, digest, dataset=False, hours=9.1):
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", owner) or not re.fullmatch(r"[\w-]+/[\w-]+", source):
         raise ValueError("Expected a Kaggle username and owner/slug source")
     if not 20 <= epoch <= 40 or not re.fullmatch("[a-f0-9]{64}", digest):
         raise ValueError("Expected completed epoch 20–40 and checkpoint SHA-256")
     if epoch == 20 and digest != HASHES["yolox_s_rdd2022_exp/resume_ckpt.pth"]:
         raise ValueError("Wrong epoch 20 checkpoint")
+    if not 1 <= hours <= 11.5:
+        raise ValueError("Choose a training budget of 1–11.5 hours")
     for name in TRAINING_FILES:
         if hashlib.sha256((SERVICE / name).read_bytes()).hexdigest() != HASHES["sources/" + name]:
             raise ValueError("Training source changed: " + name)
@@ -50,16 +52,23 @@ def package(out, owner, source, epoch, digest, dataset=False):
         expected_epoch = {epoch}
         expected_sha = {digest!r}
         best_sha = {HASHES['yolox_s_rdd2022_exp/best_ckpt.pth']!r}
+        manifest_sha = {HASHES['split_manifest.json']!r}
+        training_hours = {hours!r}
         runner_source = {runner.decode()!r}
     """)["source"])
     cells[1]["source"].append("\n" + textwrap.dedent("""
-        matches = list(Path("/kaggle/input").rglob("yolox_s_rdd2022_exp/resume_ckpt.pth"))
+        matches = list(Path("/kaggle/input").rglob("resume_ckpt.pth"))
         if len(matches) != 1:
             raise ValueError("Attach exactly one saved CivicTrust checkpoint")
         src = matches[0]
-        previous = src.parent.parent
-        prior = json.loads((previous / "split_manifest.json").read_text())
-        folder = OUT / src.parent.name
+        # Kaggle notebook outputs nest the weights. Private datasets may be flat.
+        manifest_path = src.parent / "split_manifest.json"
+        if not manifest_path.is_file():
+            manifest_path = src.parent.parent / "split_manifest.json"
+        if expected_epoch == 20 and hashlib.sha256(manifest_path.read_bytes()).hexdigest() != manifest_sha:
+            raise ValueError("Unexpected split manifest digest")
+        prior = json.loads(manifest_path.read_text())
+        folder = OUT / "yolox_s_rdd2022_exp"
         folder.mkdir(exist_ok=True)
         resume = folder / src.name
         for name in ("resume_ckpt.pth", "best_ckpt.pth"):
@@ -103,9 +112,9 @@ def package(out, owner, source, epoch, digest, dataset=False):
     else:
         cells = cells[:5] + [code(setup + textwrap.dedent("""
             import signal
-            os.environ["TRAIN_UNTIL"] = str(started + 9.1 * 3600)
+            os.environ["TRAIN_UNTIL"] = str(started + training_hours * 3600)
             for workers in ("2", "0"):
-                if completed() >= 40 or time.monotonic() > started + 8.7 * 3600:
+                if completed() >= 40 or time.monotonic() > started + (training_hours - 0.4) * 3600:
                     break
                 cmd = [sys.executable, "-u", str(runner), "-f", "yolox/yolox_rdd2022_exp.py",
                        "-d", "1", "-b", "16", "--fp16", "--resume", "-c", str(resume)]
@@ -117,7 +126,7 @@ def package(out, owner, source, epoch, digest, dataset=False):
                             proc.wait(timeout=60)
                         except subprocess.TimeoutExpired:
                             print((OUT / "training.log").read_text(errors="replace")[-1400:], flush=True)
-                            if time.monotonic() > started + 9.2 * 3600 or time.time() - os.fstat(log.fileno()).st_mtime > 1500:
+                            if time.monotonic() > started + (training_hours + 0.1) * 3600 or time.time() - os.fstat(log.fileno()).st_mtime > 1500:
                                 os.killpg(proc.pid, signal.SIGKILL)
                                 proc.wait()
                     if proc.returncode == 0:
@@ -161,5 +170,6 @@ if __name__ == "__main__":
     cli.add_argument("--dataset", action="store_true", help="Attach a private dataset instead of notebook output")
     cli.add_argument("--epoch", type=int, default=20, help="Completed epochs. At 40 build CPU evaluation.")
     cli.add_argument("--sha", default=HASHES["yolox_s_rdd2022_exp/resume_ckpt.pth"])
+    cli.add_argument("--hours", type=float, default=9.1, help="GPU budget in hours, excluding shutdown margin")
     args = cli.parse_args()
-    print(package(args.out, args.owner, args.source, args.epoch, args.sha, args.dataset))
+    print(package(args.out, args.owner, args.source, args.epoch, args.sha, args.dataset, args.hours))
