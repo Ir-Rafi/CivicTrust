@@ -1,0 +1,7 @@
+{
+  "completed_epochs": 20,
+  "runner_sha256": "ef389e979b55c96fda9706d52e1a8ea99bfdda01d0ae021c989b4dd81d00d5a4",
+  "state": "partial",
+  "target_epochs": 40,
+  "elapsed_seconds": 32340
+}

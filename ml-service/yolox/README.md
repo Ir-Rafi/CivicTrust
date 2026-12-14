@@ -150,3 +150,42 @@ The pipeline supports higher-capacity models and pothole-balanced training witho
 - **Variant & resolution scaling (`yolox_rdd2022_exp.py`)**: `YOLOX_VARIANT` (`nano`, `s`, `m`; default `nano`), `YOLOX_INPUT_SIZE` (`416`, `640`, etc., multiple of `32`), `YOLOX_MIXUP` (`0`/`1`), `YOLOX_NO_AUG_EPOCHS`, and `YOLOX_MAX_EPOCH`. Larger variants (`s`/`m`) use standard convolutions (`depthwise=False`).
 - **Threshold calibration (`eval_yolox.py`)**: Evaluation reports now include `operating_points` (per-class precision, recall, F1 across confidence thresholds `0.10`–`0.45` plus `best_f1_threshold`) so confidence thresholds can be tuned on `val2017` before running final `test2017` and held-out Dhaka evaluation.
 - **Kaggle `v2` notebook builder (`build_kaggle_notebook.py`)**: Build a private `v2` Kaggle GPU notebook with `--variant s --input-size 640 --epochs 40 --pothole-oversample 3 --mixup` (and optionally `--resume-from <owner/slug>` to continue across Kaggle sessions).
+
+## Continue YOLOX-S v2
+
+**14 December 2026** · [Session 1](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2) version 1 saved [20 of 40 epochs](evidence/v2-epoch20/status.json). Best validation AP at IoU 0.50–0.95 was 19.40%. Held-out evaluation is pending. Check [session 2](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-from-20) before spending GPU hours. Only one teammate should run training at a time. Keep v1 in shadow mode.
+
+From the repository root on branch `yolox-v2`, use Python 3.10+ and an authenticated Kaggle CLI. The command below uses the original private notebook output if your account can read it.
+
+```bash
+git switch yolox-v2
+git pull --ff-only origin yolox-v2
+python3 ml-service/yolox/resume_v2.py --owner YOUR_USERNAME --out /tmp/ct-from20
+kaggle kernels push -p /tmp/ct-from20 --timeout 33600 --accelerator NvidiaTeslaT4
+kaggle kernels status YOUR_USERNAME/civictrust-yolox-s-v2-from-20
+```
+
+**Without access to swarlok's notebook**, download the [private release assets](https://github.com/Ir-Rafi/CivicTrust/releases/tag/yolox-s-v2-epoch-20) with your own GitHub login. Keep the repository and all copies private. Remove these assets before any change to public visibility.
+
+```bash
+set -e
+dir=$(mktemp -d)
+gh release download yolox-s-v2-epoch-20 -D "$dir/yolox_s_rdd2022_exp" -p '*.pth'
+cp ml-service/yolox/evidence/v2-epoch20/split_manifest.json "$dir/"
+grep -E 'ckpt.pth|split_manifest.json' ml-service/yolox/evidence/v2-epoch20/SHA256SUMS > "$dir/checksums"
+(cd "$dir" && shasum -a 256 -c checksums)
+```
+
+Upload that folder as a **private** Kaggle dataset preserving the subfolder. Use the same commands above with `--dataset --source YOUR_USERNAME/DATASET_SLUG` on the Python line. Use a new empty output directory. Never put tokens in the notebook.
+
+The generator pins upstream YOLOX and verifies the five training modules and original runner against [session hashes](evidence/v2-epoch20/SHA256SUMS). It checks the attached checkpoint before downloading RDD2022, then compares split and sampling details. The full `resume_ckpt.pth` restores model, optimizer, EMA, scaler and best AP for epoch 21. Keep `best_ckpt.pth` alongside it for export. The generic builder's `latest_ckpt.pth` path does not restore all this state. The run uses YOLOX-S 640, FP16, batch 16, 3× pothole sampling, mixup and 8 final epochs without augmentation.
+
+**Next session** · Inspect `civictrust-yolox/status.json` and `SHA256SUMS` in saved output. A completed Kaggle session may still be partial. Use its actual completed epoch and the SHA-256 of **resume_ckpt.pth**. Below 40 use GPU again. At 40 the generator switches to CPU for ONNX parity, validation calibration and evaluation of all 5,716 test images. Use an empty output directory for every run.
+
+```bash
+python3 ml-service/yolox/resume_v2.py --owner YOUR_USERNAME --out /tmp/ct-next \
+  --source OWNER/PREVIOUS_NOTEBOOK --epoch 40 --sha RESUME_SHA256
+kaggle kernels push -p /tmp/ct-next
+```
+
+Check the ONNX metadata, both evaluation JSON files and output hashes before comparing with v1. The separate held-out Dhaka review is still required before activation.

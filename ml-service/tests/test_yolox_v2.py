@@ -320,3 +320,31 @@ def test_build_kaggle_notebook_v2_and_resume(tmp_path: Path) -> None:
     for src in resume_cells:
         ast.parse(src)
     assert "--resume" in "\n".join(resume_cells)
+
+
+def test_private_handoff(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ML_ROOT / "yolox"))
+    from resume_v2 import HASHES, ORIGINAL, package
+    digest = HASHES["yolox_s_rdd2022_exp/resume_ckpt.pth"]
+    with pytest.raises(ValueError):
+        package(tmp_path, "team", ORIGINAL, 20, "0" * 64)
+    path = package(tmp_path, "team", ORIGINAL, 20, digest)
+    meta = json.loads((tmp_path / "kernel-metadata.json").read_text())
+    assert meta["kernel_sources"] == [ORIGINAL] and meta["is_private"] and meta["enable_gpu"]
+    cells = ["".join(c["source"]) for c in json.loads(path.read_text())["cells"]]
+    assert digest in cells[1] and "weights_only=True" in cells[1]
+    assert '"--resume"' in cells[5] and "latest_ckpt.pth" not in cells[5]
+    assert "train_sampling" in cells[5] and "test2017" not in cells[5]
+    with pytest.raises(ValueError):
+        package(tmp_path, "team", ORIGINAL, 20, digest)
+
+
+def test_evaluation_is_cpu_only(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ML_ROOT / "yolox"))
+    from resume_v2 import package
+    path = package(tmp_path, "team", "team/finished", 40, "a" * 64, dataset=True)
+    meta = json.loads((tmp_path / "kernel-metadata.json").read_text())
+    assert meta["dataset_sources"] == ["team/finished"] and not meta["enable_gpu"]
+    cells = ["".join(c["source"]) for c in json.loads(path.read_text())["cells"]]
+    assert "nvidia-smi" not in cells[2] and '"--resume"' not in cells[5]
+    assert "export_and_verify_onnx" in cells[6] and "instances_val" in cells[7] and "instances_test" in cells[8]

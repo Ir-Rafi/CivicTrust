@@ -1,0 +1,68 @@
+{
+  "mapping_version": "rdd2022_v1",
+  "created_at": "2026-12-13T16:04:48.943608+00:00",
+  "dataset_licence": "To be confirmed: the official figshare record (10.6084/m9.figshare.21431547) states no licence",
+  "split_rule": "gap-based connected components (max_frame_gap=20) or contiguous chronological split with boundary_guard=10 per (country, prefix); train=0.70, val=0.15, test=0.15",
+  "image_layout": {
+    "train": "train2017",
+    "val": "val2017",
+    "test": "test2017"
+  },
+  "image_materialization": "symlink",
+  "boundary_guard_dropped": 154,
+  "countries": {
+    "China_Drone": 2379,
+    "China_MotorBike": 1955,
+    "Czech": 2807,
+    "India": 7684,
+    "Japan": 10484,
+    "Norway": 8139,
+    "United_States": 4783
+  },
+  "source_labels": {
+    "D10": 11789,
+    "D00": 25907,
+    "D20": 10580,
+    "D40": 6515
+  },
+  "ignored_labels": {
+    "Repair": 1041,
+    "Block crack": 2,
+    "D44": 5051,
+    "D01": 176,
+    "D11": 44,
+    "D50": 3576,
+    "D43": 792,
+    "D0w0": 1
+  },
+  "invalid_boxes_dropped": 1,
+  "split_images": {
+    "train": 26835,
+    "val": 5680,
+    "test": 5716
+  },
+  "split_boxes": {
+    "train": {
+      "road_crack": 33780,
+      "pothole": 4540
+    },
+    "val": {
+      "road_crack": 7288,
+      "pothole": 987
+    },
+    "test": {
+      "road_crack": 7208,
+      "pothole": 988
+    }
+  },
+  "train_sampling": {
+    "pothole_oversample": 3,
+    "oversampled_images_added": 5086,
+    "extra_train_images_added": 0,
+    "train_effective_images": 31921,
+    "train_effective_boxes": {
+      "road_crack": 39838,
+      "pothole": 13620
+    }
+  }
+}
