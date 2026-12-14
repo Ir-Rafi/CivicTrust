@@ -381,3 +381,21 @@ def test_resume_input_layout(tmp_path, monkeypatch, flat):
     (root / "split_manifest.json").write_bytes(b"changed")
     with pytest.raises(ValueError, match="manifest digest"):
         exec(cell, {})
+
+
+def test_validation_only_verifies_best_and_excludes_test(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ML_ROOT / "yolox"))
+    from resume_v2 import package
+    with pytest.raises(ValueError, match="Validation requires"):
+        package(tmp_path / "bad", "team", "team/finished", 40, "a" * 64, validation_only=True)
+    path = package(tmp_path / "valid", "team", "team/finished", 40, "a" * 64,
+                   validation_only=True, best_digest="b" * 64)
+    nb = json.loads(path.read_text())
+    cells = ["".join(c["source"]) for c in nb["cells"]]
+    meta = json.loads((path.parent / "kernel-metadata.json").read_text())
+    assert meta["id"] == "team/civictrust-yolox-s-v2-validation"
+    assert meta["is_private"] and not meta["enable_gpu"]
+    assert "verify_best = True" in cells[1] and "b" * 64 in cells[1]
+    assert not any("instances_test" in cell or "eval_rdd2022_test.json" in cell for cell in cells[5:])
+    assert "validation_thresholds.json" in cells[7] and '"validated"' in cells[-1]
+    assert "test_used_for_selection=False" in cells[7]

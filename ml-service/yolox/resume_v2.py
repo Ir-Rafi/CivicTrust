@@ -16,7 +16,7 @@ PIN = "6ddff4824372906469a7fae2dc3206c7aa4bbaee"
 HASHES = dict(line.split()[::-1] for line in (HERE / "evidence/v2-epoch20/SHA256SUMS").read_text().splitlines())
 
 
-def package(out, owner, source, epoch, digest, dataset=False, hours=9.1):
+def package(out, owner, source, epoch, digest, dataset=False, hours=9.1, validation_only=False, best_digest=None):
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", owner) or not re.fullmatch(r"[\w-]+/[\w-]+", source):
         raise ValueError("Expected a Kaggle username and owner/slug source")
     if not 20 <= epoch <= 40 or not re.fullmatch("[a-f0-9]{64}", digest):
@@ -32,7 +32,13 @@ def package(out, owner, source, epoch, digest, dataset=False, hours=9.1):
     if hashlib.sha256(runner).hexdigest() != HASHES["train_session.py"]:
         raise ValueError("Training runner changed")
     cpu = epoch == 40
+    if best_digest is not None and not re.fullmatch("[a-f0-9]{64}", best_digest):
+        raise ValueError("Expected best checkpoint SHA-256")
+    if validation_only and (not cpu or best_digest is None):
+        raise ValueError("Validation requires epoch 40 and the best checkpoint SHA-256")
     title = f"CivicTrust YOLOX S v2 {'evaluation' if cpu else 'from ' + str(epoch)}"
+    if validation_only:
+        title = "CivicTrust YOLOX S v2 validation"
     target = owner + "/" + title.lower().replace(" ", "-")
     if source == target:
         raise ValueError("Keep the source notebook intact")
@@ -51,7 +57,8 @@ def package(out, owner, source, epoch, digest, dataset=False, hours=9.1):
         import torch
         expected_epoch = {epoch}
         expected_sha = {digest!r}
-        best_sha = {HASHES['yolox_s_rdd2022_exp/best_ckpt.pth']!r}
+        best_sha = {best_digest or HASHES['yolox_s_rdd2022_exp/best_ckpt.pth']!r}
+        verify_best = {best_digest is not None or epoch == 20!r}
         manifest_sha = {HASHES['split_manifest.json']!r}
         training_hours = {hours!r}
         runner_source = {runner.decode()!r}
@@ -75,7 +82,7 @@ def package(out, owner, source, epoch, digest, dataset=False, hours=9.1):
             sha = hashlib.sha256((src.parent / name).read_bytes()).hexdigest()
             if name == "resume_ckpt.pth" and sha != expected_sha:
                 raise ValueError("Unexpected resume digest")
-            if name == "best_ckpt.pth" and expected_epoch == 20 and sha != best_sha:
+            if name == "best_ckpt.pth" and verify_best and sha != best_sha:
                 raise ValueError("Unexpected best checkpoint digest")
             shutil.copyfile(src.parent / name, folder / name)
         def completed():
@@ -133,6 +140,21 @@ def package(out, owner, source, epoch, digest, dataset=False, hours=9.1):
                         break
             print((OUT / "training.log").read_text(errors="replace")[-2000:], flush=True)
         """))]
+    if validation_only:
+        cells = cells[:8]  # Export and validation only. Never evaluate the test split here.
+        cells[7]["source"].append("\n" + textwrap.dedent("""
+            thresholds = {}
+            for label in ("road_crack", "pothole"):
+                points = val_results["operating_points"][label]["points"]
+                best = max(points, key=lambda point: (point["f1"], point["conf_threshold"]))
+                thresholds[label] = best
+            recommendation = dict(dataset="rdd2022-val", model_sha=val_results["model_sha"],
+                                  thresholds=thresholds, test_used_for_selection=False,
+                                  deployment_changed=False)
+            (OUT / "validation_thresholds.json").write_text(json.dumps(recommendation, indent=2))
+            print("VALIDATION MAP50", val_results["map50"], flush=True)
+            print("VALIDATION THRESHOLDS", json.dumps(recommendation), flush=True)
+        """))
     cells.append(code("""
         count = completed()
         state = ("evaluated" if expected_epoch == 40 else "trained") if count == 40 else "partial"
@@ -148,6 +170,8 @@ def package(out, owner, source, epoch, digest, dataset=False, hours=9.1):
         if expected_epoch < 40 and count <= expected_epoch:
             raise RuntimeError("No progress. Keep using the original checkpoint.")
     """))
+    if validation_only:
+        cells[-1]["source"] = [line.replace('"evaluated"', '"validated"') for line in cells[-1]["source"]]
     for cell in cells[1:]:
         ast.parse("".join(cell["source"]))
     nb["cells"] = cells
@@ -171,5 +195,7 @@ if __name__ == "__main__":
     cli.add_argument("--epoch", type=int, default=20, help="Completed epochs. At 40 build CPU evaluation.")
     cli.add_argument("--sha", default=HASHES["yolox_s_rdd2022_exp/resume_ckpt.pth"])
     cli.add_argument("--hours", type=float, default=9.1, help="GPU budget in hours, excluding shutdown margin")
+    cli.add_argument("--validation-only", action="store_true", help="Export and calibrate on validation only, without test evaluation")
+    cli.add_argument("--best-sha", help="SHA-256 of the attached best validation checkpoint")
     args = cli.parse_args()
-    print(package(args.out, args.owner, args.source, args.epoch, args.sha, args.dataset, args.hours))
+    print(package(args.out, args.owner, args.source, args.epoch, args.sha, args.dataset, args.hours, args.validation_only, args.best_sha))

@@ -192,3 +192,21 @@ kaggle kernels push -p /tmp/ct-next
 ```
 
 Check the ONNX metadata, both evaluation JSON files and output hashes before comparing with v1. The separate held-out Dhaka review is still required before activation.
+
+## Validate an alternative finished checkpoint
+
+Use validation data to compare checkpoints and calibrate thresholds before any additional test evaluation. The validation notebook exports ONNX with parity checks, verifies both attached weight hashes, evaluates all 5,680 validation images and saves `validation_thresholds.json`. It runs on Kaggle CPU and leaves deployment settings unchanged.
+
+Abdullah's completed checkpoint is available in its private continuation notebook. Its hashes are recorded in [the final training manifest](evidence/v2-final/abdullah790/SHA256SUMS). With that account authenticated, prepare its validation notebook from the repository root.
+
+```bash
+python3 ml-service/yolox/resume_v2.py --owner abdullah790 \
+  --out /tmp/ct-abdullah-validation --epoch 40 --validation-only \
+  --source abdullah790/civictrust-yolox-s-v2-from-20 \
+  --sha 874ed0eb0167db1f40e07726c193a11793a0ff9bdd106a631bb082d6871dd310 \
+  --best-sha 7f646dfabfb46cfdf1a5fcbdda2bc66bb6ef94aeb03b002beb96d3723fc65b66
+kaggle kernels push -p /tmp/ct-abdullah-validation --timeout 21600
+kaggle kernels status abdullah790/civictrust-yolox-s-v2-validation
+```
+
+Compare validation mAP@0.5 with the verified swarlok ONNX baseline of 59.02%. Compare pothole AP and the precision/recall tradeoff as well. Extra GPU training is justified only if the validation results or learning curve identify a useful next experiment. A better training log score alone does not establish better ONNX performance. Never tune repair safety thresholds using the held-out test sweep.
