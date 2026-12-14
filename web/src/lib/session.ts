@@ -19,8 +19,8 @@ export const getLang = cache(async (): Promise<Lang> => {
 });
 
 /**
- * Role, language, the signed-in account and its staff role (if any) for this request. Citizen and public screens
- * need no account; officer, contractor and NGO roles come only from a signed-in staff account
+ * Role, language, the signed-in account and its staff role (if any) for this request. The public portal needs no account.
+ * Citizens sign in to report issues. Officer, contractor and NGO roles come only from a signed-in staff account
  * (see effectiveRole), so a role cookie set in the browser cannot grant them.
  */
 export const getSession = cache(

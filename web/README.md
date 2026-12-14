@@ -14,7 +14,7 @@ The system architecture diagram and prototype limits are in the [root README](..
 ## Stack
 
 Next.js 16 · Supabase (Postgres + PostGIS + pgvector, Storage) · Gemini (vision, embeddings) ·
-Groq (primary bilingual text) + GLM (fallback) + optional local Ollama · Mastra (officer assistant) ·
+OpenAI (primary bilingual text on Eight) + Groq, GLM and optional local Ollama · Mastra (officer assistant) ·
 Leaflet + OpenStreetMap.
 
 ## Setup
@@ -97,16 +97,17 @@ the server data. Supabase access and workflow decisions remain in server code.
 
 ## Deploy (Vercel)
 
-1. Vercel → **Add New → Project** → import `Ir-Rafi/CivicTrust` (the repo owner may need to install the Vercel GitHub app for this private repo).
+1. Use the existing Vercel project for Eight (`civictrust`). Check the target and production alias before deploying.
 2. **Root Directory: `web`**. Framework, pnpm and build command are detected automatically.
 3. **Environment Variables** (Production + Preview), copied from `.env.local`, marked *Sensitive*:
-   `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`, `GEMINI_VISION_MODEL`, `GEMINI_EMBEDDING_MODEL`, `GLM_API_KEY`, `GLM_API_BASE`, `GLM_TEXT_MODEL`, `GROQ_API_KEY`, `GROQ_TEXT_MODEL`, `MCP_AUTH_TOKEN` (at least 32 characters; without it MCP stays off), the key pools below, and optionally `KPI_SINCE`.
+   `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `AUTH_GOOGLE_ENABLED`, `OPENAI_API_KEY`, `OPENAI_TEXT_MODEL`, `GEMINI_API_KEY`, `GEMINI_VISION_MODEL`, `GEMINI_EMBEDDING_MODEL`, `GLM_API_KEY`, `GLM_API_BASE`, `GLM_TEXT_MODEL`, `GROQ_API_KEY`, `GROQ_TEXT_MODEL`, `MCP_AUTH_TOKEN` (at least 32 characters; without it MCP stays off), the key pools below, and optionally `KPI_SINCE`.
+   Enable Google in Supabase Auth and allow the app callback URL before setting `AUTH_GOOGLE_ENABLED=true`. Configure `PRIVACY_SERVICE_URL`, `PRIVACY_SERVICE_TOKEN` and `YOLOX_MODE=shadow` for the existing ML service. See the [Open311 setup](../Docs/OPEN311_GUIDE.md) for the separate API token.
    Not needed on Vercel: `DATABASE_URL` and the `*_BACKUP` keys. Never add a `NEXT_PUBLIC_` prefix.
    Set `CRON_SECRET` on the one deployment that should run the daily overdue check (all deployments share one
    database). `OLLAMA_BASE_URL` and `OLLAMA_API_KEY` are only for demos with the Ollama tunnel running
    ([`../automation/ollama-tunnel`](../automation/ollama-tunnel)).
 4. **Settings → Functions → Region:** pick the one closest to the database (Singapore `sin1` for the current project).
-5. Deploy, then open `https://<your-app>.vercel.app/api/health`: the `configured` flags for Supabase, Gemini, Groq and GLM should be `true`, and `database.ok` should be `true`. These flags confirm configuration; use the test guide to verify provider calls and workflows.
+5. Deploy, then open `https://<your-app>.vercel.app/api/health`: the `configured` flags for Supabase, auth, Gemini, OpenAI, Groq, GLM, privacy and YOLOX on Eight should be `true`, and `database.ok` should be `true`. These flags confirm configuration; use the test guide to verify provider calls and workflows.
 
 Environment variables apply only to deployments made after they are saved: redeploy after any change.
 
@@ -160,7 +161,8 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm build
 |---|---|
 | `src/lib/ai/gemini.ts` | M1 issue analysis, M3 duplicate compare, M4 repair verify, embeddings |
 | `src/lib/ai/glm.ts` | Fallback Bangla + English severity explanation via GLM |
-| `src/lib/ai/groq.ts` | Primary Bangla + English severity explanation (Groq) |
+| `src/lib/ai/openai.ts` | OpenAI text for explanations and the officer assistant when configured |
+| `src/lib/ai/groq.ts` | Groq fallback for bilingual explanations, first choice when no OpenAI key is configured |
 | `src/lib/ai/ollama.ts`, `src/lib/ai/bangla.ts` | Optional local explanation fallback (Ollama) and the Bangla-script guard for its answers |
 | `src/lib/agent/`, `src/components/officer/assistant-panel.tsx` | "Ask CivicTrust" officer assistant: Mastra agent, read-only tools and answer rules |
 | `src/lib/overdue.ts`, `src/lib/automation/`, `src/app/api/automation/overdue/` | Overdue rules and the daily overdue check (Vercel Cron in `vercel.json`, or n8n) |
@@ -175,7 +177,7 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm build
 | `src/lib/open311/`, `src/app/api/open311/v2/[...path]/route.ts` | Read-only Open311 (GeoReport v2) service catalogue, privacy-safe queries, bearer auth and the catch-all `.json` route |
 | `src/lib/policy.ts` | Shared policy retrieval for deadlines and MCP |
 | `scripts/smoke-mcp.ts` | Official SDK client exercising the real MCP endpoint |
-| `src/lib/session.ts`, `src/app/actions/session.ts` | Role switcher + language cookie (no login, by design) |
+| `src/lib/session.ts`, `src/app/actions/session.ts` | Verified Supabase session, staff permissions, role and language preferences |
 | `supabase/migrations/` | Schema, RLS, geo/RAG functions, photo bucket |
 | `data/policy/` | Pilot service policy, the RAG source for deadline citations |
 | `data/osm/` | Pilot-area OpenStreetMap extract (ODbL) |
@@ -186,11 +188,11 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm build
 
 ## Security model (prototype)
 
-No end-user auth. RLS is enabled on every table with no browser policies; the app talks to
-the database only from server code with the secret key. Photos live in a private bucket and are
-served through signed URLs. Gemini requests use `store: false`.
+The public portal is open to everyone. Citizens sign in with Google to submit reports, confirm or dispute repairs and rate work. Staff use email and password or Google. The server checks the active staff account, role and organisation on protected actions. A role cookie cannot grant access.
 
-Role switching uses demonstration personas rather than production identity checks. Payment
+The server uses the Supabase secret key for workflow data. Original report photos stay private. Only officer-approved blurred copies can appear in the live public gallery. The [Examples tab](https://civictrust-eight.vercel.app/public?view=examples) uses a separate, read-only `workflow_examples` dataset and attributed public photographs. Its scenarios never update operational tables, payments or impact figures.
+
+Payment
 release records prototype status only. A repair using the unmeasured work-site demo location
 cannot be approved automatically; it requires officer review. Public data excludes exact
 coordinates, citizen names and comments. See [`../TEST.md`](../TEST.md) for verification scenarios.

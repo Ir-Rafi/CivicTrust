@@ -101,7 +101,9 @@ export async function CrewWorkspace({
             <WorkSitePanel workOrderId={selectedId} assignee={assignee} lang={lang} />
           </Suspense>
         ) : (
-          <p className="body-medium">{t.repair.empty}</p>
+          <Link className="underline body-medium" href="/public?view=examples">
+            {lang === "bn" ? "কাজের দায়িত্ব ও মেরামতের উদাহরণ দেখুন" : "See assignment and repair examples"}
+          </Link>
         )}
       </section>
     </div>

@@ -127,7 +127,9 @@ CivicTrust **verifies the outcome**. Automatic approval requires a fresh after-p
 | Photo privacy | YuNet (faces) + YOLOv9-t (number plates), ONNX | Blurs faces and number plates; only the blurred copy can be published, and only after an officer approves it |
 | Road-damage detector | YOLOX-Nano, ONNX | [41.99% mAP@0.5 on 5,716 held-out RDD2022 images](ml-service/yolox/README.md#held-out-rdd2022-results) for potholes and cracks. Dhaka validation is pending. |
 
-Eight was checked on 13 December 2026: OpenAI `gpt-6-luna` is configured as the primary text model, Gemini remains the vision provider, and YOLOX runs in shadow mode. The backup deployment is an older build and does not yet include the OpenAI integration.
+The [YOLOX-S v2 handoff](https://github.com/Ir-Rafi/CivicTrust/blob/yolox-v2/ml-service/yolox/README.md#continue-yolox-s-v2) includes the 20/40 checkpoint manifest and instructions for the private Kaggle output. Full v2 evaluation is pending.
+
+Eight was checked on 14 December 2026: OpenAI `gpt-6-luna` is configured as the primary text model, Gemini remains the vision provider, and YOLOX runs in shadow mode. The backup deployment is an older build and does not yet include the OpenAI integration.
 
 The score is computed in code; text models explain its inputs. AI calls have timeouts. If every explanation provider fails, factual observations remain available; an unavailable repair verifier requires officer review.
 
@@ -174,6 +176,8 @@ Road and facility data come from OpenStreetMap. Public figures use official ward
 | Open311 | Bearer-authenticated GeoReport v2 reads in JSON and XML. See the [Open311 guide](Docs/OPEN311_GUIDE.md). |
 | Automation | Daily overdue-repair check (`/api/automation/overdue`), run by Vercel Cron or the self-hosted n8n workflow in [`automation/n8n`](automation/n8n); records each late work order once in the audit log and public update log, with a dry-run mode |
 | Local model | Optional Ollama fallback for explanations (`qwen2.5:3b`, chosen with `pnpm eval:local-models`); reachable from the hosted app through the token-checked tunnel in [`automation/ollama-tunnel`](automation/ollama-tunnel) |
+
+[Explore seven real-photo examples](https://civictrust-eight.vercel.app/public?view=examples) covering reports, assignments, repairs and ratings. The sample decisions and scores are separate from live results.
 
 **Before enabling YOLOX for repair decisions**, evaluate it on 30–60 labelled Dhaka photos and review shadow-mode results. A separate [review of 23 public Dhaka photos](Docs/DHAKA_BLUR_REVIEW.md) identified two missed motorcycle plates. The updated blur service obscured both on retest. Officers still review each photo before publication. Payment release is recorded as a status. Official ward boundaries, bank transfers and city-wide deployment are the next stage of the rollout. See the [finals checklist](Docs/FINALS_CHECKLIST.md).
 

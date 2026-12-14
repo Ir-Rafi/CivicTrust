@@ -33,7 +33,7 @@ const en = {
   },
   auth: {
     title: "Staff sign-in",
-    intro: "Ward officers, contractors and volunteer groups sign in with the account the city created for them. Citizens and the public need no account.",
+    intro: "Ward officers, contractors and volunteer groups sign in with the account the city created for them. Citizens sign in with Google to report a problem. Anyone can view the public portal.",
     email: "Email",
     password: "Password",
     signIn: "Sign in",

@@ -8,6 +8,7 @@ import { PageSkeleton } from "@/components/skeletons";
 import { cachedKpis } from "@/lib/cached-reads";
 import type { Kpis } from "@/lib/kpi";
 import { KPI_MIN_SAMPLE, parseSince, sampleStatus } from "@/lib/kpi-math";
+import { modelNames } from "@/lib/env";
 import { dateOnly } from "@/lib/format";
 import { DUPLICATE_RADIUS_M } from "@/lib/geo";
 import { num, type Lang } from "@/lib/i18n";
@@ -136,7 +137,10 @@ function chartProps(k: Kpis, lang: Lang, tr: Tr): ImpactChartsProps {
       outcomesTitle: tr("Outcome KPIs", "ফলের মাপকাঠি"),
       outcomesNote: tr("Live rate for each expected outcome. Hover a bar for counts and sample size.", "প্রতিটি প্রত্যাশিত ফলের সরাসরি হার। সংখ্যা আর নমুনার আকার দেখতে বারের ওপর রাখুন।"),
       reliabilityTitle: tr("AI reliability by step", "ধাপ অনুযায়ী এআই-এর নির্ভরযোগ্যতা"),
-      reliabilityNote: tr("Share of runs handled by the main AI, by a backup or a person, or that failed.", "কত ভাগ কাজ মূল এআই করেছে, কত ভাগে বিকল্প বা মানুষ লেগেছে, আর কত ভাগ ব্যর্থ।"),
+      reliabilityNote: tr(
+        `The current first choice for explanations is ${modelNames().textProvider}. Earlier runs reflect the provider used at the time.`,
+        `ব্যাখ্যার জন্য এখন প্রথমে ${modelNames().textProvider} ব্যবহার করা হয়। আগের ফলাফলে তখনকার ব্যবহৃত মডেল দেখানো হয়েছে।`,
+      ),
       triageTitle: tr("Photo to ranked issue", "ছবি থেকে ক্রম পাওয়া সমস্যা"),
       triageNote: tr("How long each report took from upload to a scored, ranked issue.", "আপলোড থেকে স্কোরসহ ক্রমে ওঠা পর্যন্ত প্রতিটি রিপোর্টে কত সময় লেগেছে।"),
       auditTitle: tr("Audit coverage", "অডিটে রেকর্ড অন্তর্ভুক্তির হার"),
@@ -177,10 +181,10 @@ function chartProps(k: Kpis, lang: Lang, tr: Tr): ImpactChartsProps {
       {
         key: "explain",
         label: tr("Bangla/English reason", "বাংলা/ইংরেজি কারণ"),
-        primary: e.groq,
-        backup: e.glm + e.ollama,
+        primary: e.primary,
+        backup: e.backup,
         failed: e.none,
-        names: { primary: "Groq", backup: tr("GLM or local model (backup)", "GLM বা লোকাল মডেল (বিকল্প)"), failed: tr("None answered", "কেউ উত্তর দেয়নি") },
+        names: { primary: tr("First choice (OpenAI or Groq)", "প্রথম পছন্দ (OpenAI বা Groq)"), backup: tr("Groq, GLM or Ollama (backup)", "বিকল্প হিসেবে Groq, GLM বা Ollama"), failed: tr("None answered", "কেউ উত্তর দেয়নি") },
         status: sampleStatus(e.of),
       },
       {
@@ -327,10 +331,10 @@ function Reliability({ k, lang, tr }: { k: Kpis; lang: Lang; tr: Tr }) {
     },
     {
       what: tr(
-        "Explanations written by Groq / by GLM (fallback) / by a local model (fallback) / none",
-        "ব্যাখ্যা লিখেছে Groq / GLM (বিকল্প) / লোকাল মডেল (বিকল্প) / কেউ না",
+        "Explanations by OpenAI / Groq / GLM / Ollama / no response",
+        "ব্যাখ্যা দিয়েছে OpenAI / Groq / GLM / Ollama / উত্তর আসেনি",
       ),
-      result: `${num(e.groq, lang)} / ${num(e.glm, lang)} / ${num(e.ollama, lang)} / ${num(e.none, lang)}`,
+      result: `${num(e.openai, lang)} / ${num(e.groq, lang)} / ${num(e.glm, lang)} / ${num(e.ollama, lang)} / ${num(e.none, lang)}`,
       n: e.of,
     },
     {
@@ -354,8 +358,8 @@ function Reliability({ k, lang, tr }: { k: Kpis; lang: Lang; tr: Tr }) {
     <Card
       title={tr("AI reliability", "এআই-এর নির্ভরযোগ্যতা")}
       note={tr(
-        "How often each AI step answered, and how often a person had to step in.",
-        "প্রতিটি এআই ধাপ কতবার উত্তর দিয়েছে, আর কতবার মানুষকে হাত দিতে হয়েছে।",
+        `Explanations currently try ${modelNames().textProvider} first. Records without provider data are excluded from the explanation count (${e.notRecorded} excluded).`,
+        `ব্যাখ্যার জন্য এখন প্রথমে ${modelNames().textProvider} ব্যবহার করা হয়। মডেলের তথ্য না থাকায় ${num(e.notRecorded, lang)}টি রেকর্ড ব্যাখ্যার হিসাব থেকে বাদ দেওয়া হয়েছে।`,
       )}
     >
       <table className="md-table">

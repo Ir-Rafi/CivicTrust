@@ -1,5 +1,5 @@
 import "server-only";
-import { median, pct, percentile } from "@/lib/kpi-math";
+import { explanationStats, median, pct, percentile } from "@/lib/kpi-math";
 import { db } from "@/lib/supabase/server";
 
 // Measurements from the live system (requirements §8), read from the database and audit log.
@@ -112,18 +112,6 @@ export async function computeKpis(since: string | null) {
   // AI provider success and fallback
   const analysesOk = events("issue_assessed").length + events("report_merged").length + events("report_rejected").length;
   const analysesFailed = events("report_failed").length;
-  // Reports from before the provider was recorded have no key at all; null means both providers failed.
-  const providers = countBy(events("issue_assessed"), (a) =>
-    a.payload && "explanation_provider" in a.payload ? (a.payload.explanation_provider as string | null) : "not recorded",
-  );
-  const explained = {
-    groq: providers.get("groq") ?? 0,
-    glm: providers.get("glm") ?? 0,
-    ollama: providers.get("ollama") ?? 0,
-    none: providers.get(null) ?? 0,
-    notRecorded: providers.get("not recorded") ?? 0,
-  };
-  const explainedTotal = explained.groq + explained.glm + explained.ollama + explained.none;
   // Comparisons are recorded on new issues and, since 21 Oct, on merges too.
   const comparisons = [...events("issue_assessed"), ...events("report_merged")];
   const dupChecks = comparisons.reduce((s, a) => s + Number(a.payload?.duplicate_checks ?? 0), 0);
@@ -143,7 +131,7 @@ export async function computeKpis(since: string | null) {
     officerCorrections: { corrected, of: issues.length, pct: pct(corrected, issues.length) },
     auditCompletion: { recorded: auditRecorded, of: auditExpected, pct: pct(auditRecorded, auditExpected), detail: audit },
     photoAnalysis: { ok: analysesOk, failed: analysesFailed, of: analysesOk + analysesFailed, pct: pct(analysesOk, analysesOk + analysesFailed) },
-    explanations: { ...explained, of: explainedTotal, fallbackPct: pct(explained.glm + explained.ollama, explainedTotal), missingPct: pct(explained.none, explainedTotal) },
+    explanations: explanationStats(events("issue_assessed")),
     duplicateCompare: { failures: dupFailures, of: dupChecks, pct: pct(dupFailures, dupChecks) },
     repairAi: { failed: repairAiFailed, of: repairAiCalls.length, pct: pct(repairAiFailed, repairAiCalls.length) },
   };

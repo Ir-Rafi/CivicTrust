@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { WorkflowExamples } from "@/components/workflow-examples";
 import { Suspense } from "react";
 import type { BayesianRatingResult } from "@/lib/rating-math";
 import { PageHead, pickView, SectionTabs, ViewIntro, type SectionTab } from "@/components/section-tabs";
@@ -32,7 +34,7 @@ type Scorecard = {
   rating?: BayesianRatingResult;
 };
 
-const VIEWS = ["problems", "updates", "gallery", "contractors", "areas"] as const;
+const VIEWS = ["problems", "updates", "gallery", "contractors", "areas", "examples"] as const;
 type View = (typeof VIEWS)[number];
 
 export default function PublicPage({ searchParams }: PageProps<"/public">) {
@@ -54,6 +56,7 @@ async function PublicView({ searchParams }: Pick<PageProps<"/public">, "searchPa
     { id: "gallery", label: p.tabGallery },
     { id: "contractors", label: p.tabContractors },
     { id: "areas", label: p.tabAreas },
+    { id: "examples", label: lang === "bn" ? "উদাহরণ" : "Examples" },
   ];
   return (
     <>
@@ -68,6 +71,7 @@ async function PublicView({ searchParams }: Pick<PageProps<"/public">, "searchPa
         {view === "gallery" && <RepairGallery lang={lang} />}
         {view === "contractors" && <Scorecards lang={lang} />}
         {view === "areas" && <ByArea lang={lang} />}
+        {view === "examples" && <WorkflowExamples lang={lang} />}
       </Suspense>
     </>
   );
@@ -111,6 +115,11 @@ async function Scorecards({ lang }: { lang: Lang }) {
   return (
     <section>
       <ViewIntro title={t.publicPortal.scorecards} note={t.publicPortal.scorecardsNote} />
+      {!rows.some((r) => r.rating?.citizenCount) && (
+        <Link className="underline body-medium" href="/public?view=examples">
+          {lang === "bn" ? "নমুনা রেটিং দেখুন" : "See a sample rating"}
+        </Link>
+      )}
       {rows.length === 0 ? (
         <p className="body-medium">{t.publicPortal.noScorecards}</p>
       ) : (
@@ -390,7 +399,12 @@ async function RepairGallery({ lang }: { lang: Lang }) {
     <section>
       <ViewIntro title={t.publicPortal.galleryTitle} note={t.publicPortal.galleryNote} />
       {pairs.length === 0 ? (
-        <p className="card card-low body-medium">{t.publicPortal.galleryEmpty}</p>
+        <p className="card card-low body-medium">
+          {t.publicPortal.galleryEmpty}{" "}
+          <Link className="underline" href="/public?view=examples">
+            {lang === "bn" ? "মেরামতের আগের ও পরের ছবির উদাহরণ দেখুন" : "See a before-and-after example"}
+          </Link>
+        </p>
       ) : (
         <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 360px), 1fr))" }}>
           {pairs.map((pair) => (

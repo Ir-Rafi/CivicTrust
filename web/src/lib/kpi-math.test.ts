@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { KPI_MIN_SAMPLE, median, parseSince, pct, percentile, sampleStatus } from "./kpi-math";
+import { explanationStats, KPI_MIN_SAMPLE, median, parseSince, pct, percentile, sampleStatus } from "./kpi-math";
 
 test("pct rounds to one decimal and returns null for an empty base", () => {
   assert.equal(pct(1, 3), 33.3);
@@ -36,4 +36,26 @@ test("parseSince accepts only real YYYY-MM-DD dates", () => {
   assert.equal(parseSince("25-10-2026"), null);
   assert.equal(parseSince(""), null);
   assert.equal(parseSince(undefined), null);
+});
+
+test("OpenAI explanations count in the total even when no other provider ran", () => {
+  const result = explanationStats([{ payload: { explanation_provider: "openai" } }]);
+  assert.equal(result.openai, 1);
+  assert.equal(result.of, 1);
+  assert.equal(result.primary, 1);
+  assert.equal(result.fallbackPct, 0);
+});
+
+test("historical Groq successes, backups and failures remain distinct", () => {
+  const events = ["openai", "groq", "glm", "ollama", null].map((explanation_provider) => ({
+    payload: { explanation_provider },
+  }));
+  assert.deepEqual(explanationStats([
+    ...events, { payload: { explanation_provider: "groq", explanation_fallback_reason: "OpenAI unavailable" } },
+    { payload: {} }, { payload: null },
+  ]), {
+    openai: 1, groq: 2, glm: 1, ollama: 1, none: 1, notRecorded: 2,
+    primary: 2, backup: 3, of: 6, fallbackPct: 50, missingPct: 16.7,
+  });
+  assert.equal(explanationStats([]).fallbackPct, null);
 });

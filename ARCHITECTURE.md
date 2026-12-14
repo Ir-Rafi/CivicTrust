@@ -11,7 +11,7 @@ CivicTrust connects citizen reports, ward officer decisions, repair evidence and
 1. **Report.** A citizen submits a photo and provides a GPS location or a map pin.
 2. **Analyse.** Gemini identifies the issue type, visible damage and hazards. A visual duplicate check compares candidate issues of the same type within 25 m.
 3. **Prioritise.** The server computes a 1–10 urgency score using the visual assessment, road and facility data, report count and time open.
-4. **Assign.** A ward officer assigns a contractor or NGO. The work order records a deadline and the corresponding pilot policy reference.
+4. **Assign.** A ward officer assigns a contractor or NGO. The work order records a deadline and the corresponding pilot policy reference. Optional [work phases](web/BACKEND_CONTRACT.md#phased-work-and-unfinished-handovers) track evidence, partial settlements and reassignment of unfinished work.
 5. **Verify.** The server checks for a fresh after-photo and measured GPS within 15 m. Gemini compares the before and after photos. Uncertain evidence goes to an officer.
 6. **Publish.** Approval makes the work order eligible for payment. An officer releases payment, the reporter can confirm or dispute the repair, and progress appears in the public tracker.
 
@@ -21,7 +21,7 @@ CivicTrust connects citizen reports, ward officer decisions, repair evidence and
 
 The server owns workflow decisions and database writes. The officer page loads the authorized pilot queue in pages, then filters the table and map in the browser; each filter selection avoids a new database request. Opening issue details uses server data, and successful workflow actions refresh the queue.
 
-Road and facility data come from OpenStreetMap. Public figures use official wards when boundaries are loaded, and recorded OpenStreetMap areas until then. Policy retrieval uses Gemini embeddings and pgvector, with severity-based deadline rules available if retrieval fails.
+Road and facility data come from OpenStreetMap. Public figures use official wards when boundaries are loaded, and recorded OpenStreetMap areas until then. Policy retrieval combines keyword and vector search over contextualised policy sections. The assistant can rewrite queries and use the accountability graph to connect issues, work orders and assignees. Severity-based deadline rules remain available if retrieval fails.
 
 ## System components
 

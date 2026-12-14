@@ -35,3 +35,21 @@ export function parseSince(value: string | undefined | null): string | null {
   const d = new Date(`${value}T00:00:00Z`);
   return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value ? null : value;
 }
+
+/** Use the provider recorded at assessment time. Older deployments tried Groq first. */
+export function explanationStats(events: { payload: Record<string, unknown> | null }[]) {
+  const counts = { openai: 0, groq: 0, glm: 0, ollama: 0, none: 0, notRecorded: 0 };
+  let groqFallback = 0;
+  for (const { payload } of events) {
+    const provider = payload?.explanation_provider;
+    if (provider === null) counts.none++;
+    else if (provider === "openai" || provider === "groq" || provider === "glm" || provider === "ollama") {
+      counts[provider]++;
+      if (provider === "groq" && payload?.explanation_fallback_reason) groqFallback++;
+    } else counts.notRecorded++;
+  }
+  const backup = groqFallback + counts.glm + counts.ollama;
+  const primary = counts.openai + counts.groq - groqFallback;
+  const of = primary + backup + counts.none;
+  return { ...counts, primary, backup, of, fallbackPct: pct(backup, of), missingPct: pct(counts.none, of) };
+}

@@ -42,7 +42,7 @@ async function main() {
   console.log(`| Audit-record completion | ${fmt(k.auditCompletion.pct)} (${k.auditCompletion.recorded} of ${k.auditCompletion.of}) |`);
   console.log(`| Photo analysis success | ${fmt(k.photoAnalysis.pct)} (${k.photoAnalysis.failed} failed) |`);
   const e = k.explanations;
-  console.log(`| Explanation provider | groq: ${e.groq}, glm: ${e.glm}, both failed: ${e.none}${e.notRecorded ? `, not recorded: ${e.notRecorded}` : ""} |`);
+  console.log(`| Explanation provider | openai: ${e.openai}, groq: ${e.groq}, glm: ${e.glm}, ollama: ${e.ollama}, fallback: ${e.backup}, no response: ${e.none}${e.notRecorded ? `, not recorded: ${e.notRecorded}` : ""} |`);
   console.log(`| Duplicate comparison failures | ${fmt(k.duplicateCompare.pct)} |`);
   console.log(`| Repair-check AI failures (sent to officer) | ${fmt(k.repairAi.pct)} |`);
   console.log(`\nAudit completion by record type:`);
