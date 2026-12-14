@@ -107,6 +107,10 @@ The repair form must contain `photo`, `workOrderId`, `lat`, `lng`, `capturedAt` 
 
 Import `submitReport`, `syncQueuedReport`, `submitFeedback`, `rateContractor`, and `getIssueRating` from `src/app/citizen/actions.ts` (client forms can also import `uiRateContractor` and `uiSyncQueuedReport` from `src/app/actions/ui.ts`).
 
+`locationSource` is `gps`, `pin` (must be inside the pilot area) or `demo`. A `demo` report skips the photo-age check, so its coordinates must be one of the four spots in `src/lib/demo-spots.ts`; any other point returns `outside_area`.
+
+Repair review (`reviewRepairProof`), citizen confirm/dispute (`submitFeedback`) and payment release use conditional updates: only the first of two simultaneous or repeated requests changes the record and writes an audit entry; the second gets an error ("already decided" / "already released").
+
 `syncQueuedReport(formData)` (and `uiSyncQueuedReport(formData)`) provides non-redirecting, idempotent submission for browser offline queues (e.g. IndexedDB). In addition to the standard `submitReport` `FormData` fields (`photo`, `lat`, `lng`, `accuracy`, `capturedAt`, `locationSource`, optional `gpsLat`/`gpsLng`/`gpsAccuracy`), it accepts:
 - `clientReportId` (required UUID): deduplicates retries via `(reporter_user_id, client_report_id)` so a dropped connection after server persistence returns `{ ok: true, kind: "already_synced", issueId }` without re-running Gemini or creating a duplicate report.
 - `queuedAt` (optional ISO 8601 datetime): when set, photo freshness validates both capture-to-queue (`<= 30 min`) and queue-to-sync (`<= 24 h`) instead of capture-to-now (`<= 30 min`), and logs `queued_offline: true` and `queued_at` in `audit_log`.

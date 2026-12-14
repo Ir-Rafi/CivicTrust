@@ -568,6 +568,16 @@ export async function reviewRepair(input: z.input<typeof reviewSchema>) {
   if (proofError) throw new Error(`load repair proof: ${proofError.message}`);
   if (!proof) throw new Error("work order has no repair proof to review");
 
+  // Conditional update: if two officers decide at once, only the first decision is saved and
+  // audited; the second gets an error instead of a contradicting audit entry.
+  const approved = values.decision === "approved";
+  const { data: claimed, error: orderError } = await db().from("work_orders").update({
+    status: approved ? "approved" : "rejected",
+    payment_status: approved ? "eligible" : "withheld",
+  }).eq("id", values.workOrderId).eq("status", "submitted").select("id").maybeSingle();
+  if (orderError) throw new Error(`update work order: ${orderError.message}`);
+  if (!claimed) throw new Error("This repair has already been decided.");
+
   const { error: reviewError } = await db().from("repair_proofs").update({
     officer_decision: values.decision,
     officer_reason: values.reason,
@@ -575,13 +585,6 @@ export async function reviewRepair(input: z.input<typeof reviewSchema>) {
     reviewed_at: new Date().toISOString(),
   }).eq("id", proof.id);
   if (reviewError) throw new Error(`save review: ${reviewError.message}`);
-
-  const approved = values.decision === "approved";
-  const { error: orderError } = await db().from("work_orders").update({
-    status: approved ? "approved" : "rejected",
-    payment_status: approved ? "eligible" : "withheld",
-  }).eq("id", values.workOrderId);
-  if (orderError) throw new Error(`update work order: ${orderError.message}`);
 
   const { data: issue, error: issueLoadError } = await db().from("issues").select("fixed_at").eq("id", order.issue_id).single();
   if (issueLoadError || !issue) throw new Error(`load issue: ${issueLoadError?.message ?? "not found"}`);
@@ -640,6 +643,16 @@ export async function submitCitizenFeedback(input: z.input<typeof feedbackSchema
     .maybeSingle();
   if (orderLoadError) throw new Error(`load work order: ${orderLoadError.message}`);
 
+  // Conditional update: a second click (or a second reporter at the same moment) finds the issue
+  // no longer "fixed" and changes nothing, so the log never shows both a confirmation and a dispute.
+  const disputed = values.verdict === "disputed";
+  const { data: claimed, error: issueError } = await db().from("issues").update({
+    status: disputed ? "disputed" : "confirmed",
+    confirmed_at: disputed ? null : new Date().toISOString(),
+  }).eq("id", values.issueId).eq("status", "fixed").select("id").maybeSingle();
+  if (issueError) throw new Error(`update feedback status: ${issueError.message}`);
+  if (!claimed) throw new Error("only a repaired issue can be confirmed or disputed");
+
   const { data: feedback, error } = await db().from("citizen_feedback").insert({
     issue_id: values.issueId,
     work_order_id: order?.id ?? null,
@@ -650,13 +663,6 @@ export async function submitCitizenFeedback(input: z.input<typeof feedbackSchema
     comment: values.comment ?? null,
   }).select("id, issue_id, verdict").single();
   if (error || !feedback) throw new Error(`save citizen feedback: ${error?.message ?? "no row returned"}`);
-
-  const disputed = values.verdict === "disputed";
-  const { error: issueError } = await db().from("issues").update({
-    status: disputed ? "disputed" : "confirmed",
-    confirmed_at: disputed ? null : new Date().toISOString(),
-  }).eq("id", values.issueId);
-  if (issueError) throw new Error(`update feedback status: ${issueError.message}`);
 
   // Back to the officer, payment withheld. If the payment has already gone out, the dispute is
   // still recorded and counted, and the audit entry says so.
@@ -818,8 +824,11 @@ export async function releasePayment(input: { workOrderId: number; actorName: st
   if (issueStatus !== "fixed" && issueStatus !== "confirmed") {
     throw new Error("payment cannot be released while the repair is disputed or reopened");
   }
-  const { error } = await db().from("work_orders").update({ payment_status: "released" }).eq("id", input.workOrderId);
+  // Conditional update: a double click releases once and writes one audit entry, not two.
+  const { data: released, error } = await db().from("work_orders").update({ payment_status: "released" })
+    .eq("id", input.workOrderId).eq("payment_status", "eligible").select("id").maybeSingle();
   if (error) throw new Error(`release payment: ${error.message}`);
+  if (!released) throw new Error("This payment has already been released.");
   await audit({
     actorRole: "officer",
     actorName: input.actorName,

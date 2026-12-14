@@ -13,6 +13,7 @@ import { auditPrivacyProcessed, processAndUploadDisplayPhoto, type StoredPrivacy
 import type { PrivacyEvaluation } from "@/lib/privacy-rules";
 import { auditRoadDamageReport, detectRoadDamage } from "@/lib/road-damage";
 import type { RoadDamageDetectionResult, YoloxMode } from "@/lib/road-damage-rules";
+import { isDemoSpot } from "@/lib/demo-spots";
 import { distanceMeters, DUPLICATE_RADIUS_M, insidePilot } from "@/lib/geo";
 import { checkReportFreshness } from "@/lib/offline-report-rules";
 import { reverseGeocode } from "@/lib/reverse-geocode";
@@ -157,6 +158,10 @@ export async function submitCitizenReport(input: ReportInput): Promise<ReportOut
   const queuedAtIso = freshness.queuedOffline && input.queuedAt ? input.queuedAt.toISOString() : null;
   // Pins can only be placed where the pilot has map data (roads, schools, hospitals).
   if (input.locationSource === "pin" && !insidePilot(input.lat, input.lng)) {
+    return { kind: "rejected", code: "outside_area" };
+  }
+  // A demo report skips the photo-age check, so it may only use one of the listed pilot spots.
+  if (input.locationSource === "demo" && !isDemoSpot(input.lat, input.lng)) {
     return { kind: "rejected", code: "outside_area" };
   }
 

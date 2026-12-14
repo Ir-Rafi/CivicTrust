@@ -6,6 +6,7 @@ import { describeLocation, submitReport, type ReportFormState } from "@/app/citi
 import { AnalysisProgress } from "@/components/citizen/analysis-progress";
 import { LocationMapLazy } from "@/components/citizen/location-map-lazy";
 import { DUPLICATE_RADIUS_M, GPS_REFINE_MS, GPS_TARGET_ACCURACY_M, googleMapsUrl, gpsQuality, insidePilot } from "@/lib/geo";
+import { DEMO_SPOTS } from "@/lib/demo-spots";
 import { prepareImage } from "@/lib/image";
 import { offlineQueueSupported, queueReport, type QueuedFields } from "@/lib/offline-queue";
 import { canQueueReport } from "@/lib/offline-report-rules";
@@ -13,15 +14,6 @@ import { fill, num, type Dict, type Lang } from "@/lib/i18n";
 import type { PlaceDescription } from "@/lib/location";
 import { placeLines } from "@/lib/place-name";
 import { roadClassLabel } from "@/lib/severity";
-
-// Real roads in the Dhanmondi pilot area, for testing from a laptop without GPS.
-// Reports using them are recorded with location source "demo".
-const DEMO_SPOTS = [
-  { id: "lane", en: "Residential lane near Academia school", bn: "একাডেমিয়া স্কুলের কাছে আবাসিক রাস্তা", lat: 23.7465, lng: 90.374 },
-  { id: "green", en: "Green Road", bn: "গ্রিন রোড", lat: 23.74563, lng: 90.38526 },
-  { id: "panthapath", en: "Panthapath", bn: "পান্থপথ", lat: 23.75287, lng: 90.38275 },
-  { id: "road16", en: "Road 16", bn: "রোড ১৬", lat: 23.75409, lng: 90.37135 },
-] as const;
 
 type Location =
   | { state: "locating" }
