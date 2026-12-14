@@ -143,3 +143,46 @@ python yolox/eval_yolox.py \
 2. Verify `GET https://<ml-service>/health` returns `"road_damage_model_loaded": true` with the expected SHA.
 3. Run `YOLOX_MODE=shadow` in `web` first (Gemini still controls workflow decisions; no boxes shown in UI).
 4. Review shadow-mode logs + `eval_dhaka_heldout.json`, then switch `YOLOX_MODE=active` to enable the road-repair agreement gate and live boxes on officer report photos.
+
+### 6. v2 Training & Evaluation Upgrades
+The pipeline supports higher-capacity models and pothole-balanced training without changing the `v1` artifact or split integrity:
+- **Dataset balancing & Dhaka train-only augmentation (`prepare_rdd2022.py`)**: `--pothole-oversample <N>` repeats pothole-containing images in `train2017` only (`val2017` and `test2017` remain untouched); `--extra-train-coco` and `--extra-train-images` append additional labelled road-damage photos to `train2017` only (never include held-out Dhaka evaluation images).
+- **Variant & resolution scaling (`yolox_rdd2022_exp.py`)**: `YOLOX_VARIANT` (`nano`, `s`, `m`; default `nano`), `YOLOX_INPUT_SIZE` (`416`, `640`, etc., multiple of `32`), `YOLOX_MIXUP` (`0`/`1`), `YOLOX_NO_AUG_EPOCHS`, and `YOLOX_MAX_EPOCH`. Larger variants (`s`/`m`) use standard convolutions (`depthwise=False`).
+- **Threshold calibration (`eval_yolox.py`)**: Evaluation reports now include `operating_points` (per-class precision, recall, F1 across confidence thresholds `0.10`–`0.45` plus `best_f1_threshold`) so confidence thresholds can be tuned on `val2017` before running final `test2017` and held-out Dhaka evaluation.
+- **Kaggle `v2` notebook builder (`build_kaggle_notebook.py`)**: Build a private `v2` Kaggle GPU notebook with `--variant s --input-size 640 --epochs 40 --pothole-oversample 3 --mixup` (and optionally `--resume-from <owner/slug>` to continue across Kaggle sessions).
+
+## Continue YOLOX-S v2
+
+**14 December 2026** · [Session 1](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2) version 1 saved [20 of 40 epochs](evidence/v2-epoch20/status.json). Best validation AP at IoU 0.50–0.95 was 19.40%. Held-out evaluation is pending. Check both private continuations on [swarlok](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-from-20) and [abdullah790](https://www.kaggle.com/code/abdullah790/civictrust-yolox-s-v2-from-20) before scheduling more GPU time. They resume independently from epoch 20. Never add their epoch counts together. Use validation AP to choose a finished checkpoint before held-out testing. Keep v1 in shadow mode.
+
+From the repository root on branch `yolox-v2`, use Python 3.10+ and an authenticated Kaggle CLI. The command below uses the original private notebook output if your account can read it.
+
+```bash
+git switch yolox-v2
+git pull --ff-only origin yolox-v2
+python3 ml-service/yolox/resume_v2.py --owner YOUR_USERNAME --out /tmp/ct-from20
+kaggle kernels push -p /tmp/ct-from20 --timeout 33600 --accelerator NvidiaTeslaT4
+kaggle kernels status YOUR_USERNAME/civictrust-yolox-s-v2-from-20
+```
+
+**Access** · The notebook owner must grant each teammate access to the private Kaggle output. Git access alone cannot read it. Use your own Kaggle credentials. Check your access before scheduling a GPU session with `kaggle kernels files swarlok/civictrust-yolox-s-v2/1 --page-size 100`. Look for both `yolox_s_rdd2022_exp/resume_ckpt.pth` and `yolox_s_rdd2022_exp/best_ckpt.pth` under `civictrust-yolox/`. Keep the source notebook unchanged. Never put tokens, datasets or model weights into Git.
+
+The [private epoch-20 dataset](https://www.kaggle.com/datasets/abdullah790/civictrust-yolox-s-epoch20) keeps `resume_ckpt.pth`, `best_ckpt.pth` and `split_manifest.json` in one folder. With access to this dataset, generate the alternative notebook as follows. Leave at least 15 minutes between the training budget and the Kaggle timeout to save output.
+
+```bash
+python3 ml-service/yolox/resume_v2.py --owner YOUR_USERNAME --out /tmp/ct-dataset20 \
+  --dataset --source abdullah790/civictrust-yolox-s-epoch20 --hours 11
+kaggle kernels push -p /tmp/ct-dataset20 --timeout 41400 --accelerator NvidiaTeslaT4
+```
+
+The generator pins upstream YOLOX and verifies the five training modules and original runner against [session hashes](evidence/v2-epoch20/SHA256SUMS). It checks the attached checkpoint before downloading RDD2022, then compares split and sampling details. The full `resume_ckpt.pth` restores model, optimizer, EMA, scaler and best AP for epoch 21. Keep `best_ckpt.pth` alongside it for export. The generic builder's `latest_ckpt.pth` path does not restore all this state. The run uses YOLOX-S 640, FP16, batch 16, 3× pothole sampling, mixup and 8 final epochs without augmentation.
+
+**Next session** · Inspect `civictrust-yolox/status.json` and `SHA256SUMS` in saved output. A completed Kaggle session may still be partial. Use its actual completed epoch and the SHA-256 of **resume_ckpt.pth**. Below 40 use GPU again. At 40 the generator switches to CPU for ONNX parity, validation calibration and evaluation of all 5,716 test images. Use an empty output directory for every run.
+
+```bash
+python3 ml-service/yolox/resume_v2.py --owner YOUR_USERNAME --out /tmp/ct-next \
+  --source OWNER/PREVIOUS_NOTEBOOK --epoch 40 --sha RESUME_SHA256
+kaggle kernels push -p /tmp/ct-next
+```
+
+Check the ONNX metadata, both evaluation JSON files and output hashes before comparing with v1. The separate held-out Dhaka review is still required before activation.
