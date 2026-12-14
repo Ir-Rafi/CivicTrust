@@ -11,6 +11,7 @@ import { getPublicApprovedRepair } from "@/lib/dashboard";
 import { dateTime, statusTone } from "@/lib/format";
 import { dict, num, type Lang } from "@/lib/i18n";
 import { getIssue, type IssueDetail } from "@/lib/issues";
+import { publicStage } from "@/lib/public-log-rules";
 import { getSession } from "@/lib/session";
 
 export default function IssuePage({ params, searchParams }: PageProps<"/citizen/issues/[id]">) {
@@ -25,7 +26,9 @@ async function IssueView({ params, searchParams }: PageProps<"/citizen/issues/[i
   const [{ id }, query, { lang, role, account }] = await Promise.all([params, searchParams, getSession()]);
   const t = dict(lang);
   const issueId = Number(id);
-  const issue = Number.isInteger(issueId) ? await getIssue(issueId) : null;
+  const found = Number.isInteger(issueId) ? await getIssue(issueId) : null;
+  // Same rule as the public tracker and log: an issue with no public stage (rejected) is not shown.
+  const issue = found && publicStage(found.status) ? found : null;
 
   const back = (
     <Link href="/citizen" className="text-link inline-flex items-center gap-1" style={{ fontSize: "1rem" }}>
