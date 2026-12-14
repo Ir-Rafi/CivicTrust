@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isLang } from "@/lib/i18n";
 import { COOKIE_MAX_AGE } from "@/lib/roles";
+import { safeLocalPath } from "@/lib/safe-path";
 import { LANG_COOKIE } from "@/lib/session";
 
 // The role cookie is set in the browser (components/role-link.tsx) so switching roles keeps the
@@ -14,6 +15,5 @@ export async function setLanguage(formData: FormData) {
   const lang = formData.get("lang");
   if (!isLang(lang)) throw new Error("Unknown language");
   (await cookies()).set(LANG_COOKIE, lang, COOKIE_OPTS);
-  const back = formData.get("back");
-  redirect(typeof back === "string" && back.startsWith("/") ? back : "/");
+  redirect(safeLocalPath(formData.get("back")));
 }
