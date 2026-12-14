@@ -1,96 +1,80 @@
 import Image from "next/image";
-import { cacheLife } from "next/cache";
-import { num, type Lang } from "@/lib/i18n";
+import { ExampleChip, examplePlace, PhotoCredit } from "@/components/examples/example-parts";
+import { statusTone } from "@/lib/format";
+import { dict, fill, num, type Lang } from "@/lib/i18n";
 import { computeBayesianRating } from "@/lib/rating-math";
-import { db } from "@/lib/supabase/server";
+import type { WorkflowExample } from "@/lib/workflow-example-rules";
+import { workflowExamplesOrNone } from "@/lib/workflow-examples";
 
-// Only reviewed Commons files bundled with the app. Never resolve a citizen storage path here.
-const credits: Record<number, { author: string; license?: string; width: number; height: number; png?: boolean }> = {
-  6087521: { author: "Uncl3dad", width: 468, height: 309 },
-  149603369: { author: "Unlimited Ed", license: "by-sa/4.0", width: 960, height: 640 },
-  7375371: { author: "Bidgee", license: "by-sa/3.0", width: 960, height: 678 },
-  159695457: { author: "Sakib8785", license: "by/4.0", width: 960, height: 723 },
-  31236050: { author: "T.P. Wilson & A.R. Romine", png: true, width: 870, height: 554 },
-  31236049: { author: "T.P. Wilson & A.R. Romine", png: true, width: 863, height: 623 },
-  24375380: { author: "Oregon Department of Transportation", license: "by/2.0", width: 720, height: 294 },
-};
-
-const labels = {
-  report: { en: "Reported", bn: "রিপোর্ট জমা" },
-  assigned: { en: "Contractor assigned", bn: "ঠিকাদার নিয়োগ" },
-  ngo: { en: "NGO assigned", bn: "এনজিওকে দায়িত্ব দেওয়া হয়েছে" },
-  repair: { en: "Work in progress", bn: "কাজ চলছে" },
-  approved: { en: "Approved repair", bn: "অনুমোদিত মেরামত" },
-};
-
-type Example = {
-  commons_id: number;
-  scenario: keyof typeof labels;
-  title_en: string;
-  title_bn: string;
-  detail_en: string;
-  detail_bn: string;
-  sample_stars: number[] | null;
-};
-
-async function readExamples() {
-  "use cache";
-  cacheLife("hours");
-  const { data, error } = await db().from("workflow_examples")
-    .select("commons_id,scenario,title_en,title_bn,detail_en,detail_bn,sample_stars");
-  if (error) throw new Error("Cannot load workflow examples");
-  const rows = new Map((data as Example[]).map((item) => [item.commons_id, item]));
-  return [24375380, 159695457, 6087521, 149603369, 7375371, 31236050, 31236049]
-    .map((id) => rows.get(id)).filter((item): item is Example => !!item);
+/** The Examples tab: every labelled example, grouped by problem type. */
+export async function WorkflowExamples({ lang }: { lang: Lang }) {
+  const t = dict(lang);
+  const items = await workflowExamplesOrNone();
+  const types = [...new Set(items.map((item) => item.issueType))];
+  return (
+    <section className="stack" style={{ gap: 24 }}>
+      <div className="view-intro">
+        <h2 className="headline-small">{t.examples.title}</h2>
+        <p className="body-medium">{t.examples.intro}</p>
+      </div>
+      {!items.length && <p className="body-medium">{t.examples.unavailable}</p>}
+      {types.map((type) => (
+        <section key={type} className="stack" style={{ gap: 12 }}>
+          <h3 className="title-large">
+            {t.issueType[type]} <span className="label-small">· {num(items.filter((i) => i.issueType === type).length, lang)}</span>
+          </h3>
+          <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))" }}>
+            {items.filter((item) => item.issueType === type).map((item) => (
+              <ExampleCard key={item.id} item={item} lang={lang} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+  );
 }
 
-export async function WorkflowExamples({ lang }: { lang: Lang }) {
-  const items = await readExamples().catch(() => []);
-  const bn = lang === "bn";
+export function ExampleCard({ item, lang }: { item: WorkflowExample; lang: Lang }) {
+  const t = dict(lang);
+  const title = item.title[lang];
+  const stars = item.stars;
+  const rating = stars ? computeBayesianRating({ aiScore: null, citizenAvg: stars.reduce((s, n) => s + n, 0) / stars.length, citizenCount: stars.length }) : null;
   return (
-    <section className="stack" style={{ gap: 16 }}>
-      <div className="view-intro">
-        <h2 className="headline-small">{bn ? "ছবিতে কাজের উদাহরণ" : "Workflow examples"}</h2>
-        <p className="body-medium">
-          {bn
-            ? "ছবিগুলো বাস্তব। কাজের দায়িত্ব, অনুমোদন ও রেটিং বোঝানোর জন্য নমুনা তথ্য ব্যবহার করা হয়েছে। এগুলো সরাসরি পরিসংখ্যানে যোগ হয় না।"
-            : "These are real photographs. The assignments, approvals and ratings are examples and do not count toward live results."}
-        </p>
+    <article className="panel stack" style={{ gap: 10, justifyContent: "flex-start" }}>
+      <div className="flex items-center justify-between gap-2" style={{ flexWrap: "wrap" }}>
+        <ExampleChip lang={lang} />
+        <span className={`tag ${statusTone(item.stage)}`}>{t.status[item.stage]}</span>
       </div>
-      {!items.length && <p>{bn ? "উদাহরণগুলো এখন দেখা যাচ্ছে না।" : "Examples are currently unavailable."}</p>}
-      <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))" }}>
-        {items.map((item) => {
-          const id = item.commons_id;
-          const { author, license, png, width, height } = credits[id];
-          const title = bn ? item.title_bn : item.title_en;
-          const stars = item.sample_stars;
-          const rating = stars?.length ? computeBayesianRating({
-            aiScore: null, citizenAvg: stars.reduce((sum, n) => sum + n, 0) / stars.length, citizenCount: stars.length,
-          }) : null;
-          return (
-            <article key={id} className="panel stack" style={{ gap: 10, justifyContent: "flex-start" }}>
-              <span className="label-small">{bn ? "নমুনা" : "Demo"} · {labels[item.scenario][lang]}</span>
-              <h3 className="title-medium">{title}</h3>
-              <Image src={`/examples/workflow/${id}.${png ? "png" : "jpg"}`} width={width} height={height}
-                sizes="(max-width: 760px) 92vw, 420px" alt={title}
-                style={{ width: "100%", height: "auto", borderRadius: 10 }} />
-              <p className="body-medium">{bn ? item.detail_bn : item.detail_en}</p>
-              {rating?.score != null && (
-                <strong className="title-medium">
-                  {bn ? "নমুনা রেটিং" : "Sample rating"} · ★ {num(rating.score, lang, 1)} / {num(5, lang)}
-                  {" · "}{num(rating.citizenCount, lang)} {bn ? "টি মূল্যায়ন" : "ratings"}
-                </strong>
-              )}
-              <p className="label-small" style={{ marginTop: "auto" }}>
-                <a className="underline" href={`https://commons.wikimedia.org/?curid=${id}`}>{author}</a>
-                {" · "}{license ? (
-                  <a className="underline" href={`https://creativecommons.org/licenses/${license}/`}>CC {license.toUpperCase().replace("/", " ")}</a>
-                ) : "Public domain"}
-              </p>
-            </article>
-          );
-        })}
+      <h4 className="title-medium">{title}</h4>
+      <p className="label-small">{examplePlace(item, lang)}</p>
+      {item.after ? (
+        <div className="photo-pair">
+          {[item.photo, item.after].map((photo, index) => (
+            <figure key={photo.id}>
+              <Image src={photo.src} width={photo.width} height={photo.height} sizes="(max-width: 760px) 46vw, 200px" alt={title}
+                className="photo" style={{ width: "100%", height: "auto", aspectRatio: "4 / 3", objectFit: "cover" }} />
+              <figcaption className="label-small">{index === 0 ? t.examples.before : t.examples.after}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <figure>
+          <Image src={item.photo.src} width={item.photo.width} height={item.photo.height} sizes="(max-width: 760px) 92vw, 360px" alt={title}
+            style={{ width: "100%", height: "auto", maxHeight: 320, objectFit: "cover", borderRadius: 10 }} />
+          {item.showsBeforeAfter && <figcaption className="label-small">{t.examples.beforeAfter}</figcaption>}
+        </figure>
+      )}
+      <p className="body-medium">{item.detail[lang]}</p>
+      {item.crew && <p className="label-small">{t.examples.crews[item.crew]}</p>}
+      {rating?.score != null && (
+        <strong className="title-small">
+          {t.examples.sampleRating} · ★ {num(rating.score, lang, 1)} / {num(5, lang)} ·{" "}
+          {fill(t.examples.ratings, { n: num(rating.citizenCount, lang) })}
+        </strong>
+      )}
+      <div style={{ marginTop: "auto" }}>
+        <PhotoCredit photos={item.after ? [item.photo, item.after] : [item.photo]} lang={lang} />
       </div>
-    </section>
+    </article>
   );
 }

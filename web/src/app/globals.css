@@ -1246,6 +1246,22 @@ body {
 .tag.primary::before {
   background: var(--md-primary);
 }
+/* Labelled examples: a bordered chip, so they never read as live records. */
+.example-chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px dashed var(--md-outline);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+tr.example-row td {
+  background: var(--md-surface-container-low);
+}
 
 /* Severity score: number + a 10-step meter. */
 .score {

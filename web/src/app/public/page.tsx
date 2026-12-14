@@ -1,6 +1,7 @@
-import Link from "next/link";
-import { WorkflowExamples } from "@/components/workflow-examples";
+import Image from "next/image";
 import { Suspense } from "react";
+import { ExampleChip, ExampleDay, examplePlace, PhotoCredit } from "@/components/examples/example-parts";
+import { WorkflowExamples } from "@/components/workflow-examples";
 import type { BayesianRatingResult } from "@/lib/rating-math";
 import { PageHead, pickView, SectionTabs, ViewIntro, type SectionTab } from "@/components/section-tabs";
 import { CardSkeleton, MetricStripSkeleton, PageSkeleton } from "@/components/skeletons";
@@ -18,6 +19,8 @@ import { dateOnly, dateTime, statusTone, taka } from "@/lib/format";
 import { dict, fill, num, type Dict, type Lang } from "@/lib/i18n";
 import type { PublicEvent, PublicPlace } from "@/lib/public-log";
 import { getLang } from "@/lib/session";
+import { EXAMPLE_TARGETS, exampleScorecards, examplesToShow, galleryExamples, interleaveByType } from "@/lib/workflow-example-rules";
+import { workflowExamplesOrNone } from "@/lib/workflow-examples";
 
 type WardRow = { ward_id: number; ward_name_en: string | null; ward_name_bn: string | null; open_count: number; fixed_count: number; avg_fix_hours: number | null };
 type Scorecard = {
@@ -56,7 +59,7 @@ async function PublicView({ searchParams }: Pick<PageProps<"/public">, "searchPa
     { id: "gallery", label: p.tabGallery },
     { id: "contractors", label: p.tabContractors },
     { id: "areas", label: p.tabAreas },
-    { id: "examples", label: lang === "bn" ? "উদাহরণ" : "Examples" },
+    { id: "examples", label: t.examples.tab },
   ];
   return (
     <>
@@ -111,16 +114,17 @@ async function Headline({ lang }: { lang: Lang }) {
 
 async function Scorecards({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const [rows, flagCounts] = (await Promise.all([cachedContractorScorecards(), cachedFlagCounts()])) as [Scorecard[], Record<string, number>];
+  const [rows, flagCounts, examples] = (await Promise.all([cachedContractorScorecards(), cachedFlagCounts(), workflowExamplesOrNone()])) as [
+    Scorecard[],
+    Record<string, number>,
+    Awaited<ReturnType<typeof workflowExamplesOrNone>>,
+  ];
+  const exampleCards = exampleScorecards(examples).slice(0, examplesToShow(rows.length, EXAMPLE_TARGETS.scorecards));
   return (
     <section>
       <ViewIntro title={t.publicPortal.scorecards} note={t.publicPortal.scorecardsNote} />
-      {!rows.some((r) => r.rating?.citizenCount) && (
-        <Link className="underline body-medium" href="/public?view=examples">
-          {lang === "bn" ? "নমুনা রেটিং দেখুন" : "See a sample rating"}
-        </Link>
-      )}
-      {rows.length === 0 ? (
+      {exampleCards.length > 0 && <p className="label-small" style={{ marginBottom: 12 }}>{t.examples.inline}</p>}
+      {rows.length === 0 && exampleCards.length === 0 ? (
         <p className="body-medium">{t.publicPortal.noScorecards}</p>
       ) : (
         <div className="table-wrap">
@@ -184,6 +188,30 @@ async function Scorecards({ lang }: { lang: Lang }) {
                   </tr>
                 );
               })}
+              {exampleCards.map((c) => (
+                <tr key={`example-${c.crew}`} className="example-row">
+                  <td>
+                    <strong style={{ fontWeight: 500 }}>{t.examples.crews[c.crew]}</strong> <ExampleChip lang={lang} />
+                  </td>
+                  <td className="num">{num(c.jobs, lang)}</td>
+                  <td className="num" style={{ color: "var(--md-success)", fontWeight: 600 }}>{num(c.approved, lang)}</td>
+                  <td className="num">—</td>
+                  <td className="num" style={{ color: c.disputed ? "var(--md-error)" : undefined }}>{num(c.disputed, lang)}</td>
+                  <td className="num">{c.onTimeRate === null ? <span className="label-small">{t.publicPortal.notDue}</span> : `${num(c.onTimeRate, lang, 1)}%`}</td>
+                  <td className="num">
+                    {c.rating.score == null ? (
+                      <span className="label-small">{t.rating.notRated}</span>
+                    ) : (
+                      <>
+                        ★ {num(c.rating.score, lang, 1)}
+                        <span className="label-small" style={{ display: "block" }}>{t.examples.sampleRating}</span>
+                      </>
+                    )}
+                  </td>
+                  <td className="num">—</td>
+                  <td className="num">—</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -259,11 +287,13 @@ function StepDate({ at, lang }: { at: string | null; lang: Lang }) {
 /** Where each problem is and whether it is assigned or fixed. */
 async function Tracker({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const issues = await cachedPublicIssues();
+  const [issues, examples] = await Promise.all([cachedPublicIssues(), workflowExamplesOrNone()]);
+  const exampleRows = interleaveByType(examples).slice(0, examplesToShow(issues.length, EXAMPLE_TARGETS.problems));
   return (
     <section>
       <ViewIntro title={t.publicPortal.tracker} note={t.publicPortal.trackerNote} />
-      {issues.length === 0 ? (
+      {exampleRows.length > 0 && <p className="label-small" style={{ marginBottom: 12 }}>{t.examples.inline}</p>}
+      {issues.length === 0 && exampleRows.length === 0 ? (
         <p className="body-medium">{t.publicPortal.trackerEmpty}</p>
       ) : (
         <div className="table-wrap">
@@ -299,6 +329,30 @@ async function Tracker({ lang }: { lang: Lang }) {
                   <td>
                     {i.stage === "confirmed" || i.stage === "disputed" ? (
                       <span className={`tag ${statusTone(i.stage)}`}>{t.status[i.stage]}</span>
+                    ) : (
+                      <span className="label-small">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {exampleRows.map((e) => (
+                <tr key={`example-${e.id}`} className="example-row">
+                  <td style={{ minWidth: 260 }}>
+                    <strong style={{ fontWeight: 600 }}>{t.issueType[e.issueType]}</strong> <ExampleChip lang={lang} />
+                    <span className="label-small" style={{ display: "block" }}>{examplePlace(e, lang)}</span>
+                  </td>
+                  <td>
+                    <ExampleDay days={0} lang={lang} />
+                  </td>
+                  <td>
+                    <ExampleDay days={e.daysToAssign} lang={lang} />
+                  </td>
+                  <td>
+                    <ExampleDay days={e.daysToFix} lang={lang} />
+                  </td>
+                  <td>
+                    {e.stage === "confirmed" || e.stage === "disputed" ? (
+                      <span className={`tag ${statusTone(e.stage)}`}>{t.status[e.stage]}</span>
                     ) : (
                       <span className="label-small">—</span>
                     )}
@@ -394,18 +448,14 @@ async function UpdateLog({ lang }: { lang: Lang }) {
 /** Before/after gallery of checked repairs: strictly blurred, officer-approved display copies only. */
 async function RepairGallery({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const pairs = await cachedPublicRepairGallery(12).catch(() => []);
+  const [pairs, examples] = await Promise.all([cachedPublicRepairGallery(12).catch(() => []), workflowExamplesOrNone()]);
+  const examplePairs = galleryExamples(examples).slice(0, examplesToShow(pairs.length, EXAMPLE_TARGETS.gallery));
   return (
     <section>
       <ViewIntro title={t.publicPortal.galleryTitle} note={t.publicPortal.galleryNote} />
-      {pairs.length === 0 ? (
-        <p className="card card-low body-medium">
-          {t.publicPortal.galleryEmpty}{" "}
-          <Link className="underline" href="/public?view=examples">
-            {lang === "bn" ? "মেরামতের আগের ও পরের ছবির উদাহরণ দেখুন" : "See a before-and-after example"}
-          </Link>
-        </p>
-      ) : (
+      {pairs.length === 0 && <p className="card card-low body-medium" style={{ marginBottom: 16 }}>{t.publicPortal.galleryEmpty}</p>}
+      {examplePairs.length > 0 && <p className="label-small" style={{ marginBottom: 12 }}>{t.examples.inline}</p>}
+      {pairs.length === 0 && examplePairs.length === 0 ? null : (
         <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 360px), 1fr))" }}>
           {pairs.map((pair) => (
             <article key={pair.issueId} className="panel stack lazy-card" style={{ gap: 10 }}>
@@ -426,6 +476,32 @@ async function RepairGallery({ lang }: { lang: Lang }) {
                   <figcaption className="label-small">{t.common.after}</figcaption>
                 </figure>
               </div>
+            </article>
+          ))}
+          {examplePairs.map((e) => (
+            <article key={`example-${e.id}`} className="panel stack" style={{ gap: 10 }}>
+              <strong className="title-medium">
+                {t.issueType[e.issueType]} <ExampleChip lang={lang} />
+              </strong>
+              <p className="label-small">{e.title[lang]} · {examplePlace(e, lang)}</p>
+              {e.after ? (
+                <div className="photo-pair">
+                  {[e.photo, e.after].map((photo, index) => (
+                    <figure key={photo.id}>
+                      <Image src={photo.src} width={photo.width} height={photo.height} sizes="(max-width: 760px) 46vw, 220px" alt=""
+                        className="photo" style={{ width: "100%", height: "auto", aspectRatio: "4 / 3", objectFit: "cover" }} />
+                      <figcaption className="label-small">{index === 0 ? t.examples.before : t.examples.after}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              ) : (
+                <figure>
+                  <Image src={e.photo.src} width={e.photo.width} height={e.photo.height} sizes="(max-width: 760px) 92vw, 440px" alt=""
+                    style={{ width: "100%", height: "auto", borderRadius: 10 }} />
+                  <figcaption className="label-small">{t.examples.beforeAfter}</figcaption>
+                </figure>
+              )}
+              <PhotoCredit photos={e.after ? [e.photo, e.after] : [e.photo]} lang={lang} />
             </article>
           ))}
         </div>
