@@ -183,6 +183,7 @@ export function PrivacyReviewPanel({
                     onClick={() =>
                       act(key, () =>
                         uiDecidePhotoPrivacy({ kind: item.kind, id: item.id, approve: false, reason: "held_by_officer" }),
+                        { removeOnSuccess: true },
                       )
                     }
                   >

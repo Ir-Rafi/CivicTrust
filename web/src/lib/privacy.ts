@@ -350,24 +350,34 @@ function parsePrivacyMeta(raw: unknown): { holdReason: string | null; counts: { 
   };
 }
 
-/** Officer-only queue of report and repair photos awaiting privacy review or approval. */
+/**
+ * Officer-only queue of report and repair photos still awaiting a privacy decision.
+ * Leaves out photos an officer already decided on (approved or kept private), reports merged into
+ * an existing issue (that issue's own photo is reviewed instead) and photos of rejected issues,
+ * which are never published.
+ */
 export async function listPrivacyReviewQueue(limit = 30): Promise<PrivacyReviewItem[]> {
   const perTable = Math.max(5, Math.min(limit, 60));
   const [reportsRes, proofsRes] = await Promise.all([
     db()
       .from("reports")
       .select(
-        "id, issue_id, photo_path, display_photo_path, privacy_status, privacy_detector_version, privacy_result, public_approved, created_at, issues!inner(issue_type, road_name, area_en, area_bn)",
+        "id, issue_id, photo_path, display_photo_path, privacy_status, privacy_detector_version, privacy_result, public_approved, created_at, issues!inner(issue_type, road_name, area_en, area_bn, status)",
       )
       .eq("public_approved", false)
+      .is("privacy_reviewed_at", null)
+      .eq("merged_as_duplicate", false)
+      .neq("issues.status", "rejected")
       .order("created_at", { ascending: false })
       .limit(perTable),
     db()
       .from("repair_proofs")
       .select(
-        "id, work_order_id, photo_path, display_photo_path, privacy_status, privacy_detector_version, privacy_result, public_approved, created_at, work_orders!inner(issue_id, issues!inner(issue_type, road_name, area_en, area_bn))",
+        "id, work_order_id, photo_path, display_photo_path, privacy_status, privacy_detector_version, privacy_result, public_approved, created_at, work_orders!inner(issue_id, issues!inner(issue_type, road_name, area_en, area_bn, status))",
       )
       .eq("public_approved", false)
+      .is("privacy_reviewed_at", null)
+      .neq("work_orders.issues.status", "rejected")
       .order("created_at", { ascending: false })
       .limit(perTable),
   ]);
