@@ -165,18 +165,7 @@ kaggle kernels push -p /tmp/ct-from20 --timeout 33600 --accelerator NvidiaTeslaT
 kaggle kernels status YOUR_USERNAME/civictrust-yolox-s-v2-from-20
 ```
 
-**Without access to swarlok's notebook**, download the [private release assets](https://github.com/Ir-Rafi/CivicTrust/releases/tag/yolox-s-v2-epoch-20) with your own GitHub login. Keep the repository and all copies private. Remove these assets before any change to public visibility.
-
-```bash
-set -e
-dir=$(mktemp -d)
-gh release download yolox-s-v2-epoch-20 -D "$dir/yolox_s_rdd2022_exp" -p '*.pth'
-cp ml-service/yolox/evidence/v2-epoch20/split_manifest.json "$dir/"
-grep -E 'ckpt.pth|split_manifest.json' ml-service/yolox/evidence/v2-epoch20/SHA256SUMS > "$dir/checksums"
-(cd "$dir" && shasum -a 256 -c checksums)
-```
-
-Upload that folder as a **private** Kaggle dataset preserving the subfolder. Use the same commands above with `--dataset --source YOUR_USERNAME/DATASET_SLUG` on the Python line. Use a new empty output directory. Never put tokens in the notebook.
+**Access** · The notebook owner must grant each teammate access to the private Kaggle output. Git access alone cannot read it. Use your own Kaggle credentials. Check your access before scheduling a GPU session with `kaggle kernels files swarlok/civictrust-yolox-s-v2/1 --page-size 100`. Look for both `yolox_s_rdd2022_exp/resume_ckpt.pth` and `yolox_s_rdd2022_exp/best_ckpt.pth` under `civictrust-yolox/`. Keep the source notebook unchanged. Never put tokens, datasets or model weights into Git.
 
 The generator pins upstream YOLOX and verifies the five training modules and original runner against [session hashes](evidence/v2-epoch20/SHA256SUMS). It checks the attached checkpoint before downloading RDD2022, then compares split and sampling details. The full `resume_ckpt.pth` restores model, optimizer, EMA, scaler and best AP for epoch 21. Keep `best_ckpt.pth` alongside it for export. The generic builder's `latest_ckpt.pth` path does not restore all this state. The run uses YOLOX-S 640, FP16, batch 16, 3× pothole sampling, mixup and 8 final epochs without augmentation.
 
