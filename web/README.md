@@ -196,3 +196,7 @@ Payment
 release records prototype status only. A repair using the unmeasured work-site demo location
 cannot be approved automatically; it requires officer review. Public data excludes exact
 coordinates, citizen names and comments. See [`../TEST.md`](../TEST.md) for verification scenarios.
+
+## YOLOX v2 benchmark
+
+YOLOX-S v2 completed 40 training epochs and ONNX parity checks on Kaggle. It scored **58.40% mAP@0.5** on all 5,716 held-out RDD2022 test images. The bilingual model card includes the result. [Evidence and continuation instructions](../ml-service/yolox/evidence/v2-final/README.md) are merged into main. Eight still uses YOLOX-Nano v1 in shadow mode. Dhaka validation and v2 deployment remain pending.

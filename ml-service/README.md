@@ -5,6 +5,8 @@ Eight runs FastAPI and ONNX Runtime in a separate Vercel project in Singapore. T
 - **Phase 1 (`POST /v1/privacy/blur`)**: Face and licence-plate detection + Gaussian blur.
 - **Phase 2 (`POST /v1/road-damage/detect`)**: YOLOX-Nano ONNX road-damage detector (`road_crack`, `pothole`) — see [yolox/README.md](yolox/README.md) for RDD2022 preparation, training, ONNX export/parity check, and held-out Dhaka evaluation.
 
+YOLOX-S v2 has also completed 40 epochs and Kaggle CPU evaluation, with **58.40% test mAP@0.5** on 5,716 RDD2022 images. [Verified v2 results](yolox/evidence/v2-final/README.md). The pinned deployment below remains v1 while Dhaka validation and v2 deployment preparation are pending.
+
 ## Pinned Models & Licences
 
 | Task | Model | Licence | Runtime Contract | SHA-256 |

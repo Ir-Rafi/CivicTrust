@@ -127,7 +127,7 @@ CivicTrust **verifies the outcome**. Automatic approval requires a fresh after-p
 | Photo privacy | YuNet (faces) + YOLOv9-t (number plates), ONNX | Blurs faces and number plates; only the blurred copy can be published, and only after an officer approves it |
 | Road-damage detector | YOLOX-Nano, ONNX | [41.99% mAP@0.5 on 5,716 held-out RDD2022 images](ml-service/yolox/README.md#held-out-rdd2022-results) for potholes and cracks. Dhaka validation is pending. |
 
-The [YOLOX-S v2 handoff](https://github.com/Ir-Rafi/CivicTrust/blob/yolox-v2/ml-service/yolox/README.md#continue-yolox-s-v2) includes the 20/40 checkpoint manifest and instructions for the private Kaggle output. Full v2 evaluation is pending.
+YOLOX-S v2 completed 40 epochs on Kaggle and passed ONNX parity checks. Its held-out RDD2022 test mAP@0.5 is **58.40%**, with **62.73%** for road cracks and **54.07%** for potholes across 5,716 images. See the [verified v2 results](ml-service/yolox/evidence/v2-final/README.md) and [private checkpoint instructions](ml-service/yolox/README.md#continue-yolox-s-v2). Eight still uses v1 in shadow mode. Dhaka validation and v2 deployment remain pending.
 
 Eight was checked on 14 December 2026: OpenAI `gpt-6-luna` is configured as the primary text model, Gemini remains the vision provider, and YOLOX runs in shadow mode. The backup deployment is an older build and does not yet include the OpenAI integration.
 

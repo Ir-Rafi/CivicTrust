@@ -1,0 +1,6 @@
+{
+  "state": "trained",
+  "completed_epochs": 40,
+  "target_epochs": 40,
+  "resumed_from": 20
+}

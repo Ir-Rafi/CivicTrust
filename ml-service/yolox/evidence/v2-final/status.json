@@ -1,0 +1,6 @@
+{
+  "state": "evaluated",
+  "completed_epochs": 40,
+  "target_epochs": 40,
+  "resumed_from": 40
+}

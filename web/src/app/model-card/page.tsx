@@ -13,6 +13,7 @@ import { REPORT_BONUS_CAP } from "@/lib/severity";
 import { getLang } from "@/lib/session";
 
 import evidence from "../../../data/docs/yolox-v4/evidence.json";
+import v2Test from "../../../data/docs/yolox-v2/test.json";
 
 // Live configuration and the fixed Kaggle benchmark are displayed separately.
 export default function Page() {
@@ -193,11 +194,18 @@ async function ModelCard() {
       ),
     },
     yolox: {
-      heading: en ? "YOLOX-Nano road-damage detector (potholes & road cracks)" : "YOLOX-Nano রাস্তার ক্ষতি শনাক্তকারী (গর্ত ও ফাটল)",
+      heading: en ? "YOLOX road-damage detection — v1 and v2" : "YOLOX দিয়ে রাস্তার ক্ষতি শনাক্তকরণ — v1 ও v2",
       body: (
         <ul>
           <li>
-            <strong>{en ? "Training and validation." : "প্রশিক্ষণ ও যাচাই।"}</strong>{" "}
+            <strong>{en ? "YOLOX-S v2 benchmark completed." : "YOLOX-S v2-এর পরীক্ষা সম্পন্ন।"}</strong>{" "}
+            {en
+              ? `After 40 training epochs on Kaggle, the exported ONNX model scored ${ap(v2Test.map50)} mAP@0.5 on all ${n(v2Test.images_evaluated)} held-out RDD2022 test images, with none missing. Crack AP@0.5 was ${ap(v2Test.per_class.road_crack.ap50)} and pothole AP@0.5 was ${ap(v2Test.per_class.pothole.ap50)}. ONNX parity passed. Dhaka validation and v2 deployment remain pending. The deployed model is still YOLOX-Nano v1 in shadow mode.`
+              : `ক্যাগলে ৪০ ইপক প্রশিক্ষণের পর ONNX মডেলটি পরীক্ষার জন্য আলাদা রাখা RDD2022-এর সব ${n(v2Test.images_evaluated)}টি ছবিতে ${ap(v2Test.map50)} mAP@0.5 পেয়েছে। কোনো ছবি বাদ পড়েনি। ফাটলের AP@0.5 ছিল ${ap(v2Test.per_class.road_crack.ap50)} এবং গর্তের AP@0.5 ছিল ${ap(v2Test.per_class.pothole.ap50)}। ONNX ও PyTorch-এর ফল মিলেছে। ঢাকার ছবিতে যাচাই এবং v2 চালু করা বাকি। অ্যাপে এখনো YOLOX-Nano v1 শ্যাডো মোডে চলছে।`}
+            {" "}<a className="text-link" href="https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-evaluation">{en ? "Kaggle v2 evaluation (private)" : "ক্যাগলে v2 পরীক্ষার ফল (ব্যক্তিগত)"}</a>
+          </li>
+          <li>
+            <strong>{en ? "Deployed v1 training and validation." : "অ্যাপে চালু v1-এর প্রশিক্ষণ ও যাচাই।"}</strong>{" "}
             {en
               ? `Kaggle version 3 trained YOLOX-Nano for ${n(evidence.completed_epochs)} epochs on a Tesla T4 using 26,835 RDD2022 images. We selected the checkpoint using 5,680 validation images. Version 4 checked the original ONNX model and a fresh export against PyTorch on CPU. Both passed.`
               : `ক্যাগলের ৩য় সংস্করণে Tesla T4 জিপিইউতে RDD2022-এর ২৬,৮৩৫টি ছবি দিয়ে YOLOX-Nano মডেলকে ${n(evidence.completed_epochs)} ইপক প্রশিক্ষণ দেওয়া হয়েছে। আরও ৫,৬৮০টি ছবির ফল দেখে মডেল বেছে নেওয়া হয়েছে। ৪র্থ সংস্করণে সিপিইউতে আগের ও নতুন দুইটি ONNX মডেলের ফল PyTorch-এর সঙ্গে মিলিয়ে দেখা হয়েছে। দুটিই পরীক্ষায় পাস করেছে।`}

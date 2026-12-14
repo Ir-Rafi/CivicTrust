@@ -1,0 +1,191 @@
+{
+  "dataset": "rdd2022-val",
+  "evaluated_at": "2026-12-14T11:58:40.099325+00:00",
+  "model_version": "yolox-s-rdd2022-v2",
+  "model_sha": "f9947b1342f8",
+  "conf_threshold": 0.001,
+  "nms_threshold": 0.45,
+  "images_evaluated": 5680,
+  "images_missing": 0,
+  "map50": 0.5902,
+  "per_class": {
+    "road_crack": {
+      "gt_count": 7288,
+      "pred_count": 92078,
+      "tp": 6365,
+      "fp": 85713,
+      "ap50": 0.6316,
+      "precision": 0.0691,
+      "recall": 0.8734,
+      "f1": 0.1281
+    },
+    "pothole": {
+      "gt_count": 987,
+      "pred_count": 11638,
+      "tp": 794,
+      "fp": 10844,
+      "ap50": 0.5488,
+      "precision": 0.0682,
+      "recall": 0.8045,
+      "f1": 0.1258
+    }
+  },
+  "operating_points": {
+    "road_crack": {
+      "best_f1_threshold": 0.35,
+      "best_f1": 0.6268,
+      "points": [
+        {
+          "conf_threshold": 0.1,
+          "gt_count": 7288,
+          "pred_count": 10969,
+          "tp": 5115,
+          "fp": 5854,
+          "precision": 0.4663,
+          "recall": 0.7018,
+          "f1": 0.5603
+        },
+        {
+          "conf_threshold": 0.15,
+          "gt_count": 7288,
+          "pred_count": 9138,
+          "tp": 4841,
+          "fp": 4297,
+          "precision": 0.5298,
+          "recall": 0.6642,
+          "f1": 0.5894
+        },
+        {
+          "conf_threshold": 0.2,
+          "gt_count": 7288,
+          "pred_count": 8007,
+          "tp": 4656,
+          "fp": 3351,
+          "precision": 0.5815,
+          "recall": 0.6389,
+          "f1": 0.6088
+        },
+        {
+          "conf_threshold": 0.25,
+          "gt_count": 7288,
+          "pred_count": 7153,
+          "tp": 4484,
+          "fp": 2669,
+          "precision": 0.6269,
+          "recall": 0.6153,
+          "f1": 0.621
+        },
+        {
+          "conf_threshold": 0.3,
+          "gt_count": 7288,
+          "pred_count": 6423,
+          "tp": 4285,
+          "fp": 2138,
+          "precision": 0.6671,
+          "recall": 0.588,
+          "f1": 0.625
+        },
+        {
+          "conf_threshold": 0.35,
+          "gt_count": 7288,
+          "pred_count": 5807,
+          "tp": 4104,
+          "fp": 1703,
+          "precision": 0.7067,
+          "recall": 0.5631,
+          "f1": 0.6268
+        },
+        {
+          "conf_threshold": 0.45,
+          "gt_count": 7288,
+          "pred_count": 4776,
+          "tp": 3700,
+          "fp": 1076,
+          "precision": 0.7747,
+          "recall": 0.5077,
+          "f1": 0.6134
+        }
+      ]
+    },
+    "pothole": {
+      "best_f1_threshold": 0.35,
+      "best_f1": 0.5639,
+      "points": [
+        {
+          "conf_threshold": 0.1,
+          "gt_count": 987,
+          "pred_count": 1620,
+          "tp": 625,
+          "fp": 995,
+          "precision": 0.3858,
+          "recall": 0.6332,
+          "f1": 0.4795
+        },
+        {
+          "conf_threshold": 0.15,
+          "gt_count": 987,
+          "pred_count": 1364,
+          "tp": 601,
+          "fp": 763,
+          "precision": 0.4406,
+          "recall": 0.6089,
+          "f1": 0.5113
+        },
+        {
+          "conf_threshold": 0.2,
+          "gt_count": 987,
+          "pred_count": 1203,
+          "tp": 587,
+          "fp": 616,
+          "precision": 0.4879,
+          "recall": 0.5947,
+          "f1": 0.5361
+        },
+        {
+          "conf_threshold": 0.25,
+          "gt_count": 987,
+          "pred_count": 1057,
+          "tp": 563,
+          "fp": 494,
+          "precision": 0.5326,
+          "recall": 0.5704,
+          "f1": 0.5509
+        },
+        {
+          "conf_threshold": 0.3,
+          "gt_count": 987,
+          "pred_count": 960,
+          "tp": 545,
+          "fp": 415,
+          "precision": 0.5677,
+          "recall": 0.5522,
+          "f1": 0.5598
+        },
+        {
+          "conf_threshold": 0.35,
+          "gt_count": 987,
+          "pred_count": 868,
+          "tp": 523,
+          "fp": 345,
+          "precision": 0.6025,
+          "recall": 0.5299,
+          "f1": 0.5639
+        },
+        {
+          "conf_threshold": 0.45,
+          "gt_count": 987,
+          "pred_count": 740,
+          "tp": 486,
+          "fp": 254,
+          "precision": 0.6568,
+          "recall": 0.4924,
+          "f1": 0.5628
+        }
+      ]
+    }
+  },
+  "latency_ms": {
+    "p50": 261.67,
+    "p95": 484.13
+  }
+}

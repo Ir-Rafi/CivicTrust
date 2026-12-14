@@ -151,15 +151,21 @@ The pipeline supports higher-capacity models and pothole-balanced training witho
 - **Threshold calibration (`eval_yolox.py`)**: Evaluation reports now include `operating_points` (per-class precision, recall, F1 across confidence thresholds `0.10`–`0.45` plus `best_f1_threshold`) so confidence thresholds can be tuned on `val2017` before running final `test2017` and held-out Dhaka evaluation.
 - **Kaggle `v2` notebook builder (`build_kaggle_notebook.py`)**: Build a private `v2` Kaggle GPU notebook with `--variant s --input-size 640 --epochs 40 --pothole-oversample 3 --mixup` (and optionally `--resume-from <owner/slug>` to continue across Kaggle sessions).
 
+## YOLOX-S v2 final results
+
+Both private Kaggle continuations completed 40 epochs. The swarlok checkpoint passed CPU ONNX parity and evaluation on 5,680 validation and 5,716 test images. Test mAP@0.5 was **58.40%**, with **62.73%** crack AP and **54.07%** pothole AP. See [verified results, provenance and hashes](evidence/v2-final/README.md). V1 remains deployed in shadow mode. Dhaka validation and v2 deployment remain pending.
+
 ## Continue YOLOX-S v2
 
-**14 December 2026** · [Session 1](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2) version 1 saved [20 of 40 epochs](evidence/v2-epoch20/status.json). Best validation AP at IoU 0.50–0.95 was 19.40%. Held-out evaluation is pending. Check both private continuations on [swarlok](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-from-20) and [abdullah790](https://www.kaggle.com/code/abdullah790/civictrust-yolox-s-v2-from-20) before scheduling more GPU time. They resume independently from epoch 20. Never add their epoch counts together. Use validation AP to choose a finished checkpoint before held-out testing. Keep v1 in shadow mode.
+**Completed on 14 December 2026.** The instructions below preserve the epoch-20 recovery procedure. Do not start another epoch-20 run for this completed experiment. Use the final Kaggle outputs above for further evaluation or deployment preparation.
 
-From the repository root on branch `yolox-v2`, use Python 3.10+ and an authenticated Kaggle CLI. The command below uses the original private notebook output if your account can read it.
+**14 December 2026** · [Session 1](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2) version 1 saved [20 of 40 epochs](evidence/v2-epoch20/status.json). At epoch 20, best validation AP at IoU 0.50–0.95 was 19.40%. Final results are documented above. Check both private continuations on [swarlok](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-from-20) and [abdullah790](https://www.kaggle.com/code/abdullah790/civictrust-yolox-s-v2-from-20) before scheduling more GPU time. They resume independently from epoch 20. Never add their epoch counts together. Use validation AP to choose a finished checkpoint before held-out testing. Keep v1 in shadow mode.
+
+From the repository root on branch `main`, use Python 3.10+ and an authenticated Kaggle CLI. The command below uses the original private notebook output if your account can read it.
 
 ```bash
-git switch yolox-v2
-git pull --ff-only origin yolox-v2
+git switch main
+git pull --ff-only origin main
 python3 ml-service/yolox/resume_v2.py --owner YOUR_USERNAME --out /tmp/ct-from20
 kaggle kernels push -p /tmp/ct-from20 --timeout 33600 --accelerator NvidiaTeslaT4
 kaggle kernels status YOUR_USERNAME/civictrust-yolox-s-v2-from-20
