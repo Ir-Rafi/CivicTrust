@@ -58,10 +58,10 @@ All model files are pinned by SHA-256. Files are not committed to Git (`models/`
 
 | Version | Held-out RDD2022 test mAP@0.5 | Test images | Status |
 | --- | --- | --- | --- |
-| v2, YOLOX-S, 40 epochs | **58.40%** | 5,716 | Verified; the service and packaging support it. Pending deployment. |
-| v1, YOLOX-Nano, 30 epochs | 41.99% | 5,716 | Deployed on Eight in shadow mode. |
+| v2, YOLOX-S, 40 epochs | **58.40%** | 5,716 | Deployed on Eight in shadow mode since 15 December 2026. |
+| v1, YOLOX-Nano, 30 epochs | 41.99% | 5,716 | Replaced by v2; still supported. |
 
-Both models run in **shadow mode**: the app records their results next to the AI photo check, but they do not decide anything. RDD2022 contains no Bangladeshi images, so neither model has been validated on Dhaka roads yet. Active decisions stay off until that validation is done.
+The detector runs in **shadow mode**: the app records its results next to the AI photo check, but they do not decide anything. RDD2022 contains no Bangladeshi images, so neither model has been validated on Dhaka roads yet. Active decisions stay off until that validation is done.
 
 Training, export, parity checks and full evaluation evidence are in [yolox/README.md](yolox/README.md) and the [verified v2 results](yolox/evidence/v2-final/README.md).
 

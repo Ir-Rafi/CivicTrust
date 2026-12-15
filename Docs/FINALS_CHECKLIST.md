@@ -31,8 +31,9 @@ The preliminary round was submitted on 20 November 2026; its checklist and requi
 - [x] OpenAI `gpt-6-luna` as the primary text model on Eight, with Groq and GLM fallbacks; the assistant also searches the accountability graph (Graph RAG)
 - [x] Admin screen for accounts and organisations
 - [x] Face and number-plate blurring on Eight. The [23-photo Dhaka review](DHAKA_BLUR_REVIEW.md) found two missed motorcycle plates. The updated service obscured both on retest. Officers review each display copy before publication.
-- [x] YOLOX-Nano v1 trained for 30 epochs, exported to ONNX and [evaluated on 5,716 held-out RDD2022 images](../ml-service/yolox/README.md#held-out-rdd2022-results). Test mAP@0.5 was 41.99%. Eight runs v1 in shadow mode on Vercel.
+- [x] YOLOX-Nano v1 trained for 30 epochs, exported to ONNX and [evaluated on 5,716 held-out RDD2022 images](../ml-service/yolox/README.md#held-out-rdd2022-results). Test mAP@0.5 was 41.99%. Eight ran v1 in shadow mode until v2 replaced it.
 - [ ] Review shadow results and evaluate on labelled, held-out Dhaka images before enabling active decisions. The privacy review tests blurring only.
 - [x] YOLOX-S v2 completed 40 epochs on Kaggle. ONNX parity passed. Validation mAP@0.5 is 59.02% and held-out RDD2022 test mAP@0.5 is 58.40% across all 5,716 test images. [Verified evidence](../ml-service/yolox/evidence/v2-final/README.md).
-- [ ] Review v2 deployment thresholds and complete Dhaka validation before replacing the deployed v1 model or enabling active decisions.
+- [x] YOLOX-S v2 deployed on Eight in shadow mode on 15 December 2026. `/health` reports `yolox-s-rdd2022-v2` with the verified model hash.
+- [ ] Review v2 thresholds and complete Dhaka validation before enabling active decisions.
 - [x] Open311 (GeoReport v2) reads in JSON and XML, including discovery, service definitions, request filters, and opt-in extensions. The API requires a dedicated bearer token and publishes coarse coordinates and officer-approved blurred photos. [Open311 guide](OPEN311_GUIDE.md)

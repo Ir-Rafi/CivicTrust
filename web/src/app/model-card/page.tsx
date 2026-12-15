@@ -198,36 +198,36 @@ async function ModelCard() {
       body: (
         <ul>
           <li>
-            <strong>{en ? "YOLOX-S v2 benchmark completed." : "YOLOX-S v2-এর পরীক্ষা সম্পন্ন।"}</strong>{" "}
+            <strong>{en ? "Deployed model: YOLOX-S v2." : "অ্যাপে চালু মডেল: YOLOX-S v2।"}</strong>{" "}
             {en
-              ? `After 40 training epochs on Kaggle, the exported ONNX model scored ${ap(v2Test.map50)} mAP@0.5 on all ${n(v2Test.images_evaluated)} held-out RDD2022 test images, with none missing. Crack AP@0.5 was ${ap(v2Test.per_class.road_crack.ap50)} and pothole AP@0.5 was ${ap(v2Test.per_class.pothole.ap50)}. ONNX parity passed. Dhaka validation and v2 deployment remain pending. The deployed model is still YOLOX-Nano v1 in shadow mode.`
-              : `ক্যাগলে ৪০ ইপক প্রশিক্ষণের পর ONNX মডেলটি পরীক্ষার জন্য আলাদা রাখা RDD2022-এর সব ${n(v2Test.images_evaluated)}টি ছবিতে ${ap(v2Test.map50)} mAP@0.5 পেয়েছে। কোনো ছবি বাদ পড়েনি। ফাটলের AP@0.5 ছিল ${ap(v2Test.per_class.road_crack.ap50)} এবং গর্তের AP@0.5 ছিল ${ap(v2Test.per_class.pothole.ap50)}। ONNX ও PyTorch-এর ফল মিলেছে। ঢাকার ছবিতে যাচাই এবং v2 চালু করা বাকি। অ্যাপে এখনো YOLOX-Nano v1 শ্যাডো মোডে চলছে।`}
+              ? `After 40 training epochs on Kaggle, the exported ONNX model scored ${ap(v2Test.map50)} mAP@0.5 on all ${n(v2Test.images_evaluated)} held-out RDD2022 test images, with none missing. Crack AP@0.5 was ${ap(v2Test.per_class.road_crack.ap50)} and pothole AP@0.5 was ${ap(v2Test.per_class.pothole.ap50)}. ONNX parity passed. It has run in shadow mode since 15 December 2026, replacing YOLOX-Nano v1. Dhaka validation is still pending.`
+              : `ক্যাগলে ৪০ ইপক প্রশিক্ষণের পর ONNX মডেলটি পরীক্ষার জন্য আলাদা রাখা RDD2022-এর সব ${n(v2Test.images_evaluated)}টি ছবিতে ${ap(v2Test.map50)} mAP@0.5 পেয়েছে। কোনো ছবি বাদ পড়েনি। ফাটলের AP@0.5 ছিল ${ap(v2Test.per_class.road_crack.ap50)} এবং গর্তের AP@0.5 ছিল ${ap(v2Test.per_class.pothole.ap50)}। ONNX ও PyTorch-এর ফল মিলেছে। ১৫ ডিসেম্বর ২০২৬ থেকে YOLOX-Nano v1-এর বদলে এটি শ্যাডো মোডে চলছে। ঢাকার ছবিতে যাচাই এখনো বাকি।`}
             {" "}<a className="text-link" href="https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-evaluation">{en ? "Kaggle v2 evaluation (private)" : "ক্যাগলে v2 পরীক্ষার ফল (ব্যক্তিগত)"}</a>
           </li>
           <li>
-            <strong>{en ? "Deployed v1 training and validation." : "অ্যাপে চালু v1-এর প্রশিক্ষণ ও যাচাই।"}</strong>{" "}
+            <strong>{en ? "Earlier v1 training and validation." : "আগের v1-এর প্রশিক্ষণ ও যাচাই।"}</strong>{" "}
             {en
               ? `Kaggle version 3 trained YOLOX-Nano for ${n(evidence.completed_epochs)} epochs on a Tesla T4 using 26,835 RDD2022 images. We selected the checkpoint using 5,680 validation images. Version 4 checked the original ONNX model and a fresh export against PyTorch on CPU. Both passed.`
               : `ক্যাগলের ৩য় সংস্করণে Tesla T4 জিপিইউতে RDD2022-এর ২৬,৮৩৫টি ছবি দিয়ে YOLOX-Nano মডেলকে ${n(evidence.completed_epochs)} ইপক প্রশিক্ষণ দেওয়া হয়েছে। আরও ৫,৬৮০টি ছবির ফল দেখে মডেল বেছে নেওয়া হয়েছে। ৪র্থ সংস্করণে সিপিইউতে আগের ও নতুন দুইটি ONNX মডেলের ফল PyTorch-এর সঙ্গে মিলিয়ে দেখা হয়েছে। দুটিই পরীক্ষায় পাস করেছে।`}
           </li>
           <li>
-            <strong>{en ? "RDD2022 test results." : "RDD2022 পরীক্ষার ফলাফল।"}</strong>{" "}
+            <strong>{en ? "v1 test results on RDD2022." : "RDD2022-এ v1-এর পরীক্ষার ফলাফল।"}</strong>{" "}
             {en
               ? `On ${n(test.images_evaluated)} held-out images, the model scored ${ap(test.map50)} mAP@0.5 overall. AP@0.5 was ${ap(test.per_class.road_crack.ap50)} for cracks and ${ap(test.per_class.pothole.ap50)} for potholes. All images came from outside Bangladesh. Validation on Dhaka photos is still pending.`
               : `পরীক্ষার জন্য আলাদা রাখা ${n(test.images_evaluated)}টি ছবিতে মডেলের গড় স্কোর (mAP@0.5) ছিল ${ap(test.map50)}। রাস্তার ফাটলের ক্ষেত্রে AP@0.5 ছিল ${ap(test.per_class.road_crack.ap50)} এবং গর্তের ক্ষেত্রে ${ap(test.per_class.pothole.ap50)}। সব ছবিই বাংলাদেশের বাইরের। ঢাকার ছবিতে যাচাই বাকি।`}
           </li>
           <li>
-            <a className="text-link" href="/evidence/yolox-v4/training_and_evaluation.png">{en ? "Training and test chart" : "প্রশিক্ষণ ও পরীক্ষার চার্ট"}</a>
+            <a className="text-link" href="/evidence/yolox-v4/training_and_evaluation.png">{en ? "v1 training and test chart" : "v1-এর প্রশিক্ষণ ও পরীক্ষার চার্ট"}</a>
             {" · "}
             <a className="text-link" href="/evidence/yolox-v4/training_history.csv" download>{en ? "Epoch history (CSV)" : "প্রতি ইপকের ফল (CSV)"}</a>
             {" · "}
-            <a className="text-link" href="https://www.kaggle.com/code/abdullah790/civictrust-yolox-nano-rdd2022">{en ? "Kaggle notebook (private)" : "ক্যাগল নোটবুক (অনুমতি প্রয়োজন)"}</a>
+            <a className="text-link" href="https://www.kaggle.com/code/abdullah790/civictrust-yolox-nano-rdd2022">{en ? "Kaggle v1 notebook (private)" : "ক্যাগল v1 নোটবুক (অনুমতি প্রয়োজন)"}</a>
           </li>
           <li>
             <strong>{en ? "Scope, mapping & licences" : "পরিধি, ম্যাপিং ও লাইসেন্স"}:</strong>{" "}
             {en
-              ? "The external service has no database write access. YOLOX-Nano (Apache-2.0) groups D00, D10 and D20 as road cracks and D40 as potholes. Gemini handles other issue types. The weights remain private. "
-              : "বাইরের সেবা ডেটাবেসে লিখতে পারে না। YOLOX-Nano (Apache-2.0) মডেলে D00, D10 ও D20 রাস্তার ফাটল এবং D40 গর্ত বোঝায়। অন্য ধরনের সমস্যা জেমিনি দেখে। প্রশিক্ষিত মডেলটি সবার জন্য উন্মুক্ত নয়। "}
+              ? "The external service has no database write access. YOLOX (Apache-2.0) groups D00, D10 and D20 as road cracks and D40 as potholes. Gemini handles other issue types. The weights remain private. "
+              : "বাইরের সেবা ডেটাবেসে লিখতে পারে না। YOLOX (Apache-2.0) মডেলে D00, D10 ও D20 রাস্তার ফাটল এবং D40 গর্ত বোঝায়। অন্য ধরনের সমস্যা জেমিনি দেখে। প্রশিক্ষিত মডেলটি সবার জন্য উন্মুক্ত নয়। "}
             <a className="text-link" href="https://doi.org/10.6084/m9.figshare.21431547.v1">RDD2022 (Arya et al.)</a>
             {" · "}
             <a className="text-link" href="https://github.com/sekilab/RoadDamageDetector#license">{en ? "Image licence" : "ছবির লাইসেন্স"}</a>{" "}

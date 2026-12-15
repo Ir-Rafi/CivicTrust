@@ -7,9 +7,9 @@ size and date window. Field accuracy, time savings and financial savings will be
 
 ## Road damage detection benchmark
 
-[Kaggle version 4](../ml-service/yolox/README.md#kaggle-evidence) evaluated 5,716 held-out RDD2022 images. The detector scored **41.99% mAP@0.5** across road cracks (47.83% AP) and potholes (36.15% AP). This measures how well the model finds and locates damage in the benchmark. Dhaka accuracy and real repair outcomes still need separate measurement.
+[Kaggle version 4](../ml-service/yolox/README.md#kaggle-evidence) evaluated 5,716 held-out RDD2022 images. The earlier detector, YOLOX-Nano v1, scored **41.99% mAP@0.5** across road cracks (47.83% AP) and potholes (36.15% AP). This measures how well the model finds and locates damage in the benchmark. Dhaka accuracy and real repair outcomes still need separate measurement.
 
-YOLOX-S v2 completed 40 epochs and Kaggle CPU evaluation on 14 December 2026. It scored **58.40% mAP@0.5** on the same 5,716 held-out test images, with **62.73%** for road cracks and **54.07%** for potholes. ONNX parity passed. [Verified v2 evidence](../ml-service/yolox/evidence/v2-final/README.md). The deployed v1 shadow model remains separate from this benchmark.
+YOLOX-S v2 completed 40 epochs and Kaggle CPU evaluation on 14 December 2026. It scored **58.40% mAP@0.5** on the same 5,716 held-out test images, with **62.73%** for road cracks and **54.07%** for potholes. ONNX parity passed. [Verified v2 evidence](../ml-service/yolox/evidence/v2-final/README.md). This model has run in shadow mode on Eight since 15 December 2026, replacing v1.
 
 ## Where the figures come from
 

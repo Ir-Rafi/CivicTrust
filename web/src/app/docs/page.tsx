@@ -17,7 +17,8 @@ import type { Kpis } from "@/lib/kpi";
 import { KPI_MIN_SAMPLE, sampleStatus } from "@/lib/kpi-math";
 import { getLang } from "@/lib/session";
 import changelog from "../../../data/docs/changelog.json";
-import roadEvidence from "../../../data/docs/yolox-v4/evidence.json";
+import roadTest from "../../../data/docs/yolox-v2/test.json";
+import roadEvidenceV1 from "../../../data/docs/yolox-v4/evidence.json";
 
 // One page for judges and partners: the pitch, the technical documentation and live system figures.
 // Numbers come from the database and the deployment's settings when the page opens; claims that
@@ -69,7 +70,7 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
     { id: "apis", title: tr("APIs", "API"), body: <Apis tr={tr} /> },
     { id: "security", title: tr("Security and privacy", "নিরাপত্তা ও গোপনীয়তা"), body: <Security tr={tr} /> },
   ];
-  const roadTest = roadEvidence.test;
+  const roadTestV1 = roadEvidenceV1.test;
   const results = [
     { id: "analytics", title: tr("Analytics (live KPIs)", "বিশ্লেষণ (লাইভ KPI)"), body: <Suspense fallback={<CardSkeleton height={220} />}><Analytics live={live} lang={lang} tr={tr} /></Suspense> },
     {
@@ -78,10 +79,10 @@ async function Docs({ searchParams }: Pick<PageProps<"/docs">, "searchParams">) 
       body: (
         <p>
           {tr(
-            `YOLOX-Nano scored ${num(roadTest.map50 * 100, lang, 2)}% mAP@0.5 on ${num(roadTest.images_evaluated, lang)} held-out RDD2022 images. We still need to measure performance in Dhaka.`,
-            `RDD2022-এর আলাদা রাখা ${num(roadTest.images_evaluated, lang)}টি ছবিতে YOLOX-Nano মডেলের গড় স্কোর (mAP@0.5) ছিল ${num(roadTest.map50 * 100, lang, 2)}%। ঢাকার ছবিতে পরীক্ষা এখনও বাকি।`,
+            `YOLOX-S v2 scored ${num(roadTest.map50 * 100, lang, 2)}% mAP@0.5 on ${num(roadTest.images_evaluated, lang)} held-out RDD2022 images, up from ${num(roadTestV1.map50 * 100, lang, 2)}% for YOLOX-Nano v1. It runs in shadow mode and decides nothing. We still need to measure performance in Dhaka.`,
+            `RDD2022-এর আলাদা রাখা ${num(roadTest.images_evaluated, lang)}টি ছবিতে YOLOX-S v2 মডেলের গড় স্কোর (mAP@0.5) ছিল ${num(roadTest.map50 * 100, lang, 2)}%। আগের YOLOX-Nano v1 পেয়েছিল ${num(roadTestV1.map50 * 100, lang, 2)}%। মডেলটি শ্যাডো মোডে চলছে, কোনো সিদ্ধান্ত নেয় না। ঢাকার ছবিতে পরীক্ষা এখনও বাকি।`,
           )}{" "}
-          <a className="text-link" href="/evidence/yolox-v4/training_and_evaluation.png">{tr("View chart", "চার্ট দেখুন")}</a>
+          <a className="text-link" href="/evidence/yolox-v4/training_and_evaluation.png">{tr("View v1 chart", "v1-এর চার্ট দেখুন")}</a>
           {" · "}
           <Link className="text-link" href="/model-card#repair">{tr("Training and verification", "প্রশিক্ষণ ও যাচাই")}</Link>
         </p>

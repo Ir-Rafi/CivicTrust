@@ -37,8 +37,8 @@ Road and facility data come from OpenStreetMap. Public figures use official ward
 
 - The server applies the scoring formula, workflow rules and payment eligibility checks. Officers can correct AI assessments, and the audit log records those corrections.
 - The officer assistant uses read-only tools. The MCP endpoint exposes authenticated read-only tools to compatible clients. Open311 exposes authenticated GeoReport v2 reads in JSON and XML.
-- YOLOX-S v2 has completed training and RDD2022 evaluation with 58.40% test mAP@0.5. Its [verified evidence](ml-service/yolox/evidence/v2-final/README.md) is separate from the deployed YOLOX-Nano v1 model. Dhaka validation and v2 deployment are pending.
+- YOLOX-S v2 has completed training and RDD2022 evaluation with 58.40% test mAP@0.5. Its [verified evidence](ml-service/yolox/evidence/v2-final/README.md) covers the model that now runs on the inference service in shadow mode. It replaced YOLOX-Nano v1 on 15 December 2026. Dhaka validation is pending.
 - Vercel Cron or n8n can call the authenticated overdue check to record missed deadlines.
-- The [Kaggle evidence](ml-service/yolox/README.md#kaggle-evidence) traces YOLOX-Nano from GPU training in version 3 to CPU verification and testing in version 4. Keep it off or in shadow mode until the [Dhaka evaluation and shadow review](ml-service/yolox/README.md) are complete.
+- The [Kaggle evidence](ml-service/yolox/README.md#kaggle-evidence) traces the earlier YOLOX-Nano v1 from GPU training in version 3 to CPU verification and testing in version 4. Keep road-damage detection off or in shadow mode until the [Dhaka evaluation and shadow review](ml-service/yolox/README.md) are complete.
 
 [MCP guide](Docs/MCP_GUIDE.md) · [Open311 guide](Docs/OPEN311_GUIDE.md) · [Developer setup](web/README.md)

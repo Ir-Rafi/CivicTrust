@@ -153,7 +153,7 @@ The pipeline supports higher-capacity models and pothole-balanced training witho
 
 ## YOLOX-S v2 final results
 
-Both private Kaggle continuations completed 40 epochs. The reference run's checkpoint passed CPU ONNX parity and evaluation on 5,680 validation and 5,716 test images. Test mAP@0.5 was **58.40%**, with **62.73%** crack AP and **54.07%** pothole AP. See [verified results, provenance and hashes](evidence/v2-final/README.md). V1 remains deployed in shadow mode. Dhaka validation and v2 deployment remain pending.
+Both private Kaggle continuations completed 40 epochs. The reference run's checkpoint passed CPU ONNX parity and evaluation on 5,680 validation and 5,716 test images. Test mAP@0.5 was **58.40%**, with **62.73%** crack AP and **54.07%** pothole AP. See [verified results, provenance and hashes](evidence/v2-final/README.md). The reference run's model has been deployed in shadow mode since 15 December 2026, replacing v1. Dhaka validation remains pending.
 
 ## Continue YOLOX-S v2
 

@@ -43,7 +43,7 @@ def test_road_damage_endpoint_reports_model_unavailable_explicitly(monkeypatch: 
     body = res.json()
     assert body["status"] == "model_unavailable"
     assert body["detections"] == []
-    assert body["error"] == "yolox_nano_rdd2022.onnx_not_loaded"
+    assert body["error"] == f"{main.ROAD_DAMAGE_MODEL_PATH.name}_not_loaded"
 
 
 def test_yolox_preprocess_and_postprocess_boxes_and_nms() -> None:

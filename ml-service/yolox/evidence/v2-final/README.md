@@ -19,4 +19,4 @@ The test mAP@0.5 is 16.41 percentage points above v1's 41.99%. All benchmark ima
 
 The ONNX parity check used three samples. Maximum box error was 0.004303 pixels and maximum score error was 0.000006125. The full ONNX and checkpoint digests are in the metadata. Verify each downloaded result against SHA256SUMS. The manifest also lists private model files, which are intentionally absent from Git. The training status and output hashes of each run are kept in [reference-run](reference-run/SHA256SUMS) and [second-run](second-run/SHA256SUMS).
 
-The deployed app still uses YOLOX-Nano v1 in shadow mode. These results do not establish Dhaka accuracy or deployment readiness. Weights and image datasets remain private. Kaggle owners must grant access to private notebook outputs.
+The reference run's exported model was deployed in shadow mode on 15 December 2026, replacing YOLOX-Nano v1. It records results but decides nothing. These results do not establish Dhaka accuracy or readiness for active decisions. Weights and image datasets remain private. Kaggle owners must grant access to private notebook outputs.
