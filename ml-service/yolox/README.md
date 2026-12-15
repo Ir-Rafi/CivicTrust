@@ -153,13 +153,13 @@ The pipeline supports higher-capacity models and pothole-balanced training witho
 
 ## YOLOX-S v2 final results
 
-Both private Kaggle continuations completed 40 epochs. The swarlok checkpoint passed CPU ONNX parity and evaluation on 5,680 validation and 5,716 test images. Test mAP@0.5 was **58.40%**, with **62.73%** crack AP and **54.07%** pothole AP. See [verified results, provenance and hashes](evidence/v2-final/README.md). V1 remains deployed in shadow mode. Dhaka validation and v2 deployment remain pending.
+Both private Kaggle continuations completed 40 epochs. The reference run's checkpoint passed CPU ONNX parity and evaluation on 5,680 validation and 5,716 test images. Test mAP@0.5 was **58.40%**, with **62.73%** crack AP and **54.07%** pothole AP. See [verified results, provenance and hashes](evidence/v2-final/README.md). V1 remains deployed in shadow mode. Dhaka validation and v2 deployment remain pending.
 
 ## Continue YOLOX-S v2
 
 **Completed on 14 December 2026.** The instructions below preserve the epoch-20 recovery procedure. Do not start another epoch-20 run for this completed experiment. Use the final Kaggle outputs above for further evaluation or deployment preparation.
 
-**14 December 2026** · [Session 1](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2) version 1 saved [20 of 40 epochs](evidence/v2-epoch20/status.json). At epoch 20, best validation AP at IoU 0.50–0.95 was 19.40%. Final results are documented above. Check both private continuations on [swarlok](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-from-20) and [abdullah790](https://www.kaggle.com/code/abdullah790/civictrust-yolox-s-v2-from-20) before scheduling more GPU time. They resume independently from epoch 20. Never add their epoch counts together. Use validation AP to choose a finished checkpoint before held-out testing. Keep v1 in shadow mode.
+**14 December 2026** · [Session 1](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2) version 1 saved [20 of 40 epochs](evidence/v2-epoch20/status.json). At epoch 20, best validation AP at IoU 0.50–0.95 was 19.40%. Final results are documented above. Check both private continuations, the [reference run](https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-from-20) and the [second run](https://www.kaggle.com/code/abdullah790/civictrust-yolox-s-v2-from-20), before scheduling more GPU time. They resume independently from epoch 20. Never add their epoch counts together. Use validation AP to choose a finished checkpoint before held-out testing. Keep v1 in shadow mode.
 
 From the repository root on branch `main`, use Python 3.10+ and an authenticated Kaggle CLI. The command below uses the original private notebook output if your account can read it.
 
@@ -197,16 +197,18 @@ Check the ONNX metadata, both evaluation JSON files and output hashes before com
 
 Use validation data to compare checkpoints and calibrate thresholds before any additional test evaluation. The validation notebook exports ONNX with parity checks, verifies both attached weight hashes, evaluates all 5,680 validation images and saves `validation_thresholds.json`. It runs on Kaggle CPU and leaves deployment settings unchanged.
 
-Abdullah's completed checkpoint is available in its private continuation notebook. Its hashes are recorded in [the final training manifest](evidence/v2-final/abdullah790/SHA256SUMS). With that account authenticated, prepare its validation notebook from the repository root.
+The second run's completed checkpoint is stored in its private continuation notebook, and its hashes are recorded in [the final training manifest](evidence/v2-final/second-run/SHA256SUMS). With the owning Kaggle account authenticated, prepare its validation notebook from the repository root.
 
 ```bash
 python3 ml-service/yolox/resume_v2.py --owner abdullah790 \
-  --out /tmp/ct-abdullah-validation --epoch 40 --validation-only \
+  --out /tmp/ct-validation --epoch 40 --validation-only \
   --source abdullah790/civictrust-yolox-s-v2-from-20 \
   --sha 874ed0eb0167db1f40e07726c193a11793a0ff9bdd106a631bb082d6871dd310 \
   --best-sha 7f646dfabfb46cfdf1a5fcbdda2bc66bb6ef94aeb03b002beb96d3723fc65b66
-kaggle kernels push -p /tmp/ct-abdullah-validation --timeout 21600
+kaggle kernels push -p /tmp/ct-validation --timeout 21600
 kaggle kernels status abdullah790/civictrust-yolox-s-v2-validation
 ```
 
-Compare validation mAP@0.5 with the verified swarlok ONNX baseline of 59.02%. Compare pothole AP and the precision/recall tradeoff as well. Extra GPU training is justified only if the validation results or learning curve identify a useful next experiment. A better training log score alone does not establish better ONNX performance. Never tune repair safety thresholds using the held-out test sweep.
+Compare validation mAP@0.5 with the verified reference-run ONNX baseline of 59.02%. Compare pothole AP and the precision/recall tradeoff as well. Extra GPU training is justified only if the validation results or learning curve identify a useful next experiment. A better training log score alone does not establish better ONNX performance. Never tune repair safety thresholds using the held-out test sweep.
+
+Second-run validation completed on 15 December 2026. Its validation mAP@0.5 was 58.98%, against 59.02% for the reference run. ONNX parity passed and all 5,680 validation images were evaluated. See the [comparison, thresholds and verified evidence](evidence/v2-second-run-validation/README.md). The reference run remains the preferred candidate.

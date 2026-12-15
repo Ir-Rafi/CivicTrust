@@ -11,13 +11,18 @@ export function ExpandableWorkflow({ lang, children }: { lang: Lang; children: R
   const src = `/diagrams/civictrust-repair-workflow-${lang}.svg`;
   const diagram = (
     <div className="workflow-artwork" tabIndex={0} role="region" aria-label={en ? "Workflow diagram" : "কাজের ধাপের চিত্র"}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- display the original vector artwork */}
-      <img
-        src={src}
-        width={1534}
-        height={435}
-        alt={en ? "Six steps from reporting to publishing a verified repair" : "রিপোর্ট থেকে যাচাই করা মেরামতের তথ্য প্রকাশ পর্যন্ত ছয়টি ধাপ"}
-      />
+      {/* Light and dark artwork; globals.css shows the one matching the site theme. */}
+      {["", "-dark"].map((theme) => (
+        // eslint-disable-next-line @next/next/no-img-element -- display the original vector artwork
+        <img
+          key={theme}
+          className={theme ? "diagram-dark" : "diagram-light"}
+          src={`/diagrams/civictrust-repair-workflow-${lang}${theme}.svg`}
+          width={1534}
+          height={435}
+          alt={en ? "Six steps from reporting to publishing a verified repair" : "রিপোর্ট থেকে যাচাই করা মেরামতের তথ্য প্রকাশ পর্যন্ত ছয়টি ধাপ"}
+        />
+      ))}
     </div>
   );
 

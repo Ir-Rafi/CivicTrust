@@ -335,7 +335,7 @@ select * from contractor_scorecards();
 | Approve / reject / officer rule for repairs | `src/lib/repair-verdict.ts` (+ tests) |
 | Severity score and deadline bands | `src/lib/severity.ts` (+ tests) |
 | Public tracker and update log | `src/lib/public-log.ts`, `src/lib/public-log-rules.ts` (+ tests) |
-| AI calls and prompt | `src/lib/ai/` (Gemini vision, Groq primary text, GLM fallback) |
+| AI calls and prompt | `src/lib/ai/` (Gemini vision; OpenAI primary text with Groq and GLM fallbacks) |
 | Distances and GPS quality (15 m, 25 m, 500 m) | `src/lib/geo.ts` (+ tests) |
 | Report form and location map | `src/components/citizen/report-form.tsx`, `location-map.tsx` |
 | Schema, security, payment gate, audit chain | `supabase/migrations/` |
@@ -376,8 +376,9 @@ delete from issues where id = <ID>;   -- also removes its reports, work orders, 
    inside Vercel's 60 s limit.
    **Place names** come from OpenStreetMap's public Nominatim service (1 request per second), which
    suits the pilot; a city-wide rollout adds its own geocoder.
-5. **Text providers:** Groq has answered every recorded explanation; GLM (`glm-4.7-flash`) is the
-   automatic backup, and where `OLLAMA_BASE_URL` is set a local model (`qwen2.5:3b`) is tried last.
+5. **Text providers:** OpenAI (`gpt-6-luna`) answers first where `OPENAI_API_KEY` is set; Groq, then GLM
+   (`glm-4.7-flash`), are the automatic backups, and where `OLLAMA_BASE_URL` is set a local model
+   (`qwen2.5:3b`) is tried last. `/impact` shows which provider answered the recorded explanations.
    A Bangla line containing letters from another script is filtered out, so only clean Bangla is shown.
 6. **KPI history:** timing and AI-provider data are recorded from 19 Oct, and duplicate-comparison
    counts on merges from 21 Oct.

@@ -135,13 +135,13 @@ The score is computed in code; text models explain its inputs. AI calls have tim
 
 ## Architecture
 
-[![CivicTrust workflow from citizen report to verified repair and publication](Docs/Diagrams/civictrust-repair-workflow-en.svg)](Docs/Diagrams/civictrust-repair-workflow-en.svg)
+<a href="Docs/Diagrams/civictrust-repair-workflow-en.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Diagrams/civictrust-repair-workflow-en-dark.svg"><img src="Docs/Diagrams/civictrust-repair-workflow-en.svg" alt="CivicTrust workflow from citizen report to verified repair and publication"></picture></a>
 
 Open the image for the full-size diagram. See the [Bangla diagram](Docs/Diagrams/civictrust-repair-workflow-bn.svg) or the [architecture guide](ARCHITECTURE.md) for the workflow and system details.
 
 ### System data flow
 
-[![Browser requests and reference data enter the Next.js server, which calls AI services, reads and writes Supabase data, and serves public views and authenticated APIs](Docs/Diagrams/civictrust-data-flow.svg)](Docs/Diagrams/civictrust-data-flow.svg)
+<a href="Docs/Diagrams/civictrust-data-flow.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Diagrams/civictrust-data-flow-dark.svg"><img src="Docs/Diagrams/civictrust-data-flow.svg" alt="Browser requests and reference data enter the Next.js server, which calls AI services, reads and writes Supabase data, and serves public views and authenticated APIs"></picture></a>
 
 The server owns workflow decisions and database writes. The officer page loads the authorized pilot queue in pages, then filters the table and map in the browser; each filter selection avoids a new database request. Opening issue details uses server data, and successful workflow actions refresh the queue.
 

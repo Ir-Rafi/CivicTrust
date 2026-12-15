@@ -1,0 +1,31 @@
+{
+  "model_version": "yolox-s-rdd2022-v2",
+  "architecture": "YOLOX-S (Apache-2.0)",
+  "dataset": "RDD2022 (licence to be confirmed from the official release before sharing weights; outside Bangladesh; Dhaka sample strictly held out)",
+  "mapping_version": "rdd2022_v1",
+  "classes": [
+    "road_crack",
+    "pothole"
+  ],
+  "input_size": [
+    640,
+    640
+  ],
+  "decode_in_inference": true,
+  "preprocessing": {
+    "color": "BGR",
+    "letterbox_pad": 114.0,
+    "scale_0_255": true
+  },
+  "conf_threshold": 0.2,
+  "nms_threshold": 0.45,
+  "onnx_sha256": "ef3eb26b45269e6b041130f470d2f21581f1c1a4626c0be23df456f6a04a7d5b",
+  "checkpoint_sha256": "7f646dfabfb46cfdf1a5fcbdda2bc66bb6ef94aeb03b002beb96d3723fc65b66",
+  "export_parity_max_abs_diff": 0.0027771,
+  "parity": {
+    "samples": 3,
+    "max_box_error_px": 0.002777099609375,
+    "max_score_error": 4.678964614868164e-06
+  },
+  "exported_at": "2026-12-14T14:42:29.800497+00:00"
+}

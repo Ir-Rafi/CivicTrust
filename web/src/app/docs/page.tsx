@@ -515,7 +515,7 @@ function Apis({ tr }: { tr: Tr }) {
   return (
     <>
       <p>
-        <strong>{tr("Used", "ব্যবহৃত")}</strong>: Google Gemini, Groq, Zhipu GLM, OpenStreetMap Overpass, OpenStreetMap Nominatim, Supabase,{" "}
+        <strong>{tr("Used", "ব্যবহৃত")}</strong>: Google Gemini, OpenAI, Groq, Zhipu GLM, OpenStreetMap Overpass, OpenStreetMap Nominatim, Supabase,{" "}
         {tr("and optionally a local Ollama model.", "আর ঐচ্ছিকভাবে একটি লোকাল Ollama মডেল।")}
       </p>
       <p>

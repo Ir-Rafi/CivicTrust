@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import json
 import os
 import time
 from pathlib import Path
@@ -35,8 +36,19 @@ FACE_MODEL_PATH = Path(os.getenv("FACE_MODEL_PATH", str(BASE_DIR / "models" / "f
 PLATE_MODEL_PATH = Path(
     os.getenv("PLATE_MODEL_PATH", str(BASE_DIR / "models" / "yolo-v9-t-640-license-plates-end2end.onnx"))
 )
+# YOLOX-S v2 (58.40% test mAP@0.5) when its verified export is present, else YOLOX-Nano v1 (41.99%).
+ROAD_DAMAGE_MODEL_CANDIDATES = ("yolox_s_rdd2022.onnx", "yolox_nano_rdd2022.onnx")
+
+
+def _default_road_damage_model(models_dir: Path) -> Path:
+    for name in ROAD_DAMAGE_MODEL_CANDIDATES:
+        if (models_dir / name).is_file():
+            return models_dir / name
+    return models_dir / ROAD_DAMAGE_MODEL_CANDIDATES[-1]
+
+
 ROAD_DAMAGE_MODEL_PATH = Path(
-    os.getenv("ROAD_DAMAGE_MODEL_PATH", str(BASE_DIR / "models" / "yolox_nano_rdd2022.onnx"))
+    os.getenv("ROAD_DAMAGE_MODEL_PATH", "").strip() or str(_default_road_damage_model(BASE_DIR / "models"))
 )
 FACE_SCORE_THRESHOLD = float(os.getenv("FACE_SCORE_THRESHOLD", "0.45"))
 PLATE_SCORE_THRESHOLD = float(os.getenv("PLATE_SCORE_THRESHOLD", "0.35"))
@@ -115,14 +127,38 @@ def _get_plate_detector() -> ObjectDetector | None:
     return _plate_detector
 
 
+_road_damage_load_error: str | None = None
+
+
+def _check_road_damage_export(model_path: Path) -> None:
+    """The .meta.json settings (input size, thresholds) belong to one verified export: refuse other weights."""
+    meta_path = model_path.with_suffix(".meta.json")
+    if not meta_path.is_file():
+        return
+    expected = str(json.loads(meta_path.read_text(encoding="utf-8")).get("onnx_sha256", "")).strip().lower()
+    if not expected:
+        return
+    h = hashlib.sha256()
+    with model_path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    if h.hexdigest() != expected:
+        raise ValueError(f"{model_path.name} does not match the SHA-256 in its .meta.json")
+
+
 def _get_road_damage_detector() -> YoloxRoadDamageDetector | None:
-    global _road_damage_detector
-    if _road_damage_detector is None and ROAD_DAMAGE_MODEL_PATH.is_file():
-        _road_damage_detector = YoloxRoadDamageDetector(
-            ROAD_DAMAGE_MODEL_PATH,
-            conf_threshold=ROAD_DAMAGE_CONF_THRESHOLD,
-            nms_threshold=ROAD_DAMAGE_NMS_THRESHOLD,
-        )
+    global _road_damage_detector, _road_damage_load_error
+    if _road_damage_detector is None and _road_damage_load_error is None and ROAD_DAMAGE_MODEL_PATH.is_file():
+        try:
+            _check_road_damage_export(ROAD_DAMAGE_MODEL_PATH)
+            _road_damage_detector = YoloxRoadDamageDetector(
+                ROAD_DAMAGE_MODEL_PATH,
+                conf_threshold=ROAD_DAMAGE_CONF_THRESHOLD,
+                nms_threshold=ROAD_DAMAGE_NMS_THRESHOLD,
+            )
+        except ValueError as exc:  # weights that do not match their verified .meta.json stay unloaded
+            _road_damage_load_error = str(exc)
+            print(f"road-damage model not loaded: {exc}")
     return _road_damage_detector
 
 
@@ -293,6 +329,7 @@ def health():
         "road_damage_model_loaded": rd is not None,
         "road_damage_model_version": rd.model_version if rd is not None else None,
         "road_damage_model_sha": rd.model_sha if rd is not None else None,
+        "road_damage_model_error": _road_damage_load_error,
     }
 
 
@@ -326,7 +363,7 @@ def road_damage_detect(req: InferenceRequest):
             model_sha=None,
             duration_ms=int((time.perf_counter() - started) * 1000),
             detections=[],
-            error="yolox_nano_rdd2022.onnx_not_loaded",
+            error=f"{ROAD_DAMAGE_MODEL_PATH.name}_not_loaded",
         )
 
     try:

@@ -86,17 +86,17 @@ async function DataPage() {
                 {en ? "receives photos, called with storage disabled." : "ছবি পায়, স্টোরেজ বন্ধ রেখে ব্যবহার।"}
               </li>
               <li>
-                <strong>Groq</strong> ({en ? "GLM as fallback" : "বিকল্প GLM"}) —{" "}
-                {en ? "receives text facts only (score components, place names), never photos." : "শুধু টেক্সট তথ্য পায় (স্কোরের উপাদান, স্থানের নাম), কখনো ছবি নয়।"}{" "}
+                <strong>OpenAI</strong> ({en ? "Groq and GLM as fallbacks" : "বিকল্প Groq ও GLM"}) —{" "}
+                {en ? "receive text facts only (score components, place names), never photos." : "শুধু টেক্সট তথ্য পায় (স্কোরের উপাদান, স্থানের নাম), কখনো ছবি নয়।"}{" "}
                 {en
-                  ? "Groq also receives the officer's question and filtered results from the assistant's read-only tools."
-                  : "Groq কর্মকর্তার প্রশ্ন এবং সহকারীর শুধু-পড়ার টুলের ফিল্টার করা ফলও পায়।"}
+                  ? "They also receive the officer's question and filtered results from the assistant's read-only tools. OpenAI is called with response storage disabled."
+                  : "কর্মকর্তার প্রশ্ন এবং সহকারীর শুধু-পড়ার টুলের ফিল্টার করা ফলও এরা পায়। OpenAI-তে উত্তর সংরক্ষণ বন্ধ রাখা হয়।"}
               </li>
               <li>
                 <strong>{en ? "Privacy service" : "গোপনীয়তা সেবা"}</strong> —{" "}
                 {en
-                  ? "When configured, the inference service receives images to blur faces and number plates before an officer reviews them for publication."
-                  : "সেবা সেট করা থাকলে ছবি প্রকাশের জন্য কর্মকর্তার পর্যালোচনার আগে মুখ ও নম্বর প্লেট ঝাপসা করতে ইনফারেন্স সেবায় ছবি পাঠানো হয়।"}
+                  ? "When configured, the inference service receives images to blur faces and number plates before an officer reviews them for publication, and to detect road damage. It keeps no copies and cannot write to the database."
+                  : "সেবা সেট করা থাকলে ছবি প্রকাশের জন্য কর্মকর্তার পর্যালোচনার আগে মুখ ও নম্বর প্লেট ঝাপসা করতে এবং রাস্তার ক্ষতি শনাক্ত করতে ইনফারেন্স সেবায় ছবি পাঠানো হয়। সেবাটি কোনো কপি রাখে না এবং ডেটাবেসে লিখতে পারে না।"}
               </li>
               <li>
                 <strong>{en ? "Local model (Ollama, optional)" : "লোকাল মডেল (Ollama, ঐচ্ছিক)"}</strong> —{" "}

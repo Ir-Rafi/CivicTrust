@@ -1,8 +1,8 @@
 IMPORTANT:
 
-1. push some dummy data for the pitch to show the workflow i.e. some done works, contractors with their working score sot that ward officer + agent can assign them based on their points (JAHIDUL)
-2. modify the main doc according to the minutes (RAFI/JAHID)
-3. form update is a must (task for ABDULLAH)
+1. push some dummy data for the pitch to show the workflow i.e. some done works, contractors with their working score sot that ward officer + agent can assign them based on their points (Backend / Data Engineer)
+2. modify the main doc according to the minutes (documentation owners)
+3. form update is a must (Backend / Data Engineer)
 
 FUTURE-PLAN:
 

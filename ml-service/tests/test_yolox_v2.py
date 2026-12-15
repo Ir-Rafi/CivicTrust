@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import types
@@ -399,3 +400,41 @@ def test_validation_only_verifies_best_and_excludes_test(tmp_path, monkeypatch):
     assert not any("instances_test" in cell or "eval_rdd2022_test.json" in cell for cell in cells[5:])
     assert "validation_thresholds.json" in cells[7] and '"validated"' in cells[-1]
     assert "test_used_for_selection=False" in cells[7]
+
+
+def test_service_prefers_the_v2_export_and_falls_back_to_v1(tmp_path: Path) -> None:
+    from app.main import _default_road_damage_model
+
+    assert _default_road_damage_model(tmp_path).name == "yolox_nano_rdd2022.onnx"
+    (tmp_path / "yolox_nano_rdd2022.onnx").write_bytes(b"v1")
+    assert _default_road_damage_model(tmp_path).name == "yolox_nano_rdd2022.onnx"
+    (tmp_path / "yolox_s_rdd2022.onnx").write_bytes(b"v2")
+    assert _default_road_damage_model(tmp_path).name == "yolox_s_rdd2022.onnx"
+
+
+def test_detector_refuses_weights_that_do_not_match_their_meta(tmp_path: Path) -> None:
+    from app.main import _check_road_damage_export
+
+    model = tmp_path / "yolox_s_rdd2022.onnx"
+    model.write_bytes(b"not the verified export")
+    meta = model.with_suffix(".meta.json")
+    meta.write_text(json.dumps({"onnx_sha256": "f" * 64, "input_size": [640, 640]}))
+    with pytest.raises(ValueError, match="does not match"):
+        _check_road_damage_export(model)
+    meta.write_text(json.dumps({"onnx_sha256": hashlib.sha256(b"not the verified export").hexdigest()}))
+    _check_road_damage_export(model)
+
+
+def test_v2_release_meta_is_the_verified_640_export() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from package_vercel import RELEASES, release_meta
+
+    name, meta = release_meta("v2")
+    assert name == "yolox_s_rdd2022.onnx"
+    assert meta["model_version"] == "yolox-s-rdd2022-v2"
+    assert meta["input_size"] == [640, 640]
+    assert meta["conf_threshold"] <= 0.20  # the web app decides residual damage from 0.20
+    sums = (RELEASES["v2"][1].parents[1] / "SHA256SUMS").read_text()
+    assert f"{meta['onnx_sha256']}  models/yolox_s_rdd2022.onnx" in sums
+    meta_digest = hashlib.sha256(RELEASES["v2"][1].read_bytes()).hexdigest()
+    assert f"{meta_digest}  models/yolox_s_rdd2022.meta.json" in sums

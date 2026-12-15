@@ -7,3 +7,4 @@ models/yolox_nano_rdd2022.meta.json
 # Private checkpoints and exports
 *.pth
 *.onnx
+models/*.meta.json

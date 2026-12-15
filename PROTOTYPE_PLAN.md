@@ -9,7 +9,7 @@ Updated: 20 Nov 2026. **Preliminary closes 20 Nov 2026, 11:59 PM Bangladesh time
 
 | Area | State |
 |---|---|
-| Decisions | Next.js + Supabase · Gemini (vision, embeddings) + Groq (text, GLM fallback) · **no login** (role switcher) · pilot area Dhanmondi, Dhaka |
+| Decisions | Next.js + Supabase · Gemini (vision, embeddings) + OpenAI text (Groq and GLM fallbacks) · open public portal; Google sign-in for citizens; staff accounts with admin-assigned roles · pilot area Dhanmondi, Dhaka |
 | Core loop | **Built and verified end to end** on the live database: citizen report (GPS, map, manual pin, place names) → AI analysis → duplicate merge → explainable severity → Bangla/English reason → officer queue, map, area filter, corrections with history → work order with cited deadline and cost → repair verification (location, freshness, AI) → payment withheld until verified → citizen confirm/dispute → public tracker, update log, scorecards, per-area figures |
 | Safeguards | Hash-chained audit log that can't be edited or emptied; payment gate in the database; unsure AI results go to an officer; unmeasured repair locations never auto-approve; RLS on every table; photos never public |
 | Screens | All §6 screens, including `/architecture`, `/data`, `/security`, `/model-card`, `/audit`, `/impact` and `/docs`; Bangla/English; dark mode |
@@ -104,7 +104,7 @@ Rubric columns: A Innovation · B Technical · C Business · D Scale/Impact · E
 | **Payment tied to verification**: each work order records the agreed cost; payment counts as released only after AI-verified repair, withheld on rejection | ● | | ● | | ● | The challenge's "accountable public-spending"; demo shows "payment withheld" when AI rejects a fake repair |
 | **Contractor scorecards** from the accountability graph: repairs approved vs rejected by AI, on-time rate, disputes | ● | ● | ● | | ● | The challenge's "knowledge graphs" (minimal version for the preliminary) |
 | Bangla + English throughout (Bangla default) | | | | ● | | M6 |
-| Role switcher (Citizen / Officer / Contractor / NGO / Public) — **no login, by design** | | | | | | One-click access for judges |
+| Sign-in (Citizen: Google; Officer / Contractor / NGO / Admin: staff account) — public portal needs no account | | | | | | Replaced the original role switcher on 28 Nov |
 
 ### Safeguards (P0 — cheap, needed for the 16–20 band)
 | Feature | E | Notes |
@@ -123,7 +123,7 @@ Rubric columns: A Innovation · B Technical · C Business · D Scale/Impact · E
 |---|---|---|
 | Self-hosted YOLO detector + CLIP similarity (ONNX) replacing Gemini for M1/M3/M4 | B, E | Model-selection logic + **data sovereignty** (photos stay on city-controlled infra) |
 | **Agent pipeline** made explicit: Triage → Dedupe → Routing → Verifier agents with an orchestrator, traced per issue | A, B | "Agentic", "multi-agent" are named preferred capabilities |
-| "Ask CivicTrust" officer copilot (RAG over rules + live issue data, Bangla/English) | B | Implemented 19 Nov: Mastra agent on Groq with seven read-only tools on the officer page; answers cite issue IDs and policy sections and are logged |
+| "Ask CivicTrust" officer copilot (RAG over rules + live issue data, Bangla/English) | B | Implemented 19 Nov: Mastra agent (OpenAI `gpt-6-luna`, Groq fallback) with eight read-only tools on the officer page; answers cite issue IDs and policy sections and are logged |
 | Full accountability graph view: issue ↔ ward ↔ road ↔ contractor ↔ payment, repeat-failure and anomaly flags | A, B, C | Extends the preliminary's scorecards into the challenge's "knowledge graph" |
 | Planning insights: recurring hotspots, road segments repaired repeatedly (rebuild vs patch) | C, D | Secondary benefit for city planning. Hotspots implemented 28 Nov: PostGIS `report_hotspots()` (DBSCAN over report locations, 3+ reports within 100 m) with an officer hotspot list. Repeat-repair detection still open |
 | Citizen trust score (verified reports up, fake ones down) | B, E | Personalization + anti-fraud (mistake #5) |
@@ -248,8 +248,8 @@ Check: 3–5 members · ≥1 woman (bonus) · all AI tool usage documented · NR
 | Backend | Next.js route handlers / server actions; database reachable only from server code |
 | Data | Supabase (Singapore): Postgres + PostGIS + pgvector, Storage (private photo bucket) |
 | AI — vision + embeddings | **Gemini** `gemini-3.8-flash`: issue detection M1, duplicate check M3, repair verification M4, strict JSON; `gemini-embedding-001` (768-d) for policy RAG |
-| AI — text | **Groq** `openai/gpt-oss-120b` (primary), strict JSON: Bangla/English explanations, officer copilot. **GLM** `glm-4.7-flash` is the automatic fallback; an optional local **Ollama** model (`qwen2.5:3b`) is tried last where configured |
-| Access | No login. Role + language cookies; database closed to the browser by row-level security |
+| AI — text | **OpenAI** `gpt-6-luna` (primary where configured), strict JSON: Bangla/English explanations, officer copilot. **Groq** `openai/gpt-oss-120b` is the fallback (primary without an OpenAI key), then **GLM** `glm-4.7-flash`; an optional local **Ollama** model (`qwen2.5:3b`) is tried last where configured |
+| Access | Public portal needs no account. Citizens sign in with Google; staff roles and organisations come from `staff_accounts`, checked on every request. Database closed to the browser by row-level security |
 | Maps | Leaflet + OpenStreetMap |
 | Deploy | Vercel (`sin1`) + Supabase (public URL) |
 | Finals additions | ONNX service (YOLO, CLIP), agent orchestrator |
@@ -311,7 +311,7 @@ Pilot data: Dhanmondi area, Dhaka (bbox 23.735,90.365 → 23.760,90.390). OSM ro
 | Isn't this just another complaint app? | Complaint apps stop at reporting; we verify outcomes, tie payment to verified repairs, and publish them |
 | Why Transparent Government, not Smart Nation? | The core value is accountability for public works spending: no payment for unverified repairs, an audit trail nobody can edit, public scorecards. Planning insights are a secondary benefit. |
 | Who pays? | City corporations (per-ward SaaS); development programs needing verified outcomes |
-| There's no login — is it secure? | The demo uses one-click roles so judges can try it. The database is closed to the browser and every action is audit-logged. Production adds phone-OTP login (roadmap). |
+| Who can change data? | Only signed-in accounts. Citizens sign in with Google to report and confirm; staff roles come from accounts an admin manages, checked on every request. The database is closed to the browser and every action is audit-logged. Phone-OTP sign-in is on the roadmap. |
 | Privacy of people in photos? | Blur faces/plates, EXIF strip, area-level public view, retention policy |
 | Data sovereignty? | Today: photos go to Gemini with `store: false`, text facts to Groq; Nov: self-hosted vision models on city-controlled infra |
 | Why Gemini and Groq? | Gemini: strong vision with no training data needed; Groq: fast text; both replaceable by config |

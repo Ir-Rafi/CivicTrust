@@ -4,7 +4,7 @@ CivicTrust connects citizen reports, ward officer decisions, repair evidence and
 
 ## Issue-to-repair workflow
 
-[![Six steps from citizen report to public repair status, with branches for out-of-scope reports, duplicates and uncertain evidence](Docs/Diagrams/civictrust-repair-workflow-en.svg)](Docs/Diagrams/civictrust-repair-workflow-en.svg)
+<a href="Docs/Diagrams/civictrust-repair-workflow-en.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Diagrams/civictrust-repair-workflow-en-dark.svg"><img src="Docs/Diagrams/civictrust-repair-workflow-en.svg" alt="Six steps from citizen report to public repair status, with branches for out-of-scope reports, duplicates and uncertain evidence"></picture></a>
 
 [Full-size SVG](Docs/Diagrams/civictrust-repair-workflow-en.svg) · [English PNG](Docs/Diagrams/civictrust-architecture-en.png) · [Bangla SVG](Docs/Diagrams/civictrust-repair-workflow-bn.svg) · [Bangla PNG](Docs/Diagrams/civictrust-architecture-bn.png) · [Interactive workflow](https://civictrust-eight.vercel.app/architecture)
 
@@ -17,7 +17,7 @@ CivicTrust connects citizen reports, ward officer decisions, repair evidence and
 
 ## System data flow
 
-[![Browser requests and reference data enter the Next.js server, which calls AI services, reads and writes Supabase data, and serves public views and authenticated APIs](Docs/Diagrams/civictrust-data-flow.svg)](Docs/Diagrams/civictrust-data-flow.svg)
+<a href="Docs/Diagrams/civictrust-data-flow.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Diagrams/civictrust-data-flow-dark.svg"><img src="Docs/Diagrams/civictrust-data-flow.svg" alt="Browser requests and reference data enter the Next.js server, which calls AI services, reads and writes Supabase data, and serves public views and authenticated APIs"></picture></a>
 
 The server owns workflow decisions and database writes. The officer page loads the authorized pilot queue in pages, then filters the table and map in the browser; each filter selection avoids a new database request. Opening issue details uses server data, and successful workflow actions refresh the queue.
 

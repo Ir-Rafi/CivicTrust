@@ -1,0 +1,28 @@
+{
+  "dataset": "rdd2022-val",
+  "model_sha": "ef3eb26b4526",
+  "thresholds": {
+    "road_crack": {
+      "conf_threshold": 0.35,
+      "gt_count": 7288,
+      "pred_count": 5883,
+      "tp": 4160,
+      "fp": 1723,
+      "precision": 0.7071,
+      "recall": 0.5708,
+      "f1": 0.6317
+    },
+    "pothole": {
+      "conf_threshold": 0.45,
+      "gt_count": 987,
+      "pred_count": 759,
+      "tp": 495,
+      "fp": 264,
+      "precision": 0.6522,
+      "recall": 0.5015,
+      "f1": 0.567
+    }
+  },
+  "test_used_for_selection": false,
+  "deployment_changed": false
+}

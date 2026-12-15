@@ -1952,6 +1952,32 @@ body:has(.workflow-dialog[open]) {
     min-inline-size: 0;
   }
 }
+/* Diagrams ship a light and a dark file; show the one for the current theme. */
+img.diagram-dark {
+  display: none;
+}
+:root[data-theme="dark"] img.diagram-light {
+  display: none;
+}
+:root[data-theme="dark"] img.diagram-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) img.diagram-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) img.diagram-dark {
+    display: block;
+  }
+}
+@media print {
+  img.diagram-light {
+    display: block !important;
+  }
+  img.diagram-dark {
+    display: none !important;
+  }
+}
 
 .prose-doc ol.flow-steps,
 ol.flow-steps {
