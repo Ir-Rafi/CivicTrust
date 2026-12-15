@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri, Poppins } from "next/font/google";
 import { Suspense } from "react";
 import { AppFooter, AppHeader, AppHeaderFallback } from "@/components/app-header";
+import { VisitAnalytics } from "@/components/visit-analytics";
 import "./globals.css";
 
 // Pitch-deck typography: Hind Siliguri for Bangla and Poppins for Latin display + UI text.
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <AppFooter />
         </Suspense>
+        <VisitAnalytics />
       </body>
     </html>
   );

@@ -46,6 +46,11 @@ async function SecurityPage() {
                   : "MCP, Open311 ও সময়সীমা যাচাইয়ের জন্য আলাদা বেয়ারার টোকেন লাগে। ঐচ্ছিক লোকাল মডেলের গেটওয়েতেও টোকেন লাগে।"}
               </li>
               <li>{en ? "Session cookies are HTTP-only and use Secure in production. The app sends browser headers that block framing." : "সেশনের কুকি HTTP-only এবং প্রোডাকশনে Secure। ব্রাউজার হেডার অন্য সাইটের ফ্রেমে অ্যাপ দেখানো বন্ধ করে।"}</li>
+              <li>
+                {en
+                  ? "Page visits are counted with Vercel Web Analytics, without cookies. Only the page path is sent: search filters and other address details are removed first."
+                  : "পাতা কতবার দেখা হয়েছে তা Vercel Web Analytics দিয়ে গোনা হয়, কোনো কুকি ছাড়াই। শুধু পাতার ঠিকানা পাঠানো হয়; ফিল্টার ও ঠিকানার বাকি অংশ আগেই বাদ দেওয়া হয়।"}
+              </li>
             </ul>
           ),
         },

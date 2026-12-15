@@ -38,5 +38,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages and server actions only: not API routes (MCP, cron), static files or images.
-  matcher: ["/((?!api/|_next/static|_next/image|brand/|favicon.ico|icon.png|apple-icon.png).*)"],
+  matcher: ["/((?!api/|_vercel/|_next/static|_next/image|brand/|favicon.ico|icon.png|apple-icon.png).*)"],
 };
