@@ -13,3 +13,7 @@ db-backup-*/
 .vercel
 .env*
 /deploy-own-vercel.sh
+
+# Demo film project and rendered videos: kept local, never pushed
+CivicTrust-film/
+*.mp4
