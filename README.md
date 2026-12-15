@@ -83,7 +83,7 @@
 | [`PROTOTYPE_PLAN.md`](PROTOTYPE_PLAN.md) | Plan mapped to the judging rubric: status, video script, timeline, risks, judge Q&A |
 | [`Docs/FINALS_CHECKLIST.md`](Docs/FINALS_CHECKLIST.md) | Finals features and their status |
 | [`Docs/MEETING_DECISIONS_FINAL.md`](Docs/MEETING_DECISIONS_FINAL.md) | Team decisions for the finals: repair checks, contractor rating, accountability flags |
-| [`Docs/CivicTrust-UI-Design.pdf`](Docs/CivicTrust-UI-Design.pdf) | Interface design (15 pages, screens captured 11 December 2026): principles, colour, type, components and every screen in Bangla, English and dark mode |
+| [`Docs/CivicTrust-UI-Design.pdf`](Docs/CivicTrust-UI-Design.pdf) | Interface design (15 pages, screens captured 15 December 2026): principles, colour, type, components, phased work and every role's screens in Bangla, English and dark mode |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Issue-to-repair workflow, system components and integration boundaries |
 | [`web/README.md`](web/README.md) | Developer setup and code layout |
 | [`Docs/KPI_SUMMARY.md`](Docs/KPI_SUMMARY.md) | Expected outcomes, KPIs and how they are measured |
