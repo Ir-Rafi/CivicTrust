@@ -127,6 +127,7 @@ const en = {
       get_impact_summary: "KPIs",
       verify_audit_chain: "audit log check",
       list_overdue_repairs: "overdue repairs",
+      get_accountability_graph: "accountability graph",
     },
   },
   nav: {
@@ -801,6 +802,7 @@ const bn: Dict = {
       get_impact_summary: "KPI",
       verify_audit_chain: "অডিট লগ যাচাই",
       list_overdue_repairs: "সময়সীমা পেরোনো মেরামত",
+      get_accountability_graph: "কাজের জবাবদিহির চিত্র",
     },
   },
   nav: {

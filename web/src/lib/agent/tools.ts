@@ -14,7 +14,7 @@ import { hoursLate } from "@/lib/overdue";
 // overdue repairs and the accountability graph (Graph RAG). None of them can change anything.
 
 const descriptions: Record<ToolName, string> = {
-  list_issues: "List pilot issues ranked by severity, with optional area, status, type and minimum severity filters. Returns IDs, type, status, severity, road and area names.",
+  list_issues: "List pilot issues ranked by severity, with optional area, status, type and minimum severity filters. Area Dhanmondi means the whole pilot area: every issue returned for it is in Dhanmondi, although its area name is a smaller neighbourhood. Several issues can share the highest severity: for the most serious issue, keep limit at 10 or more and name every issue tied at the top. Returns IDs, type, status, severity, road and area names.",
   get_issue_timeline: "Public events for one issue (reported, assigned, fixed, overdue, disputed, confirmed) with event IDs and dates.",
   search_repair_policy: "Search the team's pilot repair policy (not an official city regulation). Returns cited policy sections and the deadline hours for each severity band.",
   get_contractor_scorecards: "Contractor counts: assigned, approved, rejected, disputed, on time, and on-time rate. Null rate means no eligible sample.",
@@ -139,8 +139,8 @@ const getAccountabilityGraph = createTool({
   description:
     "Accountability graph (Graph RAG): how areas, issues, work orders with payment status, and contractors/NGOs connect, with review flags " +
     "(repeat_failure: reported again near an approved repair within 90 days; high_rejection; paid_then_disputed; often_late). " +
-    "Filters: issue_id, work_order_id, contractor_or_ngo (part of the name), area (a neighbourhood such as Lalmatia, in English or Bangla), road, or flagged_only. " +
-    "Leave every filter empty for the whole graph, e.g. for questions about the whole pilot area (Dhanmondi) or all contractors. " +
+    "Filters: issue_id, work_order_id, contractor_or_ngo (part of the name), area (a neighbourhood such as Lalmatia, in English or Bangla; Dhanmondi means the whole pilot area), road, or flagged_only. " +
+    "Leave every filter empty for the whole graph, e.g. for questions about all contractors. " +
     "Use it for questions about who did which jobs, where, whether they were paid, repeat failures and flags. Flags prompt a review; they are not accusations.",
   inputSchema: graphInput,
   outputSchema: graphOutput,

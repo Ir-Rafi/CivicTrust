@@ -119,3 +119,12 @@ test("the node limit truncates and says so", () => {
   assert.equal(g.truncated, true);
   assert.ok(g.areas.length + g.issues.length + g.work_orders.length + g.assignees.length <= 3);
 });
+
+test("Dhanmondi finds the work inside the pilot bounds, under its smaller areas, and nothing outside", () => {
+  const outside = { ...issue(5, "Nimsar", null), lat: 23.48, lng: 91.12 };
+  const wider = { issues: [...data.issues, outside], orders: [...data.orders, order(14, 5, "contractor:3", "Outside Works")] };
+  for (const area of ["Dhanmondi", "ধানমন্ডি"]) {
+    const g = accountabilitySubgraph(wider, [], { area });
+    assert.deepEqual(ids(g), { issues: [1, 2, 4], orders: [10, 11, 12], assignees: ["Rahim Builders", "Delta Works"], areas: ["Kalabagan", "Lalmatia"] });
+  }
+});

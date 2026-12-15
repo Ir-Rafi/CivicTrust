@@ -178,7 +178,7 @@ The chain status returns the total number of records and the first broken record
 - Stateless JSON responses only: `GET`, `DELETE` and `OPTIONS` return 405. Bodies over 16 KB are rejected; each server process allows 60 requests per minute and 4 at once.
 - Tools: `list_issues`, `get_issue_timeline`, `search_repair_policy`, `get_contractor_scorecards`, `get_impact_summary`, `verify_audit_chain`. Inputs and outputs are Zod schemas in `src/lib/mcp/contracts.ts`; the output schemas strip every unlisted field, so no coordinates, photos, names, comments, costs or AI internals are returned.
 - Adapters in `src/lib/mcp/services.ts` reuse `listOfficerQueue` (with `minSeverity` and `excludeRejected`), `listPublicIssues`, `listIssueHistory` filtered through `publicEvent`, `searchPilotPolicy` (`src/lib/policy.ts`, shared with work-order deadline citations), `listContractorScorecards`, `computeKpis` and `verifyAuditChain`. No tool writes to the database or the audit log.
-- `list_issues` matches `area` as a whole name, ignoring case (`lalmatia` finds `Lalmatia`).
+- `list_issues` matches `area` as a whole name, ignoring case (`lalmatia` finds `Lalmatia`). `Dhanmondi` (English or Bangla) means the whole pilot area: every issue inside `PILOT_BOUNDS`, whatever smaller area it is recorded under.
 - Tool errors return an `isError` result. An unknown or non-public issue ID gets a specific "not found" message; any other failure gets a generic message, so raw database or provider errors are never sent to the client.
 
 Setup, client configuration and verification: [`../Docs/MCP_GUIDE.md`](../Docs/MCP_GUIDE.md).

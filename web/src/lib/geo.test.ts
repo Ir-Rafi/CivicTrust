@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DUPLICATE_RADIUS_M, REPAIR_MAX_DISTANCE_M, googleMapsUrl, gpsQuality, insidePilot, PILOT_BOUNDS, PILOT_CENTER } from "./geo";
+import { DUPLICATE_RADIUS_M, REPAIR_MAX_DISTANCE_M, googleMapsUrl, gpsQuality, insidePilot, isPilotAreaName, PILOT_BOUNDS, PILOT_CENTER } from "./geo";
 
 test("GPS quality bands follow the repair tolerance and duplicate radius", () => {
   assert.equal(gpsQuality(5), "good");
@@ -20,4 +20,13 @@ test("pilot area check", () => {
   assert.equal(insidePilot(PILOT_BOUNDS.south, PILOT_BOUNDS.west), true);
   assert.equal(insidePilot(23.48, 91.12), false); // Cumilla
   assert.equal(insidePilot(PILOT_BOUNDS.north + 0.001, PILOT_CENTER[1]), false);
+});
+
+test("Dhanmondi means the whole pilot area; smaller or other areas do not", () => {
+  for (const name of ["Dhanmondi", " dhanmondi ", "Dhanmondi, Dhaka", "Dhanmondi area", "Dhanmondi Residential Area", "Dhanmondi R/A", "ধানমন্ডি", "ধানমণ্ডি", "ধানমন্ডিতে", "ধানমন্ডি এলাকা", "ধানমন্ডি, ঢাকা"]) {
+    assert.equal(isPilotAreaName(name), true, name);
+  }
+  for (const name of ["", "Lalmatia", "West Dhanmondi", "Dhanmondi 27", "Dhaka", "লালমাটিয়া", "ঢাকা"]) {
+    assert.equal(isPilotAreaName(name), false, name);
+  }
 });

@@ -54,3 +54,14 @@ export const PILOT_CENTER: [number, number] = [
 export function insidePilot(lat: number, lng: number): boolean {
   return lat >= PILOT_BOUNDS.south && lat <= PILOT_BOUNDS.north && lng >= PILOT_BOUNDS.west && lng <= PILOT_BOUNDS.east;
 }
+
+// "Dhanmondi" names the whole pilot area; issues carry the smaller OpenStreetMap areas inside it
+// (Lalmatia, Jigatola, …), so an area search for it has to use the pilot bounds instead.
+const PILOT_NAME_EN = /^(?:the )?dhanm[oa]ndi(?: r\/a| (?:residential|pilot)(?: area)?| area)?(?:,? dhaka)?$/i;
+const PILOT_NAME_BN = /^ধানম[নণ]্ডি(?:তে|র)?(?: (?:আবাসিক|পাইলট))?(?: এলাকা)?(?:,? ঢাকা)?$/;
+
+/** True when an area name means the whole pilot area, in English or Bangla. */
+export function isPilotAreaName(name: string): boolean {
+  const text = name.normalize("NFC").trim().replace(/\s+/g, " ");
+  return PILOT_NAME_EN.test(text) || PILOT_NAME_BN.test(text);
+}

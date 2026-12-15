@@ -9,7 +9,7 @@ const status = z.enum(["reported", "verified", "assigned", "in_progress", "fixed
 
 export const inputs = {
   list_issues: z.object({
-    area: z.string().trim().min(1).max(100).optional().describe("English OpenStreetMap area name, e.g. Lalmatia (whole name, case-insensitive). Omit to include all pilot areas."),
+    area: z.string().trim().min(1).max(100).optional().describe("English OpenStreetMap area name, e.g. Lalmatia (whole name, case-insensitive). Dhanmondi means the whole pilot area, including Lalmatia, Jigatola and other areas inside it. Omit to include every issue."),
     status: status.optional(),
     issue_type: issueType.optional(),
     min_severity: z.number().int().min(1).max(10).optional(),

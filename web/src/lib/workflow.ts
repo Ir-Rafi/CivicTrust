@@ -15,7 +15,7 @@ import {
   type RoadDamageAgreement,
   type RoadDamageDetectionResult,
 } from "@/lib/road-damage-rules";
-import { MAX_PHOTO_AGE_MINUTES, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
+import { isPilotAreaName, MAX_PHOTO_AGE_MINUTES, PILOT_BOUNDS, REPAIR_MAX_DISTANCE_M } from "@/lib/geo";
 import { decideRepairVerdict, type RepairChecks } from "@/lib/repair-verdict";
 import { computeBayesianRating, type BayesianRatingResult } from "@/lib/rating-math";
 import { recordAiPreliminaryScore } from "@/lib/ratings";
@@ -76,8 +76,15 @@ export async function listOfficerQueue(filters: QueueFilters = {}): Promise<Offi
   if (filters.status) query = query.eq("status", filters.status);
   if (filters.issueType) query = query.eq("issue_type", filters.issueType);
   if (filters.wardId) query = query.eq("ward_id", filters.wardId);
+  if (filters.area && isPilotAreaName(filters.area)) {
+    query = query
+      .gte("location_lat", PILOT_BOUNDS.south)
+      .lte("location_lat", PILOT_BOUNDS.north)
+      .gte("location_lng", PILOT_BOUNDS.west)
+      .lte("location_lng", PILOT_BOUNDS.east);
+  }
   // ILIKE without wildcards is a case-insensitive exact match; escape the pattern characters.
-  if (filters.area) query = query.ilike("area_en", filters.area.replace(/[\\%_]/g, "\\$&"));
+  else if (filters.area) query = query.ilike("area_en", filters.area.replace(/[\\%_]/g, "\\$&"));
   if (filters.minSeverity !== undefined) query = query.gte("severity", filters.minSeverity);
   if (filters.excludeRejected) query = query.neq("status", "rejected");
   const { data, error } = await query;

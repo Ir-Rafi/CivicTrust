@@ -17,13 +17,14 @@
  * Privacy: no coordinates, costs, photos or citizen details leave this module.
  */
 import type { AccFlag, AccIssue, AccOrder, FlagKind } from "@/lib/accountability-rules";
+import { insidePilot, isPilotAreaName } from "@/lib/geo";
 
 export type SubgraphQuery = {
   issueId?: number;
   workOrderId?: number;
   /** Contractor or NGO name, matched as part of the name, ignoring case. */
   assignee?: string;
-  /** Area name in English or Bangla, matched as part of the name, ignoring case. */
+  /** Area name in English or Bangla, matched as part of the name, ignoring case. "Dhanmondi" is the whole pilot area. */
   area?: string;
   /** Road name, matched as part of the name, ignoring case. */
   road?: string;
@@ -91,7 +92,10 @@ export function accountabilitySubgraph(
   if (query.issueId !== undefined && issueById.has(query.issueId)) seeds.add(`issue:${query.issueId}`);
   if (query.workOrderId !== undefined && orderById.has(query.workOrderId)) seeds.add(`order:${query.workOrderId}`);
   if (query.assignee?.trim()) for (const o of orders) if (includes(o.assigneeName, query.assignee)) seeds.add(o.assigneeKey);
-  if (query.area?.trim()) {
+  if (query.area?.trim() && isPilotAreaName(query.area)) {
+    // The whole pilot area: start from its issues, so work outside the bounds is left out.
+    for (const i of data.issues) if (insidePilot(i.lat, i.lng) && adj.has(`issue:${i.id}`)) seeds.add(`issue:${i.id}`);
+  } else if (query.area?.trim()) {
     for (const i of data.issues) if (includes(i.areaEn, query.area) || includes(i.areaBn, query.area)) if (adj.has(`issue:${i.id}`)) seeds.add(`area:${areaOf(i) ?? "—"}`);
   }
   if (query.road?.trim()) for (const i of data.issues) if (includes(i.roadName, query.road) && adj.has(`issue:${i.id}`)) seeds.add(`issue:${i.id}`);
