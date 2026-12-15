@@ -1,7 +1,7 @@
 /**
  * End-to-end smoke test of the AI layer against the real database and APIs.
  *
- *   pnpm smoke:ai                       # explanation (Groq primary + GLM fallback)
+ *   pnpm smoke:ai                       # explanation from each fallback provider (Groq, GLM, optional Ollama)
  *   pnpm smoke:ai path/to/photo.jpg     # + Gemini photo analysis
  *
  * Runs with --conditions=react-server so the app's server-only modules load as-is.

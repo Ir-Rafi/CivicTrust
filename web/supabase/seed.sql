@@ -1,4 +1,4 @@
--- Demo accounts for the role switcher. Clearly fictional; no real companies or people.
+-- Sample organisations for a fresh database. Clearly fictional; no real companies or people.
 insert into public.contractors (name, company, phone) values
   ('Demo Contractor A', 'Demo Roadworks Ltd (fictional)', null),
   ('Demo Contractor B', 'Demo Drainage & Sanitation (fictional)', null);

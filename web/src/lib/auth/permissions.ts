@@ -19,7 +19,7 @@ export const STAFF_HOME: Record<StaffRole, string> = {
   admin: "/admin",
 };
 
-/** Staff roles that are also screens in the role switcher (admin has its own screen). */
+/** Staff roles with their own workspace screen (admin has a separate one). */
 type WorkRole = Exclude<StaffRole, "admin">;
 function isWorkRole(role: StaffRole): role is WorkRole {
   return role !== "admin";

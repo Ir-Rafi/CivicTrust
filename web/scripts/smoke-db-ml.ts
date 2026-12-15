@@ -58,7 +58,7 @@ async function main() {
     const health = await fetch(`${cfg.url}/health`, { signal: AbortSignal.timeout(20000) });
     assert.equal(health.status, 200);
     const loaded = await health.json();
-    assert.equal(loaded.road_damage_model_sha, "6553b869a5cb");
+    assert.equal(loaded.road_damage_model_sha, "f9947b1342f8");
     assert.ok(loaded.face_model_loaded && loaded.plate_model_loaded && loaded.road_damage_model_loaded);
     checks.models_loaded = true;
     const meta = await client.storage.getBucket(PHOTO_BUCKET);
@@ -142,8 +142,8 @@ async function main() {
       assert.equal(privacy.fields.privacy_detector_version, "yunet-2023mar+yolov9t-640-plate-v2");
       if (spec.plate) assert.ok(privacy.evaluation.counts.license_plate >= 1, "Plate regression");
       if (isRoadDamageIssueType(spec.type)) {
-        assert.equal(road.result.model_sha, "6553b869a5cb");
-        assert.equal(road.result.model_version, "yolox-nano-rdd2022-v1");
+        assert.equal(road.result.model_sha, "f9947b1342f8");
+        assert.equal(road.result.model_version, "yolox-s-rdd2022-v2");
       }
       if (spec.type === "road_crack") assert.ok(road.result.detections.some(b => b.class_name === "road_crack"));
       const record = {

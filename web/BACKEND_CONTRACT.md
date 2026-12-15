@@ -77,7 +77,7 @@ Import from `src/app/officer/actions.ts`:
 - `releaseWorkOrderPayment({ workOrderId })`
 - `askAssistant({ question })`: "Ask CivicTrust" answer (`answer`, `tools`, `ms`, `model`, `lang`) from a Mastra agent with read-only tools (`src/lib/agent`). `get_accountability_graph` (Graph RAG) retrieves the part of the accountability graph a question is about (`src/lib/accountability-subgraph.ts`): seeds from an issue, work order, contractor/NGO, area, road or the flagged parts (none: the whole graph, at most 60 nodes), walked along area → issue → work order → contractor/NGO without turning back, plus repeat-failure relations and review flags. No coordinates, costs or citizen details. Questions are 3–500 characters; each answered question is written to the audit log as `assistant_question` with the tools used.
 
-The actor name in the audit log is set on the server from the demo persona; the browser does not send it.
+The actor name in the audit log is set on the server from the signed-in account; the browser does not send it.
 
 `correctIssue` recomputes the severity breakdown with the corrected photo class. An explicit `severity` is stored as `severity_components.officer_score` and shown as the issue's severity; later duplicate reports do not overwrite it.
 
