@@ -18,13 +18,17 @@ The preliminary round was submitted on 20 November 2026; its checklist and requi
 
 - [x] "Work started" update — crew "Start work" button on `/contractor` and `/ngo`, new step in the work-order stepper (crew and officer), issue moves to "In progress", public log shows "Repair work started", audit entry `work_started`
 
+- [x] Phased work: officer-defined phases with photo evidence, automatic cutoff of late jobs, partial settlement and handover of unfinished work. [Verification record](PHASE_WORKFLOW_VERIFICATION.md)
+
 ## Public
 
 - [x] Before/after gallery of checked repairs, with blurred photos — wired on `/public` (`listPublicRepairGallery` / `signedPublicDisplayUrl`, never exposes `photo_path`, PII, or exact GPS) with officer review/approval panel on `/officer` (`PrivacyReviewPanel`); approve a fixed issue's before/after pair in `/officer` to publish it
+- [x] Labelled, credited workflow examples in every public section, kept in a separate read-only dataset that never changes live issues, payments or impact figures
 
 ## Platform and AI
 
 - [x] Staff sign-in (email or Google) with per-account permissions
+- [x] OpenAI `gpt-6-luna` as the primary text model on Eight, with Groq and GLM fallbacks; the assistant also searches the accountability graph (Graph RAG)
 - [x] Admin screen for accounts and organisations
 - [x] Face and number-plate blurring on Eight. The [23-photo Dhaka review](DHAKA_BLUR_REVIEW.md) found two missed motorcycle plates. The updated service obscured both on retest. Officers review each display copy before publication.
 - [x] YOLOX-Nano v1 trained for 30 epochs, exported to ONNX and [evaluated on 5,716 held-out RDD2022 images](../ml-service/yolox/README.md#held-out-rdd2022-results). Test mAP@0.5 was 41.99%. Eight runs v1 in shadow mode on Vercel.

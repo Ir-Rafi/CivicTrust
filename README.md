@@ -1,8 +1,9 @@
 <div align="center">
 
-<img src="web/public/brand/civictrust-logo.png" alt="CivicTrust logo" width="180">
+<img src="web/public/brand/civictrust-mark.png" alt="" width="140">
 
-# CivicTrust
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/civictrust-wordmark-dark.svg"><img src="web/public/brand/civictrust-wordmark.svg" alt="CivicTrust" height="56"></picture></h1>
+
 ### *Report it. AI ranks it. The city fixes it. AI checks the fix.*
 
 **App and language**
@@ -77,12 +78,12 @@
 
 | Document | What's in it |
 |---|---|
-| [`CivicTrust.pdf`](CivicTrust.pdf) | Product brief, finals edition (9 pages): scope, team, workflow, AI components, architecture, safeguards, measured results, feature status, the detailed finals plan and the future plan. Live figures are on the demo's `/docs` and `/impact` pages |
+| [`CivicTrust.pdf`](CivicTrust.pdf) | Product brief, finals edition (9 pages, 26 November 2026; later changes are in this README): scope, team, workflow, AI components, architecture, safeguards, measured results, feature status, the detailed finals plan and the future plan. Live figures are on the demo's `/docs` and `/impact` pages |
 | [`Docs/CivicTrust_One_Page_Summary-1.pdf`](Docs/CivicTrust_One_Page_Summary-1.pdf) | One-page summary for the preliminary round: problem, users, how it works, impact |
 | [`PROTOTYPE_PLAN.md`](PROTOTYPE_PLAN.md) | Plan mapped to the judging rubric: status, video script, timeline, risks, judge Q&A |
 | [`Docs/FINALS_CHECKLIST.md`](Docs/FINALS_CHECKLIST.md) | Finals features and their status |
 | [`Docs/MEETING_DECISIONS_FINAL.md`](Docs/MEETING_DECISIONS_FINAL.md) | Team decisions for the finals: repair checks, contractor rating, accountability flags |
-| [`Docs/CivicTrust-UI-Design.pdf`](Docs/CivicTrust-UI-Design.pdf) | Interface design (15 pages): principles, colour, type, components and every screen in Bangla, English and dark mode |
+| [`Docs/CivicTrust-UI-Design.pdf`](Docs/CivicTrust-UI-Design.pdf) | Interface design (15 pages, screens captured 11 December 2026): principles, colour, type, components and every screen in Bangla, English and dark mode |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Issue-to-repair workflow, system components and integration boundaries |
 | [`web/README.md`](web/README.md) | Developer setup and code layout |
 | [`Docs/KPI_SUMMARY.md`](Docs/KPI_SUMMARY.md) | Expected outcomes, KPIs and how they are measured |
@@ -105,7 +106,7 @@ CivicTrust **verifies the outcome**. Automatic approval requires a fresh after-p
 |---|---|
 | Citizen | Sign in with Google, report with a camera photo (saved on the phone and sent later when offline), view a live AI assessment, track the fix, confirm or dispute it, rate the contractor |
 | Ward officer | Review the ranked queue and the hotspot map, correct AI results, assign work, review repairs, release eligible payment, check the accountability graph, ask the read-only assistant |
-| Contractor | Receive work orders, mark work started, upload proof of repair |
+| Contractor | Receive work orders, mark work started, send photo evidence for each phase, upload proof of repair |
 | NGO / volunteers | Offer to help with open issues; the officer decides by assigning the work |
 | Admin | Create and manage staff accounts and organisations |
 | Public | No account needed: issue progress, an activity log, area statistics, contractor scorecards, a before/after gallery of checked repairs and the audit log |
@@ -165,8 +166,8 @@ Road and facility data come from OpenStreetMap. Public figures use official ward
 |---|---|
 | Sign-in and admin | Google sign-in for citizens; staff sign-in (email and password, or Google) with per-account permissions; admin screen for staff accounts and organisations |
 | Citizen reporting | Photo submission, GPS or manual pin, live AI assessment, duplicate merging, severity breakdown, offline report queue, confirm or dispute, contractor rating |
-| Officer workflow | Queue and map with clustering and hotspot heatmap, local status/type/area filters, issue history, AI corrections, assignment, repair review, payment status, overdue flags, photo privacy review, accountability graph with repeat-failure flags and the "Ask CivicTrust" assistant |
-| Contractor and NGO | Assigned work, "work started" update, repair evidence, verification results and NGO offers to help |
+| Officer workflow | Queue and map with clustering and hotspot heatmap, phase plans with automatic cutoff, partial settlement and handover of unfinished work, local status/type/area filters, issue history, AI corrections, assignment, repair review, payment status, overdue flags, photo privacy review, accountability graph with repeat-failure flags and the "Ask CivicTrust" assistant |
+| Contractor and NGO | Assigned work, "work started" update, phased progress with officer-approved evidence, repair evidence, verification results and NGO offers to help |
 | Public transparency | Issue progress, activity log, area statistics, contractor scorecards with ratings and flags, before/after gallery of approved blurred photos and audit-chain verification |
 | Photo privacy | Face and number-plate blurring in the ML service; private originals, publishable blurred copies |
 | Interface | Bangla first, English, light and dark mode, phone-first layouts; see `Docs/CivicTrust-UI-Design.pdf` |
@@ -209,8 +210,6 @@ Database setup, data seeding and all scripts: [`web/README.md`](web/README.md).
 | UI/UX / Frontend Developer | Shadman Zaman Sajid ([Sajid-Z](https://github.com/Sajid-Z)) |
 | Backend / Data Engineer | Md. Jahidul Islam ([Jahidul183019](https://github.com/Jahidul183019)) & Md. Abdullah Bin Sorwar Chowdhury ([abdullahsorwar](https://github.com/abdullahsorwar)) |
 | Presentation / Communication Lead | Md. Irfan Iqbal ([Ir-Rafi](https://github.com/Ir-Rafi)) |
-
-Deployment (Vercel) is run by Md. Irfan Iqbal (repository owner).
 
 ## AI tools used
 

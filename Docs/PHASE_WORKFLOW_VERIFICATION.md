@@ -1,6 +1,6 @@
 # Phased-work verification — 13 December 2026
 
-Implemented on `backend-dev`, using the existing Next.js, Supabase and Gemini stack.
+Implemented on `backend-dev`, using the existing Next.js, Supabase and Gemini stack, and since merged into `main`.
 The app was tested as a local production build against the configured Supabase database.
 Application deployment and Git push were not performed.
 

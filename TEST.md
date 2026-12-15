@@ -241,7 +241,7 @@ Tick the scenarios off in your copy.
 
 - [ ] **G1 Sign-in.**
   - `/sign-in` on a laptop: the form sits beside the Road 16 photo. On a phone the photo is a strip
-    above the form, with no intro text. EN | বাং in the card switches the language.
+    above the form, with no intro text. The EN | বাং switch in the site header sets the language.
   - The eye button shows and hides the password. A wrong password → *Wrong email or password.*
   - A Google account that is not a staff account → *This account is not an active CivicTrust staff account.*
   - Each staff role lands on its own page (`/officer`, `/contractor`, `/ngo`, `/admin`).
@@ -266,6 +266,12 @@ Tick the scenarios off in your copy.
   and opt-in extensions. Verify that invalid filters return 400, missing credentials return 401,
   and write methods return 405. Public responses include only approved blurred photo links.
   [Open311 guide](Docs/OPEN311_GUIDE.md)
+- [ ] **G9 Phased work.** Officer assigns a contractor with a phase plan (each phase a date, a
+  cumulative target and a threshold). Contractor → send a fresh photo within 15 m for the next phase →
+  the officer approves or corrects the percentage with a reason. A phase not approved by its due date plus
+  threshold stops the job, which appears under **Unfinished**. The officer finalises completion, the
+  partial settlement is calculated, and the remaining work can be reassigned with a handover reason.
+  [Phase contract](web/BACKEND_CONTRACT.md#phased-work-and-unfinished-handovers)
 
 ## 5. Debugging
 
