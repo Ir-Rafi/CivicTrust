@@ -148,8 +148,8 @@ async function ModelCard() {
             {en ? ", with fallback " : ", বিকল্প "}
             <code>{m.textFallback}</code>
             {en
-              ? ". Adding an OpenAI key enables gpt-6-luna first, with reasoning disabled, a 300-token output cap and a four-second explanation timeout. Groq, GLM and optional Ollama remain available as fallbacks. Text providers receive only computed facts, never photos. These explanations do not make workflow decisions."
-              : "। কী সেট করা থাকলে OpenAI-এর gpt-6-luna আগে ব্যবহার হয়। তখন রিজনিং বন্ধ থাকে, উত্তর সর্বোচ্চ ৩০০ টোকেন এবং সময়সীমা চার সেকেন্ড। Groq ও GLM বিকল্প হিসেবে থাকে। এরা শুধু হিসাব করা তথ্য পায়, কখনো ছবি নয়। ব্যাখ্যা কোনো কাজের সিদ্ধান্ত বদলায় না।"}
+              ? ". Adding an OpenAI key enables gpt-6-sol first, with reasoning disabled, a 300-token output cap and a four-second explanation timeout. Groq, GLM and optional Ollama remain available as fallbacks. Text providers receive only computed facts, never photos. These explanations do not make workflow decisions."
+              : "। কী সেট করা থাকলে OpenAI-এর gpt-6-sol আগে ব্যবহার হয়। তখন রিজনিং বন্ধ থাকে, উত্তর সর্বোচ্চ ৩০০ টোকেন এবং সময়সীমা চার সেকেন্ড। Groq ও GLM বিকল্প হিসেবে থাকে। এরা শুধু হিসাব করা তথ্য পায়, কখনো ছবি নয়। ব্যাখ্যা কোনো কাজের সিদ্ধান্ত বদলায় না।"}
           </li>
           <li>
             {en

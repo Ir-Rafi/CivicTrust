@@ -28,7 +28,7 @@ The preliminary round was submitted on 20 November 2026; its checklist and requi
 ## Platform and AI
 
 - [x] Staff sign-in (email or Google) with per-account permissions
-- [x] OpenAI `gpt-6-luna` as the primary text model on Eight, with Groq and GLM fallbacks; the assistant also searches the accountability graph (Graph RAG)
+- [x] OpenAI `gpt-6-sol` as the primary text model on Eight, with Groq and GLM fallbacks; the assistant also searches the accountability graph (Graph RAG)
 - [x] Admin screen for accounts and organisations
 - [x] Face and number-plate blurring on Eight. The [23-photo Dhaka review](DHAKA_BLUR_REVIEW.md) found two missed motorcycle plates. The updated service obscured both on retest. Officers review each display copy before publication.
 - [x] YOLOX-Nano v1 trained for 30 epochs, exported to ONNX and [evaluated on 5,716 held-out RDD2022 images](../ml-service/yolox/README.md#held-out-rdd2022-results). Test mAP@0.5 was 41.99%. Eight ran v1 in shadow mode until v2 replaced it.

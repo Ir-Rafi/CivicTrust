@@ -1,6 +1,6 @@
 # Impact: expected outcomes and measurement
 
-The preliminary submission presents **expected outcomes with their KPIs**, as Section 9.2 of the
+CivicTrust presents **expected outcomes with their KPIs**, as Section 9.2 of the
 [participant guide](../AIBC_Participants_Guide_261015_143157.pdf) allows ("KPIs or expected
 outcomes"). Figures are reported only when the live system has measured them, with their sample
 size and date window. Field accuracy, time savings and financial savings will be measured in the city pilot.
@@ -34,17 +34,17 @@ completeness compares records that still exist with their audit entries.
 
 | Expected outcome | How CivicTrust delivers it | KPI | Current result |
 |---|---|---|---|
-| Faster triage | AI classification, explainable severity score and a ranked officer queue | Photo to ranked issue, median and p90 | **Early data:** median 11.1 s, p90 13.9 s (n=6) |
-| Less duplicate work | Nearby search (25 m) and visual comparison before merging repeat reports | Share of reports merged into an existing issue | **Early data:** 28.6% (2 of 7 reports) |
-| Fewer false repair closures | Location, freshness and before/after checks; unsure results go to an officer | AI-approved repairs later overturned | Awaiting the first AI-approved repair; in the 20 Nov run, 2 of 2 invalid repair photos were correctly rejected |
-| Accountable spending | Payment withheld until the repair is approved; enforced in the database | Payments released with an approved repair | Payment gate active: ৳50,000 held on 2 work orders until a repair is approved |
-| Traceable decisions | Every step written to a hash-chained, append-only audit log | Records with their audit entry | **Early data:** 100% (19 of 19 records); audit chain of 188 entries intact |
-| Resilient AI | Groq was primary at the time of this snapshot. Eight now tries OpenAI, then Groq and GLM | Gemini success, text fallback share and failed comparisons | **Early data:** photo analysis completed in 41 of 59 runs, and every other run ended safely with a clear retry message and nothing stored; explanations by Groq 4 of 4; duplicate comparisons 2 of 2 completed |
+| Faster triage | AI classification, explainable severity score and a ranked officer queue | Photo to ranked issue, median and p90 | **Measured:** median 11.6 s, p90 15.5 s (n=10) |
+| Less duplicate work | Nearby search (25 m) and visual comparison before merging repeat reports | Share of reports merged into an existing issue | **Early data:** 18.2% (2 of 11 reports) |
+| Fewer false repair closures | Location, freshness and before/after checks; unsure results go to an officer | AI-approved repairs later overturned | Awaiting the first AI-approved repair; all 4 repair photos checked so far were rejected |
+| Accountable spending | Payment withheld until the repair is approved; enforced in the database | Payments released with an approved repair | Payment gate active: ৳1,10,000 held on 4 work orders until a repair is approved |
+| Traceable decisions | Every step written to a hash-chained, append-only audit log | Records with their audit entry | **Measured:** 100% (32 of 32 records); audit chain of 406 entries intact |
+| Resilient AI | OpenAI answers first, then Groq and GLM; Gemini uses a key pool with backup models | Gemini success, text fallback share and failed comparisons | **Measured:** photo analysis completed in 60 of 78 runs, and failed runs stored nothing. **Early data:** explanations answered 8 of 8 times (OpenAI 2, Groq 6); duplicate comparisons 2 of 2 and repair checks 4 of 4 completed |
 | Visible progress for citizens | Public tracker, update log and per-area figures | Citizens who can find their issue's status (user study) | Planned for the city pilot (user study) |
 
 Figures come from `pnpm kpi` and the `/impact` page (which agree), for all records from 17 Oct to
-20 Nov 2026, 20:10 Bangladesh time: 5 issues, 7 reports, 2 work orders and 3 repair photos. Every
-record comes from desktop tests with sample photos at demo locations. Figures are labelled early
+15 Dec 2026: 9 issues, 11 reports, 5 work orders (1 cancelled) and 4 repair photos. Every
+record comes from the team's own tests, mostly at labelled demo locations. Figures are labelled early
 data until 10 or more records stand behind them. Any numerical target is labelled as a
 team-proposed target, separate from results.
 
@@ -118,7 +118,7 @@ freshness are assumed valid.
 
 > CivicTrust is designed to shorten triage, cut duplicate case handling, prevent payment for
 > unfinished repairs and make every decision traceable. Live figures for each of these are computed
-> from the system on the public `/impact` page, with sample sizes. The prototype was tested on a
-> desktop with sample photos at demo locations; field GPS, real repair quality and citizen impact
+> from the system on the public `/impact` page, with sample sizes. The prototype was tested by the
+> team, mostly at labelled demo locations; field GPS, real repair quality and citizen impact
 > will be measured in a pilot with the city. In the prototype, payment release records an
 > eligible status; bank transfer integration is part of the city rollout.

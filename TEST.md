@@ -382,7 +382,7 @@ delete from issues where id = <ID>;   -- also removes its reports, work orders, 
    inside Vercel's 60 s limit.
    **Place names** come from OpenStreetMap's public Nominatim service (1 request per second), which
    suits the pilot; a city-wide rollout adds its own geocoder.
-5. **Text providers:** OpenAI (`gpt-6-luna`) answers first where `OPENAI_API_KEY` is set; Groq, then GLM
+5. **Text providers:** OpenAI (`gpt-6-sol`) answers first where `OPENAI_API_KEY` is set; Groq, then GLM
    (`glm-4.7-flash`), are the automatic backups, and where `OLLAMA_BASE_URL` is set a local model
    (`qwen2.5:3b`) is tried last. `/impact` shows which provider answered the recorded explanations.
    A Bangla line containing letters from another script is filtered out, so only clean Bangla is shown.

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PUBLIC_EVENT_KINDS } from "@/lib/public-log-rules";
 
 const id = z.number().int().positive();
 const count = z.number().int().nonnegative();
@@ -34,7 +35,7 @@ export const outputs = {
   get_issue_timeline: z.object({
     issue_id: id,
     stage: z.enum(["reported", "assigned", "fixed", "confirmed", "disputed"]),
-    events: z.array(z.object({ id, at: z.string(), kind: z.enum(["reported", "assigned", "fixed", "not_accepted", "overdue", "disputed", "confirmed"]),
+    events: z.array(z.object({ id, at: z.string(), kind: z.enum(PUBLIC_EVENT_KINDS),
       verified_by: z.enum(["ai", "officer"]).nullable() })).max(50),
     has_more: z.boolean(),
   }),

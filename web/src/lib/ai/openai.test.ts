@@ -11,7 +11,7 @@ for (const scenario of ["configuration", "cap", "explanation", "malformed-explan
       encoding: "utf8", timeout: 20000,
       env: { ...process.env,
         OPENAI_API_KEY: scenario === "groq-only" ? "" : "dummy-openai-test-key-with-no-access",
-        OPENAI_TEXT_MODEL: "gpt-6-luna",
+        OPENAI_TEXT_MODEL: "gpt-6-sol",
         GROQ_API_KEY: scenario.startsWith("paid-only") ? "" : "dummy-groq-test-key-with-no-access", GROQ_API_KEYS: "", GROQ_TEXT_MODEL: "openai/gpt-oss-120b",
         SUPABASE_URL: "https://dummy.invalid", SUPABASE_SECRET_KEY: "dummy-supabase-key-with-no-access",
       },

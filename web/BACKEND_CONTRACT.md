@@ -218,7 +218,7 @@ The local migration has not been applied automatically by the application. Run t
 
 `submitReport` runs the AI steps inside a 50 s budget (the page allows 60 s): photo analysis up to 30 s, each duplicate comparison up to 12 s, explanation up to 10 s per provider. Gemini calls have no automatic retries. A failed or timed-out analysis returns `{ error: "ai_busy" }` (shown as "The AI is busy right now…") and is recorded as `report_failed`; a failed duplicate comparison files the report as a new issue; a failed explanation leaves the breakdown to explain the score.
 
-The `issue_assessed` and `report_merged` audit entries carry `timing` (total and per step, in ms), `explanation_provider` (`groq`, `glm` or `null`) and duplicate-check counts. `pnpm kpi` turns these into the §8 measurements; `pnpm eval:photos <folder>` measures accuracy on a labelled photo set.
+The `issue_assessed` and `report_merged` audit entries carry `timing` (total and per step, in ms), `explanation_provider` (`openai`, `groq`, `glm`, `ollama` or `null`) and duplicate-check counts. `pnpm kpi` turns these into the §8 measurements; `pnpm eval:photos <folder>` measures accuracy on a labelled photo set.
 
 `supabase/migrations/20261019120000_areas_and_ngo_offers.sql` adds `issues.area_en` / `area_bn`, the `area_stats()` function and the `ngo_offers` table (RLS on, server role only). `pnpm backfill:areas` fills the area for issues reported before it existed.
 

@@ -31,7 +31,7 @@ const groqSchema = z.object({
 
 const openaiSchema = z.object({
   OPENAI_API_KEY: z.string().trim().min(20),
-  OPENAI_TEXT_MODEL: z.string().trim().min(1).default("gpt-6-luna"),
+  OPENAI_TEXT_MODEL: z.string().trim().min(1).default("gpt-6-sol"),
 });
 
 const glmSchema = z.object({

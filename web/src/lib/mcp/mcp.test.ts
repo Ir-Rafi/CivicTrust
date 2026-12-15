@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { LATEST_PROTOCOL_VERSION } from "@modelcontextprotocol/sdk/types.js";
-import { inputs, McpToolError, type McpServices } from "./contracts";
+import { outputs, inputs, McpToolError, type McpServices } from "./contracts";
+import { PUBLIC_EVENT_KINDS } from "../public-log-rules";
 import { createMcpHandler } from "./http";
 
 const TOKEN = "test-only-token-not-a-real-secret-123456789";
@@ -129,4 +130,9 @@ test("authenticated requests are rate limited per process", async () => {
   const res = await handle(request(call("list_issues")));
   assert.equal(res.status, 429);
   assert.equal(res.headers.get("Retry-After"), "60");
+});
+
+test("the issue timeline accepts every public event, including a started repair", () => {
+  const events = PUBLIC_EVENT_KINDS.map((kind, i) => ({ id: i + 1, at: "2026-12-14T00:00:00Z", kind, verified_by: null }));
+  assert.deepEqual(outputs.get_issue_timeline.parse({ issue_id: 40, stage: "assigned", events, has_more: false }).events, events);
 });

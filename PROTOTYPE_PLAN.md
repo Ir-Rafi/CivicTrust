@@ -1,11 +1,11 @@
 # CivicTrust: judge-aligned plan
 
 Built from the official rules in `AIBC_Participants_Guide_261015_143157.pdf` (Sections 9, 11, 13, 14, 15, 20) and the product spec in `Docs/CivicTrust.pdf`.
-Updated: 20 Nov 2026. **Preliminary closes 20 Nov 2026, 11:59 PM Bangladesh time** (first set for 31 Oct).
+Updated: 15 Dec 2026. The preliminary round was submitted on 20 Nov 2026; the finals are on Congress Day, 26 Dec 2026.
 
 ---
 
-## Status at a glance (20 Nov)
+## Status at a glance (15 Dec)
 
 | Area | State |
 |---|---|
@@ -13,11 +13,11 @@ Updated: 20 Nov 2026. **Preliminary closes 20 Nov 2026, 11:59 PM Bangladesh time
 | Core loop | **Built and verified end to end** on the live database: citizen report (GPS, map, manual pin, place names) → AI analysis → duplicate merge → explainable severity → Bangla/English reason → officer queue, map, area filter, corrections with history → work order with cited deadline and cost → repair verification (location, freshness, AI) → payment withheld until verified → citizen confirm/dispute → public tracker, update log, scorecards, per-area figures |
 | Safeguards | Hash-chained audit log that can't be edited or emptied; payment gate in the database; unsure AI results go to an officer; unmeasured repair locations never auto-approve; RLS on every table; photos never public |
 | Screens | All §6 screens, including `/architecture`, `/data`, `/security`, `/model-card`, `/audit`, `/impact` and `/docs`; Bangla/English; dark mode |
-| Added since 21 Oct | Gemini and Groq key pools with four backup vision models; live `/docs`; read-only MCP server (`/api/mcp`, six tools); "Ask CivicTrust" officer assistant (Mastra agent, read-only tools); daily overdue-repair check (Vercel Cron, n8n workflow); optional local model (Ollama, `qwen2.5:3b`) reachable through a token-checked Cloudflare Tunnel; Google and staff sign-in (28 Nov); phased work with partial settlement and handover (13 Dec); OpenAI text with Groq fallback and Graph RAG in the assistant (13–14 Dec) |
+| Added since 21 Oct | Gemini and Groq key pools with four backup vision models; live `/docs`; read-only MCP server (`/api/mcp`, six tools); "Ask CivicTrust" officer assistant (Mastra agent, read-only tools); daily overdue-repair check (Vercel Cron, n8n workflow); optional local model (Ollama, `qwen2.5:3b`) reachable through a token-checked Cloudflare Tunnel; Google and staff sign-in (28 Nov); phased work with partial settlement and handover (13 Dec); OpenAI text with Groq fallback and Graph RAG in the assistant (13–14 Dec); YOLOX-S v2 road-damage detector in shadow mode (15 Dec) |
 | Live | `civictrust-eight.vercel.app` (main demo and submission URL) and `civic-trust-siuu.vercel.app` (backup), both in Singapore (`sin1`) on the Singapore database. Vercel Hobby only deploys the account owner's commits |
-| Impact evidence | Expected outcomes with KPIs; `/impact` computes the figures live with sample sizes. Early data from the 20 Nov run on the live site; field data comes with the city pilot |
+| Impact evidence | Expected outcomes with KPIs; `/impact` computes the figures live with sample sizes. Figures come from the team's own test records on the live site; field data comes with the city pilot |
 | Validation scope | The key pool and four backup vision models keep photo analysis available. Field GPS, real repair quality and field performance are validated in the city pilot |
-| Next | Preliminary submission on Cloudcamp (deadline 20 Nov, 11:59 PM Bangladesh time) → finals preparation |
+| Next | Fixes only, timed rehearsals and a recorded demo backup → Congress Day, 26 Dec |
 
 ---
 
@@ -123,7 +123,7 @@ Rubric columns: A Innovation · B Technical · C Business · D Scale/Impact · E
 |---|---|---|
 | Self-hosted YOLO detector + CLIP similarity (ONNX) replacing Gemini for M1/M3/M4 | B, E | Model-selection logic + **data sovereignty** (photos stay on city-controlled infra) |
 | **Agent pipeline** made explicit: Triage → Dedupe → Routing → Verifier agents with an orchestrator, traced per issue | A, B | "Agentic", "multi-agent" are named preferred capabilities |
-| "Ask CivicTrust" officer copilot (RAG over rules + live issue data, Bangla/English) | B | Implemented 19 Nov: Mastra agent (OpenAI `gpt-6-luna`, Groq fallback) with eight read-only tools on the officer page; answers cite issue IDs and policy sections and are logged |
+| "Ask CivicTrust" officer copilot (RAG over rules + live issue data, Bangla/English) | B | Implemented 19 Nov: Mastra agent (OpenAI `gpt-6-sol`, Groq fallback) with eight read-only tools on the officer page; answers cite issue IDs and policy sections and are logged |
 | Full accountability graph view: issue ↔ ward ↔ road ↔ contractor ↔ payment, repeat-failure and anomaly flags | A, B, C | Extends the preliminary's scorecards into the challenge's "knowledge graph" |
 | Planning insights: recurring hotspots, road segments repaired repeatedly (rebuild vs patch) | C, D | Secondary benefit for city planning. Hotspots implemented 28 Nov: PostGIS `report_hotspots()` (DBSCAN over report locations, 3+ reports within 100 m) with an officer hotspot list. Repeat-repair detection still open |
 | Citizen trust score (verified reports up, fake ones down) | B, E | Personalization + anti-fraud (mistake #5) |
@@ -248,7 +248,7 @@ Check: 3–5 members · ≥1 woman (bonus) · all AI tool usage documented · NR
 | Backend | Next.js route handlers / server actions; database reachable only from server code |
 | Data | Supabase (Singapore): Postgres + PostGIS + pgvector, Storage (private photo bucket) |
 | AI — vision + embeddings | **Gemini** `gemini-3.8-flash`: issue detection M1, duplicate check M3, repair verification M4, strict JSON; `gemini-embedding-001` (768-d) for policy RAG |
-| AI — text | **OpenAI** `gpt-6-luna` (primary where configured), strict JSON: Bangla/English explanations, officer copilot. **Groq** `openai/gpt-oss-120b` is the fallback (primary without an OpenAI key), then **GLM** `glm-4.7-flash`; an optional local **Ollama** model (`qwen2.5:3b`) is tried last where configured |
+| AI — text | **OpenAI** `gpt-6-sol` (primary where configured), strict JSON: Bangla/English explanations, officer copilot. **Groq** `openai/gpt-oss-120b` is the fallback (primary without an OpenAI key), then **GLM** `glm-4.7-flash`; an optional local **Ollama** model (`qwen2.5:3b`) is tried last where configured |
 | Access | Public portal needs no account. Citizens sign in with Google; staff roles and organisations come from `staff_accounts`, checked on every request. Database closed to the browser by row-level security |
 | Maps | Leaflet + OpenStreetMap |
 | Deploy | Vercel (`sin1`) + Supabase (public URL) |

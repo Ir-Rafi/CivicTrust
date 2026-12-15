@@ -51,8 +51,8 @@ async function Architecture() {
               <li>
                 <strong>AI</strong> —{" "}
                 {en
-                  ? "Gemini handles vision and embeddings. A configured OpenAI key enables gpt-6-luna for text, with Groq fallback. Without that key, Groq stays primary. GLM and optional Ollama provide further explanation fallbacks. The Mastra officer assistant uses the same primary text provider and only calls read-only tools."
-                  : "জেমিনি ছবি বিশ্লেষণ, একই সমস্যার রিপোর্ট খোঁজা, মেরামত যাচাই ও এমবেডিংয়ের কাজ করে। OpenAI-এর কী সেট করা থাকলে টেক্সটের জন্য gpt-6-luna আগে ব্যবহার হয়, Groq বিকল্প থাকে। কী না থাকলে Groq চালু থাকে। ব্যাখ্যার আরও বিকল্প হিসেবে GLM ও ঐচ্ছিক Ollama আছে। Mastra সহকারী একই মূল টেক্সট সেবা ব্যবহার করে এবং শুধু তথ্য পড়তে পারে।"}
+                  ? "Gemini handles vision and embeddings. A configured OpenAI key enables gpt-6-sol for text, with Groq fallback. Without that key, Groq stays primary. GLM and optional Ollama provide further explanation fallbacks. The Mastra officer assistant uses the same primary text provider and only calls read-only tools."
+                  : "জেমিনি ছবি বিশ্লেষণ, একই সমস্যার রিপোর্ট খোঁজা, মেরামত যাচাই ও এমবেডিংয়ের কাজ করে। OpenAI-এর কী সেট করা থাকলে টেক্সটের জন্য gpt-6-sol আগে ব্যবহার হয়, Groq বিকল্প থাকে। কী না থাকলে Groq চালু থাকে। ব্যাখ্যার আরও বিকল্প হিসেবে GLM ও ঐচ্ছিক Ollama আছে। Mastra সহকারী একই মূল টেক্সট সেবা ব্যবহার করে এবং শুধু তথ্য পড়তে পারে।"}
               </li>
               <li>
                 <strong>{en ? "Knowledge" : "জ্ঞানভান্ডার"}</strong> —{" "}
@@ -80,7 +80,7 @@ async function Architecture() {
                   ? "Gemini: strong vision on day one with no training data; called with storage disabled."
                   : "জেমিনি: প্রশিক্ষণ ডেটা ছাড়াই প্রথম দিন থেকে ভালো ভিশন; স্টোরেজ বন্ধ রেখে ব্যবহার।"}
               </li>
-              <li>{en ? "Text: optional OpenAI gpt-6-luna with bounded output and reasoning disabled, plus Groq fallback." : "টেক্সট: ঐচ্ছিক OpenAI gpt-6-luna-তে উত্তরের দৈর্ঘ্য সীমিত এবং রিজনিং বন্ধ। Groq বিকল্প হিসেবে থাকে।"}</li>
+              <li>{en ? "Text: optional OpenAI gpt-6-sol with bounded output and reasoning disabled, plus Groq fallback." : "টেক্সট: ঐচ্ছিক OpenAI gpt-6-sol-তে উত্তরের দৈর্ঘ্য সীমিত এবং রিজনিং বন্ধ। Groq বিকল্প হিসেবে থাকে।"}</li>
               <li>
                 {en
                   ? "Free-tier resilience: requests rotate over a pool of API keys, and if the main vision model is busy, backup Gemini models start one after another; the first answer wins."

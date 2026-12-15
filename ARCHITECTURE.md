@@ -29,7 +29,7 @@ Road and facility data come from OpenStreetMap. Public figures use official ward
 |---|---|
 | Next.js web app | Bangla and English screens for citizens, staff and the public. Server actions validate submissions and enforce account, role and organisation permissions. |
 | Supabase | Auth handles sign-in. Postgres stores reports, issues, work orders and audit events. PostGIS supports proximity searches and pgvector indexes the pilot policy. |
-| Gemini and text providers | Gemini handles photos and policy embeddings. A configured OpenAI key enables gpt-6-luna for text with Groq fallback. Without it, Groq stays primary. GLM and optional Ollama provide further explanation fallbacks. |
+| Gemini and text providers | Gemini handles photos and policy embeddings. A configured OpenAI key enables gpt-6-sol for text with Groq fallback. Without it, Groq stays primary. GLM and optional Ollama provide further explanation fallbacks. |
 | Private photo storage | Originals stay in private storage. The optional ONNX service produces blurred copies, and only officer-approved blurred copies can appear publicly. |
 | OpenStreetMap | Supplies road, facility and area data used in prioritisation and public views. |
 

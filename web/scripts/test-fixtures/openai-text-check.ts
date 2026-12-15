@@ -15,7 +15,7 @@ async function main() {
     calls.push({ url, body });
     if (url.includes("/rest/v1/rpc/verify_audit_chain")) return json([{ total: 3, first_broken_id: null }]);
     if (url.startsWith("https://api.openai.com/")) {
-      assert.equal(body.model, "gpt-6-luna");
+      assert.equal(body.model, "gpt-6-sol");
       assert.equal(body.reasoning_effort, "none");
       assert.equal(body.store, false);
       assert.equal(body.temperature, undefined);
@@ -65,12 +65,12 @@ async function main() {
     assert.equal(modelNames().textProvider, "Groq");
     process.env.OPENAI_API_KEY = "dummy-openai-test-key-with-no-access";
     assert.equal(envStatus().openai, true);
-    assert.equal(modelNames().text, "gpt-6-luna");
+    assert.equal(modelNames().text, "gpt-6-sol");
     return;
   }
   if (scenario === "cap") {
     await openaiTextFetch("https://api.openai.com/v1/chat/completions", { body: JSON.stringify({
-      model: "gpt-6-luna", max_completion_tokens: 90000, reasoning_effort: "high", store: true, temperature: 1,
+      model: "gpt-6-sol", max_completion_tokens: 90000, reasoning_effort: "high", store: true, temperature: 1,
     }) });
     assert.equal(calls[0].body.max_completion_tokens, 600);
     return;
@@ -107,7 +107,7 @@ async function main() {
     assert.equal(result.model, "openai/gpt-oss-120b");
   } else {
     assert.equal(paid.length, 2, "One tool step and one final answer");
-    assert.equal(result.model, "gpt-6-luna");
+    assert.equal(result.model, "gpt-6-sol");
   }
 }
 // Keep mocked timeouts alive, since AbortSignal.timeout alone does not keep Node running.

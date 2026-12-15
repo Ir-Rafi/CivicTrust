@@ -7,7 +7,9 @@ import type { LocationContext } from "@/lib/severity";
 
 export type PublicStage = "reported" | "assigned" | "fixed" | "confirmed" | "disputed";
 
-export type PublicEventKind = "reported" | "assigned" | "started" | "fixed" | "not_accepted" | "overdue" | "disputed" | "confirmed";
+/** Every public event. The MCP and assistant timeline schema uses this list too, so a new kind cannot be missed there. */
+export const PUBLIC_EVENT_KINDS = ["reported", "assigned", "started", "fixed", "not_accepted", "overdue", "disputed", "confirmed"] as const;
+export type PublicEventKind = (typeof PUBLIC_EVENT_KINDS)[number];
 
 export type Landmark = { kind: "school" | "hospital"; name: string; distance_m: number };
 
