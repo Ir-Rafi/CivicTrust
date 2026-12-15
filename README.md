@@ -78,7 +78,7 @@
 
 | Document | What's in it |
 |---|---|
-| [`CivicTrust.pdf`](CivicTrust.pdf) | Product brief, finals edition (9 pages, updated 15 December 2026): scope, team, workflow, AI components, architecture, safeguards, measured results, feature status, the finals upgrades and the future plan. Live figures are on the demo's `/docs` and `/impact` pages |
+| [`Docs/CivicTrust.pdf`](Docs/CivicTrust.pdf) | Product brief, finals edition (9 pages, updated 15 December 2026): scope, team, workflow, AI components, architecture, safeguards, measured results, feature status, the finals upgrades and the future plan. Live figures are on the demo's `/docs` and `/impact` pages |
 | [`Docs/CivicTrust_One_Page_Summary-1.pdf`](Docs/CivicTrust_One_Page_Summary-1.pdf) | One-page summary, finals edition: problem, users, how it works, key features, impact |
 | [`PROTOTYPE_PLAN.md`](PROTOTYPE_PLAN.md) | Plan mapped to the judging rubric: status, video script, timeline, risks, judge Q&A |
 | [`Docs/FINALS_CHECKLIST.md`](Docs/FINALS_CHECKLIST.md) | Finals features and their status |

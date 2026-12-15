@@ -1,6 +1,6 @@
 # CivicTrust: judge-aligned plan
 
-Built from the official rules in `AIBC_Participants_Guide_261015_143157.pdf` (Sections 9, 11, 13, 14, 15, 20) and the product spec in `CivicTrust.pdf`.
+Built from the official rules in `AIBC_Participants_Guide_261015_143157.pdf` (Sections 9, 11, 13, 14, 15, 20) and the product spec in `Docs/CivicTrust.pdf`.
 Updated: 20 Nov 2026. **Preliminary closes 20 Nov 2026, 11:59 PM Bangladesh time** (first set for 31 Oct).
 
 ---
