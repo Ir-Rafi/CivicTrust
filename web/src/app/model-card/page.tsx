@@ -12,7 +12,6 @@ import { YOLOX_AFTER_RESIDUAL_CONF, YOLOX_BEFORE_MIN_CONF } from "@/lib/road-dam
 import { REPORT_BONUS_CAP } from "@/lib/severity";
 import { getLang } from "@/lib/session";
 
-import evidence from "../../../data/docs/yolox-v4/evidence.json";
 import v2Test from "../../../data/docs/yolox-v2/test.json";
 
 // Live configuration and the fixed Kaggle benchmark are displayed separately.
@@ -34,7 +33,6 @@ async function ModelCard() {
   const rd = roadDamageConfig();
   const n = (v: number) => num(v, lang);
 
-  const test = evidence.test;
   const ap = (score: number) => num(100 * score, lang, 2) + "%";
 
   const sections = {
@@ -194,34 +192,15 @@ async function ModelCard() {
       ),
     },
     yolox: {
-      heading: en ? "YOLOX road-damage detection — v1 and v2" : "YOLOX দিয়ে রাস্তার ক্ষতি শনাক্তকরণ — v1 ও v2",
+      heading: en ? "YOLOX road-damage detection" : "YOLOX দিয়ে রাস্তার ক্ষতি শনাক্তকরণ",
       body: (
         <ul>
           <li>
             <strong>{en ? "Deployed model: YOLOX-S v2." : "অ্যাপে চালু মডেল: YOLOX-S v2।"}</strong>{" "}
             {en
-              ? `After 40 training epochs on Kaggle, the exported ONNX model scored ${ap(v2Test.map50)} mAP@0.5 on all ${n(v2Test.images_evaluated)} held-out RDD2022 test images, with none missing. Crack AP@0.5 was ${ap(v2Test.per_class.road_crack.ap50)} and pothole AP@0.5 was ${ap(v2Test.per_class.pothole.ap50)}. ONNX parity passed. It has run in shadow mode since 15 December 2026, replacing YOLOX-Nano v1. Dhaka validation is still pending.`
-              : `ক্যাগলে ৪০ ইপক প্রশিক্ষণের পর ONNX মডেলটি পরীক্ষার জন্য আলাদা রাখা RDD2022-এর সব ${n(v2Test.images_evaluated)}টি ছবিতে ${ap(v2Test.map50)} mAP@0.5 পেয়েছে। কোনো ছবি বাদ পড়েনি। ফাটলের AP@0.5 ছিল ${ap(v2Test.per_class.road_crack.ap50)} এবং গর্তের AP@0.5 ছিল ${ap(v2Test.per_class.pothole.ap50)}। ONNX ও PyTorch-এর ফল মিলেছে। ১৫ ডিসেম্বর ২০২৬ থেকে YOLOX-Nano v1-এর বদলে এটি শ্যাডো মোডে চলছে। ঢাকার ছবিতে যাচাই এখনো বাকি।`}
+              ? `After 40 training epochs on Kaggle, the exported ONNX model scored ${ap(v2Test.map50)} mAP@0.5 on all ${n(v2Test.images_evaluated)} held-out RDD2022 test images, with none missing. Crack AP@0.5 was ${ap(v2Test.per_class.road_crack.ap50)} and pothole AP@0.5 was ${ap(v2Test.per_class.pothole.ap50)}. ONNX parity passed. It has run in shadow mode since 15 December 2026. Dhaka validation is still pending.`
+              : `ক্যাগলে ৪০ ইপক প্রশিক্ষণের পর ONNX মডেলটি পরীক্ষার জন্য আলাদা রাখা RDD2022-এর সব ${n(v2Test.images_evaluated)}টি ছবিতে ${ap(v2Test.map50)} mAP@0.5 পেয়েছে। কোনো ছবি বাদ পড়েনি। ফাটলের AP@0.5 ছিল ${ap(v2Test.per_class.road_crack.ap50)} এবং গর্তের AP@0.5 ছিল ${ap(v2Test.per_class.pothole.ap50)}। ONNX ও PyTorch-এর ফল মিলেছে। ১৫ ডিসেম্বর ২০২৬ থেকে এটি শ্যাডো মোডে চলছে। ঢাকার ছবিতে যাচাই এখনো বাকি।`}
             {" "}<a className="text-link" href="https://www.kaggle.com/code/swarlok/civictrust-yolox-s-v2-evaluation">{en ? "Kaggle v2 evaluation (private)" : "ক্যাগলে v2 পরীক্ষার ফল (ব্যক্তিগত)"}</a>
-          </li>
-          <li>
-            <strong>{en ? "Earlier v1 training and validation." : "আগের v1-এর প্রশিক্ষণ ও যাচাই।"}</strong>{" "}
-            {en
-              ? `Kaggle version 3 trained YOLOX-Nano for ${n(evidence.completed_epochs)} epochs on a Tesla T4 using 26,835 RDD2022 images. We selected the checkpoint using 5,680 validation images. Version 4 checked the original ONNX model and a fresh export against PyTorch on CPU. Both passed.`
-              : `ক্যাগলের ৩য় সংস্করণে Tesla T4 জিপিইউতে RDD2022-এর ২৬,৮৩৫টি ছবি দিয়ে YOLOX-Nano মডেলকে ${n(evidence.completed_epochs)} ইপক প্রশিক্ষণ দেওয়া হয়েছে। আরও ৫,৬৮০টি ছবির ফল দেখে মডেল বেছে নেওয়া হয়েছে। ৪র্থ সংস্করণে সিপিইউতে আগের ও নতুন দুইটি ONNX মডেলের ফল PyTorch-এর সঙ্গে মিলিয়ে দেখা হয়েছে। দুটিই পরীক্ষায় পাস করেছে।`}
-          </li>
-          <li>
-            <strong>{en ? "v1 test results on RDD2022." : "RDD2022-এ v1-এর পরীক্ষার ফলাফল।"}</strong>{" "}
-            {en
-              ? `On ${n(test.images_evaluated)} held-out images, the model scored ${ap(test.map50)} mAP@0.5 overall. AP@0.5 was ${ap(test.per_class.road_crack.ap50)} for cracks and ${ap(test.per_class.pothole.ap50)} for potholes. All images came from outside Bangladesh. Validation on Dhaka photos is still pending.`
-              : `পরীক্ষার জন্য আলাদা রাখা ${n(test.images_evaluated)}টি ছবিতে মডেলের গড় স্কোর (mAP@0.5) ছিল ${ap(test.map50)}। রাস্তার ফাটলের ক্ষেত্রে AP@0.5 ছিল ${ap(test.per_class.road_crack.ap50)} এবং গর্তের ক্ষেত্রে ${ap(test.per_class.pothole.ap50)}। সব ছবিই বাংলাদেশের বাইরের। ঢাকার ছবিতে যাচাই বাকি।`}
-          </li>
-          <li>
-            <a className="text-link" href="/evidence/yolox-v4/training_and_evaluation.png">{en ? "v1 training and test chart" : "v1-এর প্রশিক্ষণ ও পরীক্ষার চার্ট"}</a>
-            {" · "}
-            <a className="text-link" href="/evidence/yolox-v4/training_history.csv" download>{en ? "Epoch history (CSV)" : "প্রতি ইপকের ফল (CSV)"}</a>
-            {" · "}
-            <a className="text-link" href="https://www.kaggle.com/code/abdullah790/civictrust-yolox-nano-rdd2022">{en ? "Kaggle v1 notebook (private)" : "ক্যাগল v1 নোটবুক (অনুমতি প্রয়োজন)"}</a>
           </li>
           <li>
             <strong>{en ? "Scope, mapping & licences" : "পরিধি, ম্যাপিং ও লাইসেন্স"}:</strong>{" "}
