@@ -20,6 +20,7 @@ import { Suspense } from "react";
 import { DensityMapLazy } from "@/components/home/density-map-lazy";
 import { HomeScrollReveal } from "@/components/home/scroll-reveal";
 import { RoleLink } from "@/components/role-link";
+import { Magnetic } from "@/components/motion/magnetic";
 import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
 import type { IssueType } from "@/lib/ai/schemas";
 import { cachedDensityCells, cachedIssueTotals, cachedLatestReport, cachedPaymentSummary } from "@/lib/cached-reads";
@@ -78,9 +79,11 @@ async function HomeView() {
           </h1>
           <p className="home-sub rise rise-2">{t.home.heroSub}</p>
           <div className="flex flex-wrap gap-3 rise rise-3">
-            <RoleLink role="citizen" className="btn btn-filled btn-hero-primary">
-              <Camera size={19} aria-hidden /> {t.home.ctaReport}
-            </RoleLink>
+            <Magnetic>
+              <RoleLink role="citizen" className="btn btn-filled btn-hero-primary">
+                <Camera size={19} aria-hidden /> {t.home.ctaReport}
+              </RoleLink>
+            </Magnetic>
             <RoleLink role="public" className="btn btn-tonal">
               {t.home.ctaTrack} <ArrowRight size={18} aria-hidden />
             </RoleLink>

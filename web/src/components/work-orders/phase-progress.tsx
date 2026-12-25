@@ -8,6 +8,8 @@ import {
   settleStoppedWork,
   uploadPhaseProgress,
 } from "@/app/actions/phases";
+import { HoldButton } from "@/components/motion/hold-button";
+import { ProgressButton } from "@/components/motion/progress-button";
 import type { PhasePlan, PhaseEvidence, WorkPhase } from "@/lib/phase-rules";
 import { phaseWindow } from "@/lib/phase-rules";
 import { dateOnly, dateTime, taka } from "@/lib/format";
@@ -221,20 +223,14 @@ function ProgressUpload({ phase, lang }: { phase: WorkPhase; lang: Lang }) {
           disabled={pending}
         />
       </label>
-      <button
-        type="button"
-        className="btn btn-filled btn-sm"
-        disabled={pending}
+      <ProgressButton
+        className="btn-sm"
+        pending={pending}
+        busyLabel={b ? "এআই মূল্যায়ন চলছে…" : "Assessing progress…"}
         onClick={submit}
       >
-        {pending
-          ? b
-            ? "এআই মূল্যায়ন চলছে…"
-            : "Assessing progress…"
-          : b
-            ? "অগ্রগতি জমা দিন"
-            : "Submit progress"}
-      </button>
+        {b ? "অগ্রগতি জমা দিন" : "Submit progress"}
+      </ProgressButton>
       {message && <p role="status">{message}</p>}
     </div>
   );
@@ -424,20 +420,27 @@ export function PhaseProgress({
             </form>
           )}
           {officer && plan.partial_status === "eligible" && (
-            <button
-              type="button"
-              className="btn btn-filled btn-sm"
-              disabled={pending}
-              onClick={() =>
+            <HoldButton
+              labels={{
+                hold: b
+                  ? "আংশিক অর্থ মুক্ত করতে চেপে ধরে রাখুন"
+                  : "Hold to release partial payment",
+                hint: b
+                  ? "অর্থ মুক্ত করতে এক সেকেন্ড চেপে ধরে রাখুন।"
+                  : "Keep holding for one second to release the payment.",
+                again: b
+                  ? "অর্থ মুক্ত করতে আবার চাপুন।"
+                  : "Activate again to release the payment.",
+              }}
+              pending={pending}
+              onConfirm={() =>
                 start(async () => {
                   const r = await releasePartialPayment(plan.work_order_id);
                   if (!r.ok) setError(r.error);
                   else router.refresh();
                 })
               }
-            >
-              {b ? "আংশিক অর্থ মুক্ত করুন" : "Release partial payment"}
-            </button>
+            />
           )}
           {error && (
             <p className="notice error" role="alert">

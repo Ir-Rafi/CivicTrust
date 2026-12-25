@@ -3,6 +3,7 @@
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { GlideIndicator } from "@/components/motion/glide-indicator";
 import { RoleLink } from "@/components/role-link";
 import { ROLE_HOME, ROLES, type Role } from "@/lib/roles";
 
@@ -29,6 +30,7 @@ export function RoleNav({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const shellRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Close on outside tap or Escape. (Tapping a menu item closes it via each link's onClick.)
   useEffect(() => {
@@ -37,7 +39,9 @@ export function RoleNav({
       if (shellRef.current && !shellRef.current.contains(e.target as Node)) setOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
     }
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -50,6 +54,7 @@ export function RoleNav({
   return (
     <div className="nav-shell" ref={shellRef}>
       <button
+        ref={toggleRef}
         type="button"
         className="nav-menu-toggle"
         aria-label={menuLabel}
@@ -87,6 +92,7 @@ export function RoleNav({
           {auditLabel}
           <NavPendingDot />
         </Link>
+        <GlideIndicator />
       </nav>
     </div>
   );

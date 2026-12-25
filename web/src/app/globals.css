@@ -60,7 +60,6 @@
   --elevation-3: 0 10px 24px rgba(21, 26, 23, 0.14);
 
   --motion-easing: cubic-bezier(0.2, 0, 0, 1);
-  --motion-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --motion-duration-fast: 150ms;
   --motion-duration-std: 220ms;
 }
@@ -193,6 +192,16 @@ body {
 }
 
 /* ---------------- Typography ---------------- */
+/* No single word left alone on a last line; Bangla verbs at the end of a sentence did this often. */
+p,
+li {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
 @media (prefers-reduced-motion: no-preference) {
   :root.theme-transition::view-transition-group(root) {
     animation-duration: 240ms;
@@ -461,6 +470,7 @@ body {
   gap: 10px;
 }
 .section-tabs {
+  position: relative;
   display: flex;
   gap: 4px;
   margin: 8px 0 32px;
@@ -728,15 +738,13 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   margin-top: 18px;
-  gap: 16px;
+  gap: 20px 32px;
 }
 
 .model-card-detail {
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--radius-s);
-  background: var(--md-surface-container-lowest);
+  padding-top: 14px;
+  border-top: 1px solid var(--md-outline-variant);
   overflow-wrap: anywhere;
 }
 
@@ -806,6 +814,7 @@ body {
 }
 
 .nav-pill-group {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -928,7 +937,9 @@ body {
   outline: 2px solid var(--md-primary);
   outline-offset: 2px;
 }
+/* Origin-aware: the card grows out of the button that opened it and shrinks back into it. */
 .profile-card {
+  --menu-origin: calc(100% - 20px) -12px;
   position: absolute;
   top: calc(100% + 12px);
   right: 0;
@@ -942,6 +953,9 @@ body {
   border-radius: var(--radius-m);
   box-shadow: var(--elevation-2);
   z-index: 1100;
+}
+.profile-signin ~ .profile-card {
+  --menu-origin: calc(100% - 52px) -12px;
 }
 .profile-head {
   display: flex;
@@ -1035,7 +1049,6 @@ body {
     position: absolute;
     top: calc(100% + 12px);
     inset-inline-end: 0;
-    display: none;
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
@@ -1047,8 +1060,12 @@ body {
     box-shadow: var(--elevation-2);
     z-index: 1100;
   }
-  .nav-pill-group[data-open] {
-    display: flex;
+  /* Opens out of the 42px toggle above its right corner. */
+  .nav-pill-group {
+    --menu-origin: calc(100% - 21px) -12px;
+  }
+  .nav-pill-group .glide-indicator {
+    display: none;
   }
   .nav-pill {
     width: 100%;
@@ -1120,9 +1137,13 @@ body {
   .header-actions .profile-signin {
     width: 34px;
     height: 34px;
+    min-height: 0; /* .btn asks for 44px, which made this circle an oval */
     padding: 0;
     justify-content: center;
     border-radius: var(--radius-full);
+  }
+  .profile-signin ~ .profile-card {
+    --menu-origin: calc(100% - 17px) -12px;
   }
 }
 @media (max-width: 360px) {
@@ -1553,20 +1574,26 @@ textarea.input-filled {
   font-size: 1rem;
   background: var(--md-surface);
   border: 1px solid var(--md-outline-variant);
-  border-left-width: 4px;
+}
+.notice.info,
+.notice.success,
+.notice.error,
+.notice.warning {
+  background: color-mix(in srgb, var(--notice) 8%, var(--md-surface));
+  border-color: color-mix(in srgb, var(--notice) 45%, var(--md-surface));
 }
 .notice.info {
-  border-left-color: var(--md-primary);
+  --notice: var(--md-primary);
 }
 .notice.success {
-  border-left-color: var(--md-success);
+  --notice: var(--md-success);
 }
 .notice.error {
-  border-left-color: var(--md-error);
+  --notice: var(--md-error);
   color: var(--md-on-error-container);
 }
 .notice.warning {
-  border-left-color: #c27c0e;
+  --notice: #c27c0e;
 }
 
 /* ---------------- Stepper (no filled chips; a line with dots) ---------------- */
@@ -2627,6 +2654,254 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   }
 }
 
+/* ---------------- Interaction transitions (components/motion) ----------------
+   State first: each one also reads correctly with motion switched off. */
+
+/* Tab glide: one underline moves between tabs. The link's own border shows until it is placed. */
+.glide-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--md-primary);
+  transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 280ms var(--motion-easing);
+}
+.section-tabs .glide-indicator {
+  height: 3px;
+}
+[data-glide] > .glide-indicator {
+  opacity: 1;
+}
+[data-glide] > .section-tab[aria-current="page"] {
+  border-bottom-color: transparent;
+}
+@media (min-width: 1181px) {
+  .nav-pill-group[data-glide] > .nav-pill[aria-current="page"] {
+    border-bottom-color: transparent;
+  }
+}
+
+/* Origin-aware menus: the account card everywhere, the role menu once it collapses. */
+.profile-card {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: var(--menu-origin);
+  transition:
+    opacity 120ms var(--motion-easing),
+    transform 160ms var(--motion-easing),
+    visibility 0s 160ms;
+}
+.profile-card[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 120ms var(--motion-easing),
+    transform var(--motion-duration-std) var(--motion-easing),
+    visibility 0s;
+}
+@media (max-width: 1180px) {
+  .nav-pill-group {
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.92);
+    transform-origin: var(--menu-origin);
+    transition:
+      opacity 120ms var(--motion-easing),
+      transform 160ms var(--motion-easing),
+      visibility 0s 160ms;
+  }
+  .nav-pill-group[data-open] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 120ms var(--motion-easing),
+      transform var(--motion-duration-std) var(--motion-easing),
+      visibility 0s;
+  }
+}
+
+/* Toggle squash: the thumb flattens toward the other side while pressed, then slides across. */
+.switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--md-outline);
+  border-radius: var(--radius-full);
+  background: var(--md-surface-container-high);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-std) var(--motion-easing),
+    border-color var(--motion-duration-std) var(--motion-easing);
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  inset-block: 2px;
+  left: 2px;
+  width: 16px;
+  border-radius: var(--radius-full);
+  background: var(--md-outline);
+  transition:
+    left var(--motion-duration-std) var(--motion-easing),
+    width var(--motion-duration-fast) var(--motion-easing),
+    background-color var(--motion-duration-std) var(--motion-easing);
+}
+.switch:checked {
+  border-color: var(--md-primary);
+  background: var(--md-primary);
+}
+.switch:checked::before {
+  left: 22px;
+  background: var(--md-on-primary);
+}
+.switch:active:not(:disabled)::before,
+label:active > .switch:not(:disabled)::before {
+  width: 23px;
+}
+.switch:checked:active:not(:disabled)::before,
+label:active > .switch:checked:not(:disabled)::before {
+  left: 15px;
+}
+.switch:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+.switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  .switch {
+    appearance: auto;
+  }
+}
+
+/* Hold to confirm: a darker fill crosses the button while it is held and drains on release. */
+.hold-btn {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--md-primary) 62%, #000);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--motion-duration-std) var(--motion-easing);
+}
+.hold-btn[data-holding] .hold-fill {
+  transform: none;
+  transition: transform var(--hold-ms) linear;
+}
+.hold-label {
+  position: relative;
+  transition: color var(--motion-duration-fast) var(--motion-easing);
+}
+.hold-btn[data-holding] .hold-label {
+  color: #fff;
+}
+.hold-note {
+  min-height: 1.55em;
+  margin-top: 6px;
+}
+
+/* Button to progress: the fill drops to a strip along the bottom edge, then sweeps. */
+.progress-btn {
+  position: relative;
+  overflow: hidden;
+}
+.progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--md-primary);
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+.progress-label {
+  position: relative;
+}
+.progress-btn[data-progress] {
+  opacity: 1;
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  cursor: progress;
+}
+.progress-btn[data-progress] .progress-fill {
+  opacity: 1;
+  transform: scaleY(0.09);
+  animation:
+    progressCollapse var(--motion-duration-std) var(--motion-easing),
+    progressSweep 1.4s ease-in-out var(--motion-duration-std) infinite;
+}
+@keyframes progressCollapse {
+  from { transform: none; }
+  to { transform: scaleY(0.09); }
+}
+@keyframes progressSweep {
+  0% { transform: scaleY(0.09); }
+  50% { transform: translateX(100%) scaleY(0.09); }
+  50.01% { transform: translateX(-100%) scaleY(0.09); }
+  100% { transform: scaleY(0.09); }
+}
+
+/* Magnetic: the outer box reaches a little past the button so the pull starts before the edge. */
+.magnetic {
+  display: inline-flex;
+  margin: -10px;
+  padding: 10px;
+}
+.magnetic-inner {
+  display: inline-flex;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Skeleton handoff: the skeleton dissolves over the content that replaces it. */
+.handoff {
+  position: relative;
+  min-width: 0;
+}
+.handoff-body {
+  animation: handoffIn 260ms var(--motion-easing) backwards;
+}
+.handoff-ghost {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  animation: handoffOut 260ms var(--motion-easing);
+}
+.handoff-ghost .skeleton::after {
+  animation: none;
+}
+.handoff[data-settled] > .handoff-body {
+  animation: none;
+}
+.handoff[data-settled] > .handoff-ghost {
+  display: none;
+}
+@keyframes handoffIn {
+  from { opacity: 0; }
+}
+@keyframes handoffOut {
+  from { visibility: visible; opacity: 1; }
+  to { visibility: visible; opacity: 0; }
+}
+
 /* ---------------- Home (Pitch-deck case-comp aesthetic) ---------------- */
 @keyframes heroDrift {
   0% {
@@ -2745,7 +3020,6 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   justify-self: end;
   width: min(100%, 540px);
   background: rgba(15, 23, 19, 0.94);
-  border-top: 4px solid var(--brand-emerald);
   border-radius: 14px;
   overflow: hidden;
   padding: 26px;
@@ -2841,7 +3115,7 @@ main > *:nth-child(3) { animation-delay: 100ms; }
   color: var(--md-outline);
 }
 .home-choice-letter-emerald {
-  color: var(--brand-emerald);
+  color: var(--md-primary);
 }
 .home-choice-tag {
   display: inline-block;

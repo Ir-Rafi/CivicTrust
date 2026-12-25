@@ -419,7 +419,7 @@ export function ReportForm({ t, lang, accountId }: { t: Pick<Dict, "citizen" | "
           </button>
         )}
         <label className="body-medium" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.9375rem", marginTop: 8 }}>
-          <input type="checkbox" checked={useDemo} onChange={(e) => setUseDemo(e.target.checked)} />
+          <input type="checkbox" role="switch" className="switch" checked={useDemo} onChange={(e) => setUseDemo(e.target.checked)} />
           {t.citizen.useDemo}
         </label>
         {useDemo && (

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
 import { RoleGate } from "@/components/role-gate";
+import { HandoffSuspense } from "@/components/motion/handoff-suspense";
 import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { OfferButton } from "@/components/ngo/offer-button";
 import { CrewWorkspace } from "@/components/work-orders/crew-workspace";
@@ -32,9 +33,9 @@ async function NgoView({ searchParams }: Pick<PageProps<"/ngo">, "searchParams">
         </p>
       </section>
       <CrewWorkspace kind="ngo" lang={lang} query={query} staff={staff} />
-      <Suspense fallback={<CardSkeleton height={220} />}>
+      <HandoffSuspense fallback={<CardSkeleton height={220} />}>
         <Candidates lang={lang} ngoId={staff.ngoId} />
-      </Suspense>
+      </HandoffSuspense>
     </div>
   );
 }

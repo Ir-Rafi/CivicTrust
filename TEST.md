@@ -190,7 +190,7 @@ Tick the scenarios off in your copy.
   **Approve repair** or **Reject repair** with a reason.
   - Approve → payment eligible, issue Fixed.
   - Reject → issue back to Assigned, and the crew can submit again.
-- [ ] **C4 Release payment.** On an approved repair → **Release payment** → *Released*.
+- [ ] **C4 Release payment.** On an approved repair → hold **Hold to release payment** for one second → *Released*.
   - It must fail while the issue is Disputed.
 
 ### D. Citizen confirm or dispute (AC9)

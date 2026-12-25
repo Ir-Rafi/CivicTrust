@@ -1,6 +1,7 @@
 import { Banknote, ClipboardList, Flag, ShieldAlert, ShieldCheck, Wrench } from "lucide-react";
 import { Suspense } from "react";
 import { RecheckAuditButton } from "@/components/audit/recheck-button";
+import { HandoffSuspense } from "@/components/motion/handoff-suspense";
 import { CardSkeleton, PageSkeleton } from "@/components/skeletons";
 import { isOfficer } from "@/lib/auth/permissions";
 import { getStaff } from "@/lib/auth/server";
@@ -38,12 +39,12 @@ async function AuditView() {
           {t.auditPage.subtitle}
         </p>
       </section>
-      <Suspense fallback={<CardSkeleton height={96} />}>
+      <HandoffSuspense fallback={<CardSkeleton height={96} />}>
         <ChainStatus lang={lang} />
-      </Suspense>
-      <Suspense fallback={<CardSkeleton height={300} />}>
+      </HandoffSuspense>
+      <HandoffSuspense fallback={<CardSkeleton height={300} />}>
         <Entries lang={lang} />
-      </Suspense>
+      </HandoffSuspense>
     </div>
   );
 }
@@ -68,7 +69,7 @@ async function ChainStatus({ lang }: { lang: Lang }) {
             <div className="label-small">{fill(t.auditPage.records, { n: num(Number(status.total), lang) })}</div>
           </div>
         </div>
-        <RecheckAuditButton label={t.auditPage.recheck} />
+        <RecheckAuditButton label={t.auditPage.recheck} busyLabel={t.auditPage.rechecking} />
       </div>
     </div>
   );

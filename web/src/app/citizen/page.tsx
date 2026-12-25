@@ -4,6 +4,7 @@ import { CitizenSignIn } from "@/components/auth/citizen-sign-in";
 import { OfflineQueuePanel } from "@/components/citizen/offline-queue-panel";
 import { ReportForm } from "@/components/citizen/report-form";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
+import { HandoffSuspense } from "@/components/motion/handoff-suspense";
 import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { dateTime, statusTone } from "@/lib/format";
 import { dict, type Lang } from "@/lib/i18n";
@@ -51,9 +52,9 @@ async function CitizenHome({ searchParams }: Pick<PageProps<"/citizen">, "search
           {t.auth.signedInAs}: {account.name}
         </p>
         <OfflineQueuePanel accountId={account.userId} lang={lang} t={{ citizen: t.citizen, errors: t.errors }} />
-        <Suspense fallback={<CardSkeleton height={180} />}>
+        <HandoffSuspense fallback={<CardSkeleton height={180} />}>
           <MyReports lang={lang} userId={account.userId} />
-        </Suspense>
+        </HandoffSuspense>
       </section>
     </div>
   );

@@ -7,6 +7,7 @@ import { ISSUE_TYPES, VISUAL_CLASSES, type IssueType, type VisualClass } from "@
 import type { Assignee } from "@/lib/dashboard";
 import type { Dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
+import { HoldButton, type HoldLabels } from "@/components/motion/hold-button";
 import { PhasePlanFields, readPhaseForm } from "@/components/work-orders/phase-plan-fields";
 
 type T = Pick<Dict, "officer" | "issueType" | "visualClass" | "common">;
@@ -280,14 +281,12 @@ export function ReviewForm({ workOrderId, t }: { workOrderId: number; t: T }) {
   );
 }
 
-export function ReleaseButton({ workOrderId, label }: { workOrderId: number; label: string }) {
+export function ReleaseButton({ workOrderId, labels }: { workOrderId: number; labels: HoldLabels }) {
   const { pending, error, run } = useAction();
   return (
     <div>
       <ErrorNote error={error} />
-      <button type="button" className="btn btn-filled btn-sm" disabled={pending} onClick={() => run(() => uiReleasePayment({ workOrderId }))}>
-        {label}
-      </button>
+      <HoldButton labels={labels} pending={pending} onConfirm={() => run(() => uiReleasePayment({ workOrderId }))} />
     </div>
   );
 }

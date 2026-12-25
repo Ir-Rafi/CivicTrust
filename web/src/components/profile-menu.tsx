@@ -23,6 +23,7 @@ export function ProfileMenu({
 }) {
   const [open, setOpen] = useState(false);
   const shellRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Close on outside tap or Escape, like the role menu.
   useEffect(() => {
@@ -31,7 +32,9 @@ export function ProfileMenu({
       if (shellRef.current && !shellRef.current.contains(e.target as Node)) setOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
     }
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -45,6 +48,7 @@ export function ProfileMenu({
     <div className="profile-shell" ref={shellRef}>
       {account ? (
         <button
+          ref={triggerRef}
           type="button"
           className="profile-avatar"
           aria-label={`${labels.menu}: ${account.name}`}
@@ -56,6 +60,7 @@ export function ProfileMenu({
         </button>
       ) : (
         <button
+          ref={triggerRef}
           type="button"
           className="btn btn-tonal btn-sm profile-signin"
           aria-label={labels.signIn}
@@ -67,33 +72,32 @@ export function ProfileMenu({
           <span className="profile-signin-text">{labels.signIn}</span>
         </button>
       )}
-      {open && (
-        <div id="profile-menu" className="profile-card" role="menu">
-          {account && (
-            <div className="profile-head">
-              <span className="label-small">{labels.signedInAs}</span>
-              <span className="title-medium profile-name">{account.name}</span>
-              {account.email && <span className="label-small profile-email">{account.email}</span>}
-              <span className="tag profile-role">
-                {account.role}
-                {account.organisation ? ` · ${account.organisation}` : ""}
-              </span>
-            </div>
-          )}
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="profile-item" role="menuitem" onClick={() => setOpen(false)}>
-              {l.label}
-            </Link>
-          ))}
-          {account && (
-            <form action={signOut} onSubmit={() => setOpen(false)}>
-              <button type="submit" className="profile-item profile-signout" role="menuitem">
-                {labels.signOut}
-              </button>
-            </form>
-          )}
-        </div>
-      )}
+      {/* Always mounted so it can also animate out; while closed, CSS visibility keeps it unfocusable. */}
+      <div id="profile-menu" className="profile-card" data-open={open ? "" : undefined}>
+        {account && (
+          <div className="profile-head">
+            <span className="label-small">{labels.signedInAs}</span>
+            <span className="title-medium profile-name">{account.name}</span>
+            {account.email && <span className="label-small profile-email">{account.email}</span>}
+            <span className="tag profile-role">
+              {account.role}
+              {account.organisation ? ` · ${account.organisation}` : ""}
+            </span>
+          </div>
+        )}
+        {links.map((l) => (
+          <Link key={l.href} href={l.href} className="profile-item" onClick={() => setOpen(false)}>
+            {l.label}
+          </Link>
+        ))}
+        {account && (
+          <form action={signOut} onSubmit={() => setOpen(false)}>
+            <button type="submit" className="profile-item profile-signout">
+              {labels.signOut}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

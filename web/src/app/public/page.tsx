@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ExampleChip, ExampleDay, examplePlace, PhotoCredit } from "@/components/examples/example-parts";
 import { WorkflowExamples } from "@/components/workflow-examples";
 import type { BayesianRatingResult } from "@/lib/rating-math";
+import { HandoffSuspense } from "@/components/motion/handoff-suspense";
 import { PageHead, pickView, SectionTabs, ViewIntro, type SectionTab } from "@/components/section-tabs";
 import { CardSkeleton, MetricStripSkeleton, PageSkeleton } from "@/components/skeletons";
 import {
@@ -64,18 +65,18 @@ async function PublicView({ searchParams }: Pick<PageProps<"/public">, "searchPa
   return (
     <>
       <PageHead title={p.title} intro={p.subtitle} />
-      <Suspense fallback={<MetricStripSkeleton />}>
+      <HandoffSuspense fallback={<MetricStripSkeleton />}>
         <Headline lang={lang} />
-      </Suspense>
+      </HandoffSuspense>
       <SectionTabs tabs={tabs} current={view} base="/public" label={p.sections} />
-      <Suspense key={view} fallback={<CardSkeleton height={320} />}>
+      <HandoffSuspense key={view} fallback={<CardSkeleton height={320} />}>
         {view === "problems" && <Tracker lang={lang} />}
         {view === "updates" && <UpdateLog lang={lang} />}
         {view === "gallery" && <RepairGallery lang={lang} />}
         {view === "contractors" && <Scorecards lang={lang} />}
         {view === "areas" && <ByArea lang={lang} />}
         {view === "examples" && <WorkflowExamples lang={lang} />}
-      </Suspense>
+      </HandoffSuspense>
     </>
   );
 }

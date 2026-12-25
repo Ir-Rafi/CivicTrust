@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { GlideIndicator } from "@/components/motion/glide-indicator";
 
 export type SectionTab<V extends string = string> = { id: V; label: string; count?: string };
 
@@ -48,6 +49,7 @@ export function SectionTabs<V extends string>({
           {tab.count !== undefined && <span className="section-tab-count">{tab.count}</span>}
         </Link>
       ))}
+      <GlideIndicator />
     </nav>
   );
 }

@@ -168,7 +168,7 @@ export function PrivacyReviewPanel({
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    className="btn primary"
+                    className="btn btn-filled btn-sm"
                     disabled={busy || !canApprove}
                     onClick={() =>
                       act(key, () => uiDecidePhotoPrivacy({ kind: item.kind, id: item.id, approve: true }), { removeOnSuccess: true })
@@ -178,7 +178,7 @@ export function PrivacyReviewPanel({
                   </button>
                   <button
                     type="button"
-                    className="btn tonal"
+                    className="btn btn-tonal btn-sm"
                     disabled={busy}
                     onClick={() =>
                       act(key, () =>
@@ -191,7 +191,7 @@ export function PrivacyReviewPanel({
                   </button>
                   <button
                     type="button"
-                    className="btn outline"
+                    className="btn btn-outlined btn-sm"
                     disabled={busy}
                     onClick={() => act(key, () => uiRerunPrivacyBlur({ kind: item.kind, id: item.id }))}
                   >

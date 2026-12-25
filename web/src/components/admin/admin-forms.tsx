@@ -117,7 +117,7 @@ export function StaffEditor({
         </label>
         <RoleAndOrg labels={labels} orgs={orgs} role={role} setRole={setRole} orgId={item.orgId} />
         <label className="flex items-center gap-2 body-medium">
-          <input type="checkbox" name="active" defaultChecked={item.active} />
+          <input type="checkbox" role="switch" className="switch" name="active" defaultChecked={item.active} />
           {labels.active}
         </label>
         <button type="submit" className="btn btn-tonal btn-sm" disabled={pending}>

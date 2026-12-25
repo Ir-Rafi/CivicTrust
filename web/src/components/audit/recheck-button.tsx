@@ -3,16 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { recheckAuditChain } from "@/app/audit/actions";
+import { ProgressButton } from "@/components/motion/progress-button";
 
-export function RecheckAuditButton({ label }: { label: string }) {
+export function RecheckAuditButton({ label, busyLabel }: { label: string; busyLabel: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   return (
-    <button
-      type="button"
-      className="btn btn-filled btn-sm"
-      disabled={pending}
+    <ProgressButton
+      className="btn-sm"
+      pending={pending}
+      busyLabel={busyLabel}
       onClick={() => {
         startTransition(async () => {
           await recheckAuditChain();
@@ -21,6 +22,6 @@ export function RecheckAuditButton({ label }: { label: string }) {
       }}
     >
       {label}
-    </button>
+    </ProgressButton>
   );
 }

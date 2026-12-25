@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
 import { AddOrganisationForm, CreateStaffForm, OrganisationToggle, StaffEditor } from "@/components/admin/admin-forms";
 import { SignInPanel } from "@/components/auth/sign-in-panel";
+import { HandoffSuspense } from "@/components/motion/handoff-suspense";
 import { AsymmetricSkeleton, CardSkeleton } from "@/components/skeletons";
 import { listOrganisations, listStaffAccounts, type Organisation } from "@/lib/admin";
 import { isAdmin } from "@/lib/auth/permissions";
@@ -59,9 +60,9 @@ async function AdminView() {
           {t.auth.signedInAs}: {staff.name}
         </p>
       </section>
-      <Suspense fallback={<CardSkeleton height={300} />}>
+      <HandoffSuspense fallback={<CardSkeleton height={300} />}>
         <Accounts lang={lang} selfId={staff.userId} />
-      </Suspense>
+      </HandoffSuspense>
     </div>
   );
 }

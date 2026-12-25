@@ -1,9 +1,10 @@
 "use client";
 
-import { Camera, Loader2, MapPin, RotateCcw } from "lucide-react";
+import { Camera, MapPin, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { uiSubmitRepair } from "@/app/actions/ui";
+import { ProgressButton } from "@/components/motion/progress-button";
 import { prepareImage } from "@/lib/image";
 import { fill, type Dict } from "@/lib/i18n";
 
@@ -131,7 +132,7 @@ export function RepairUpload({
           </p>
         )}
         <label className="body-medium" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.9375rem", marginTop: 6 }}>
-          <input type="checkbox" checked={useSite} onChange={(e) => setUseSite(e.target.checked)} />
+          <input type="checkbox" role="switch" className="switch" checked={useSite} onChange={(e) => setUseSite(e.target.checked)} />
           {t.repair.useSite}
         </label>
       </div>
@@ -142,15 +143,9 @@ export function RepairUpload({
         </p>
       )}
 
-      <button type="button" className="btn btn-filled btn-block" disabled={pending} onClick={submit}>
-        {pending ? (
-          <>
-            <Loader2 size={18} className="animate-spin" aria-hidden /> {t.repair.checking}
-          </>
-        ) : (
-          t.repair.submit
-        )}
-      </button>
+      <ProgressButton className="btn-block" pending={pending} busyLabel={t.repair.checking} onClick={submit}>
+        {t.repair.submit}
+      </ProgressButton>
 
       {result && (
         <div className={`notice ${result.verdict === "approved" ? "success" : result.verdict === "rejected" ? "error" : "warning"}`} role="status">

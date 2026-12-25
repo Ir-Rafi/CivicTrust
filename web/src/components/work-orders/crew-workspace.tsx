@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { getMyWorkOrders } from "@/app/contractor/actions";
 import { SeverityScore } from "@/components/issues/severity-breakdown";
+import { HandoffSuspense } from "@/components/motion/handoff-suspense";
 import { DetailPanelSkeleton } from "@/components/skeletons";
 import { RepairUpload } from "@/components/work-orders/repair-upload";
 import { PhaseProgress, PhaseDeadlineRefresh } from "@/components/work-orders/phase-progress";
@@ -97,9 +97,9 @@ export async function CrewWorkspace({
 
       <section className="card card-high">
         {selectedId ? (
-          <Suspense key={selectedId} fallback={<DetailPanelSkeleton />}>
+          <HandoffSuspense key={selectedId} fallback={<DetailPanelSkeleton />}>
             <WorkSitePanel workOrderId={selectedId} assignee={assignee} lang={lang} />
-          </Suspense>
+          </HandoffSuspense>
         ) : (
           <Link className="underline body-medium" href="/public?view=examples">
             {lang === "bn" ? "কাজের দায়িত্ব ও মেরামতের উদাহরণ দেখুন" : "See assignment and repair examples"}

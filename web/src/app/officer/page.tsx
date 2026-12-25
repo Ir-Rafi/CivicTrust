@@ -8,6 +8,7 @@ import { OfficerQueue } from "@/components/officer/officer-queue";
 import { AssignForm, OverrideForm, ReleaseButton, ReviewForm } from "@/components/officer/officer-forms";
 import { PrivacyReviewPanel } from "@/components/officer/privacy-review-panel";
 import { RoleGate } from "@/components/role-gate";
+import { HandoffSuspense } from "@/components/motion/handoff-suspense";
 import { PageHead, pickView, SectionTabs, type SectionTab } from "@/components/section-tabs";
 import { AsymmetricSkeleton, CardSkeleton, DetailPanelSkeleton } from "@/components/skeletons";
 import { PaymentLine, WorkOrderStepper, WorkOrderSummary } from "@/components/work-orders/work-order-card";
@@ -68,14 +69,14 @@ async function OfficerView({ searchParams }: Pick<PageProps<"/officer">, "search
         </Suspense>
       )}
       {view === "privacy" && (
-        <Suspense fallback={<CardSkeleton height={240} />}>
+        <HandoffSuspense fallback={<CardSkeleton height={240} />}>
           <PrivacyReviewSection lang={lang} />
-        </Suspense>
+        </HandoffSuspense>
       )}
       {view === "accountability" && (
-        <Suspense fallback={<CardSkeleton height={320} />}>
+        <HandoffSuspense fallback={<CardSkeleton height={320} />}>
           <AccountabilitySection lang={lang} />
-        </Suspense>
+        </HandoffSuspense>
       )}
       {view === "assistant" && <AssistantPanel t={t.assistant} />}
     </>
@@ -93,9 +94,9 @@ async function QueueView({ view, selectedId, lang }: { view: "queue" | "map"; se
     <OfficerQueue all={all} flagEntries={flagEntries} hotspots={hotspots} panelIssueId={selectedId} view={view} lang={lang}
       t={{ officer: t.officer, issueType: t.issueType, visualClass: t.visualClass, common: t.common, status: t.status }}>
       {selectedId && (
-        <Suspense key={selectedId} fallback={<DetailPanelSkeleton />}>
+        <HandoffSuspense key={selectedId} fallback={<DetailPanelSkeleton />}>
           <IssuePanel issueId={selectedId} lang={lang} />
-        </Suspense>
+        </HandoffSuspense>
       )}
     </OfficerQueue>
   );
@@ -215,7 +216,7 @@ async function IssuePanel({ issueId, lang }: { issueId: number; lang: Lang }) {
                 <p className="label-small" style={{ marginBottom: 8 }}>
                   {t.officer.releaseHelp}
                 </p>
-                <ReleaseButton workOrderId={active.id} label={t.officer.release} />
+                <ReleaseButton workOrderId={active.id} labels={{ hold: t.officer.releaseHold, hint: t.officer.releaseHoldHint, again: t.officer.releaseAgain }} />
               </div>
             )}
           </div>
